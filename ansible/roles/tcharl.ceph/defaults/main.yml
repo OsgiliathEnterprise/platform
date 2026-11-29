@@ -1,8 +1,0 @@
----
-# Defaults for tcharl.ceph.
-
-# Host packages installed by tasks/prerequisites.yml.
-role_prerequisite_packages: []
-
-# Pip modules installed by tasks/prerequisites.yml.
-role_prerequisite_pip_modules: []

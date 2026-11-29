@@ -1,3 +1,0 @@
----
-# Role dependencies for tcharl.postgresql (standalone delivery: all roles, including local tcharl.* ones).
-roles: []

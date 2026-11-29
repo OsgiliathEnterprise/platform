@@ -1,3 +1,0 @@
----
-# Role dependencies for {{ namespace }}.{{ name }}.
-roles: []

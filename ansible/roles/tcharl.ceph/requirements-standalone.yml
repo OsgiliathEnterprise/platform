@@ -1,9 +1,0 @@
----
-roles:
-  # ceph-ansible ships as a Git repository of roles (ceph-defaults, ceph-facts,
-  # ceph-handler, ceph-config, ceph-mon, ceph-mgr, ceph-osd, ceph-mds, ceph-rgw,
-  # ceph-nfs, ...); there is no Galaxy collection. Pinned to the HEAD of the
-  # stable-9.0 branch (Reef) for deterministic deployments; bump deliberately.
-  - src: https://github.com/ceph/ceph-ansible
-    type: git
-    version: 3e582329b0433c8a91b3f69c7709714c7e5824a2

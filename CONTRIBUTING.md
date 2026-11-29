@@ -15,7 +15,7 @@ Are you ready to contribute to Osgiliath Platform? We'd love to have you on boar
 
 This is the Osgiliath platform bug tracker, and it is used for [Issues and Bugs](#issue) and for [Feature Requests](#feature). It is **not** a help desk or a support forum.
 
-If you have a question on using Osgiliath platform, or if you need help with your Osgiliath platform project, please [read our help page](https://osgiliathenterprise.github.io/platform/reference/toc.html) and use the [Osgiliath Platform tag on StackOverflow](http://stackoverflow.com/tags/osgiliathplatform) or join our [Gitter.im chat room](https://gitter.im/OsgiliathEnterprise/platform).
+If you have a question on using Osgiliath platform, or if you need help with your Osgiliath platform project, please [read our user guide](https://osgiliathenterprise.github.io/platform/user/toc.html) and use the [Osgiliath Platform tag on StackOverflow](http://stackoverflow.com/tags/osgiliathplatform) or join our [Gitter.im chat room](https://gitter.im/OsgiliathEnterprise/platform).
 
 ## <a name="issue"></a> Issues and Bugs
 

@@ -1,11 +1,19 @@
 company_domain: "internal.osgiliath.net" #
 letsencrypt_default_email: "cmordant1@gmail.com"
-secure_logs: False # Don't do that in production!
-reset_kube: False
+secure_logs: True # Don't do that in production!
+reset_kube: true
 docker_yum_gpg_key: "{{ docker_repo_url }}/fedora/gpg"
 docker_repo_url: https://download.docker.com/linux
 hostname_reboot: False
 # kube_firewall_trusted_zone: 'public'
+ipa_client_force: true
+# Node-join readiness ceilings (role defaults: 40 x 5 s = 200 s per gate). Raised for the
+# 2026-11-29 production re-converge: master's PKI repair (certs/ipa-certs.yml) runs in the
+# same play as the node join, and its serving-cert re-issue + apiserver restart can exceed
+# the 200 s validated-API-readiness budget; the profile gate already carries a ~30 min
+# ceiling for exactly this upstream-master dependency. Inventory-scoped: role defaults stay
+# untouched so molecule/CI budgets are unchanged.
+orchestration_readiness_retries: 120
 
 company_realm_password: !vault |
   $ANSIBLE_VAULT;1.1;AES256

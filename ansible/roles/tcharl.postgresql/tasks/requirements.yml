@@ -1,0 +1,6 @@
+---
+# Dependent roles (imported before role-specific tasks).
+# Add one task per dependent role, e.g.:
+# - name: Requirements | install volumes
+#   ansible.builtin.import_role:
+#     name: tcharl.ansible_volumes

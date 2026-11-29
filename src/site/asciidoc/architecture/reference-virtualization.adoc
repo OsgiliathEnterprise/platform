@@ -1,0 +1,16 @@
+= Virtualization
+[[main-title]]
+
+As stated in the <<reference-packer.adoc#main-title,box introduction>>, virtual machines are full machines, started from within your host's OS or hypervisor. Within the platform, we rely on multiple virtualization technologies depending on the use case:
+
+* <<reference-containerization.adoc#main-title,Containers>> — for workloads that do not need the full isolation of a virtual machine.
+* Virtual machines (libvirt) — master and worker nodes of the Kubernetes cluster, started from boxes built with packer.
+
+== Access to the VMs
+
+There is a race condition between firewalld and libvirt concerning port forwarding. To be sure that packets are well forwarded, `sudo sh /etc/libvirt/hooks/qemu` must be executed at each reboot of firewalld (including machine reboots).
+
+== Operations
+
+* <<../admin/howto-manage-vms.adoc#main-title,Manage the virtual machines>> — wipe and reset VMs, make network configuration permanent.
+* <<../user/howto-configure-vms.adoc#main-title,Configure the virtual machines>> — provision and configure the platform VMs from your client.

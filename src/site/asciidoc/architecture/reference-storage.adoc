@@ -1,0 +1,25 @@
+= Storage
+[[main-title]]
+
+There are at least as many storage solutions as different hypervisors :-). Storage can be on the cloud (Azure blob storage, ADLS, S3) or local; local support is expected in the very near future, thanks to Terraform cloud infrastructure control.
+
+When speaking about local installation or low level, physical disks are aggregated using the notion of physical volume groups. These PVs are usually chosen depending on the capabilities of the drives: do they handle hot plug, are they redundant, efficient?
+
+== Logical volumes
+
+These volume groups can then be split into several logical volume groups. These LVMs are usually in place to segregate the kind of data which is saved:
+
+* Is it business critical, like the photo of your 18 years old son when he was born.
+* Or is it to store data which you do not really care about, like your more-than-a-year-old system logs.
+
+=== Thin pools
+
+These logical volume groups can be auto extending, meaning that at first they only have the minimal size, then extend by themselves as long as you add data on them.
+
+A thinpool is made of two logical volumes: a fixed one to store the pool metadata (main thinpool configuration) and another one for the effective pool.
+
+== NFS
+
+Network file systems are mounted hard disks through network. These filesystems are protected by kerberos, particularly with the help of the `tcharl.nfs_server` / `tcharl.nfs_client` roles (ansible-volume).
+
+However, sometimes the kerberos tickets expire — see <<../admin/howto-renew-nfs-tickets.adoc#main-title,Renew NFS kerberos tickets>> for a recipe to renew all tickets on each host.

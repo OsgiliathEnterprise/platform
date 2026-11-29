@@ -2,6 +2,7 @@
 local_users_group_list:
   - name: cmordantlocal
   - name: libvirt
+  - name: docker
 local_users_user_list:
   - name: cmordantlocal
     group: cmordantlocal

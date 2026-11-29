@@ -1,0 +1,52 @@
+---
+- name: Prepare existing PostgreSQL schemas and objects
+  hosts: all
+  become: true
+  tasks:
+    - name: Install PostgreSQL and create datasource databases
+      ansible.builtin.import_role:
+        name: geerlingguy.postgresql
+      vars:
+        postgresql_databases:
+          - name: catalog
+          - name: reporting
+        postgresql_users: []
+        postgresql_privs: []
+
+    - name: Ensure catalog application schema exists
+      community.postgresql.postgresql_schema:
+        name: app
+        login_db: catalog
+        login_user: postgres
+        login_unix_socket: /var/run/postgresql
+      become_user: postgres
+
+    - name: Ensure reporting metrics schema exists
+      community.postgresql.postgresql_schema:
+        name: metrics
+        login_db: reporting
+        login_user: postgres
+        login_unix_socket: /var/run/postgresql
+      become_user: postgres
+
+    - name: Create catalog table and sequence for grant tests
+      community.postgresql.postgresql_table:
+        name: app.records
+        login_db: catalog
+        columns:
+          - "id SERIAL PRIMARY KEY"
+          - "value TEXT NOT NULL"
+        login_user: postgres
+        login_unix_socket: /var/run/postgresql
+      become_user: postgres
+
+    - name: Create reporting table and sequence for grant tests
+      community.postgresql.postgresql_table:
+        name: metrics.events
+        login_db: reporting
+        columns:
+          - "id SERIAL PRIMARY KEY"
+          - "value TEXT NOT NULL"
+        login_user: postgres
+        login_unix_socket: /var/run/postgresql
+      become_user: postgres

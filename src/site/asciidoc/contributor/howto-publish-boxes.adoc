@@ -1,0 +1,26 @@
+= Publish vagrant boxes
+[[main-title]]
+
+This guide shows how to publish your Vagrant boxes to Vagrant Cloud. Some of our Ansible roles are based on specific <<../architecture/reference-packer.adoc#virtual-machines,boxes>>: these are hosted and downloaded from Vagrant Cloud in order to start the tests.
+
+== Prerequisites
+
+* A built box file (`./BUILT_BOX.PROVIDER.box`).
+* An organization namespace on https://www.vagrantup.com/[Vagrant Cloud].
+
+== Steps
+
+Following the https://www.vagrantup.com/docs/cli/cloud.html[official documentation], publishing a box is fairly easy.
+
+. Login to Vagrant Cloud:
+
+```bash
+vagrant login
+```
+
+. Publish the boxes under your namespace:
+
+```bash
+vagrant cloud box create ORGANIZATION/BOX-NAME
+vagrant cloud publish ORGANIZATION/BOX-NAME BOX_VERSION PROVIDER ./BUILT_BOX.PROVIDER.box
+```

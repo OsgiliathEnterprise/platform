@@ -1,0 +1,41 @@
+---
+dependency:
+  name: galaxy
+  enabled: ${DEPENDENCY_ENABLED:-True}
+  options:
+    role-file: ${REQUIREMENTS_PATH:-requirements.yml}
+    requirements-file: requirements-collections.yml
+driver:
+  name: podman
+platforms:
+  - name: {{ platform_name }}
+    image: {{ image }}
+    dockerfile: ../common/Dockerfile.j2
+    privileged: True
+    command: "{{ command }}"
+    systemd: True
+{% if network %}
+    network: {{ network }}
+{% endif %}
+    volumes: {{ volumes | tojson }}
+    cgroupns_mode: private
+    dns_servers:
+      - 8.8.8.8
+provisioner:
+  name: ansible
+  env:
+    ANSIBLE_COLLECTIONS_PATH: "${MOLECULE_PROJECT_DIRECTORY}/../community-collections:${HOME}/.ansible/collections:/usr/share/ansible/collections"
+    ANSIBLE_REMOTE_TMP: /var/tmp/ansible-remote
+    ANSIBLE_ASYNC_DIR: "/tmp/.ansible_async"
+    ANSIBLE_VERBOSITY: 3
+  config_options:
+    defaults:
+      remote_tmp: /var/tmp/ansible-remote
+    ssh_connection:
+      pipelining: true
+verifier:
+  name: testinfra
+  env:
+    PYTHONWARNINGS: "ignore:.*U.*mode is deprecated:DeprecationWarning"
+  options:
+    v: 1

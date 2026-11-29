@@ -1,0 +1,15 @@
+= Administration
+[[main-title]]
+
+This section is for operators configuring and administering the Osgiliath platform: security hardening, identity management, virtual machine operations, cluster operations, and role configuration variables.
+
+== How-to guides
+
+* <<howto-fail2ban.adoc#main-title,Mitigate brute force attacks with fail2ban>> — what the platform applies by default and how to re-apply it.
+* <<howto-repair-idm.adoc#main-title,Repair a broken IDM installation or client>> — recover from a messed up FreeIPA server installation or rejoin an old client.
+
+== Explanation
+
+* <<explanation-fail2ban.adoc#main-title,Mitigating brute force attacks>> — why fail2ban is deployed on platform machines.
+* <<explanation-freeipa.adoc#main-title,Centralizing authentication and authorization with FreeIPA>> — what FreeIPA is and how the platform uses it.
+* <<explanation-idm.adoc#main-title,Identity Manager>> — how identity management is organized on Osgiliath.

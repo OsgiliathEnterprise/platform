@@ -1,0 +1,14 @@
+= Mitigating brute force attacks
+[[main-title]]
+
+This page explains why the platform deploys fail2ban on its machines. See <<howto-fail2ban.adoc#main-title,Mitigate brute force attacks with fail2ban>> for how to apply it.
+
+== Attack surface
+
+No one is safe, particularly machines when they are accessible from the Internet. One of the worst things is being controlled by an unwanted person, letting him add backdoors and other viruses to your ecosystem.
+
+As an attacker, one potential way to gain control of a machine is to steal the credential of an administrator. An administrator's password could be stolen using a brute force attack, trying every combination until the good one is found.
+
+== Countermeasure
+
+This kind of attack can be easily mitigated: what if the attacker had to wait 10 minutes after five failed tries? A good fail2ban configuration helps here by banning clients that repeatedly fail authentication.

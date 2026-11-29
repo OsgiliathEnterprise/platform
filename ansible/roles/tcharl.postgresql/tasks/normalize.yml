@@ -1,0 +1,15 @@
+---
+- name: Initialize normalized PostgreSQL inputs
+  ansible.builtin.set_fact:
+    _postgresql_database_configs: []
+    _postgresql_user_configs: {}
+    _postgresql_role_credentials: {}
+    postgresql_generated_passwords: {}
+  no_log: true
+
+- name: Normalize each datasource
+  ansible.builtin.include_tasks: normalize_datasource.yml
+  loop: "{{ postgresql_datasources | dict2items }}"
+  loop_control:
+    loop_var: postgresql_datasource
+    label: "{{ postgresql_datasource.key }}"

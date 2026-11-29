@@ -1,0 +1,92 @@
+---
+- name: Grant schema privileges
+  community.postgresql.postgresql_privs:
+    login_db: "{{ postgresql_datasource.key }}"
+    login_user: "{{ postgresql_admin_user }}"
+    login_unix_socket: "{{ postgresql_socket_directory }}"
+    type: schema
+    objs: "{{ postgresql_schema.key }}"
+    roles: "{{ postgresql_role.value.username }}"
+    privs: "{{ _postgresql_schema_privileges | join(',') }}"
+    state: present
+    trust_input: false
+  become: true
+  become_user: "{{ postgresql_admin_user }}"
+  vars:
+    _postgresql_schema_privileges: >-
+      {{
+        postgresql_role.value.permissions.schemas
+        | default({})
+        | dict2items
+        | selectattr('key', 'equalto', postgresql_schema.key)
+        | map(attribute='value')
+        | first
+        | default([])
+        if postgresql_role.value.permissions.profile == 'custom'
+        else postgresql_permission_profiles[
+          postgresql_role.value.permissions.profile
+        ].schema
+      }}
+  when: _postgresql_schema_privileges | length > 0
+
+- name: Grant privileges on existing tables in the schema
+  community.postgresql.postgresql_privs:
+    login_db: "{{ postgresql_datasource.key }}"
+    login_user: "{{ postgresql_admin_user }}"
+    login_unix_socket: "{{ postgresql_socket_directory }}"
+    type: table
+    objs: ALL_IN_SCHEMA
+    schema: "{{ postgresql_schema.key }}"
+    roles: "{{ postgresql_role.value.username }}"
+    privs: "{{ _postgresql_table_privileges | join(',') }}"
+    state: present
+    trust_input: false
+  become: true
+  become_user: "{{ postgresql_admin_user }}"
+  vars:
+    _postgresql_table_privileges: >-
+      {{
+        postgresql_role.value.permissions.tables
+        | default({})
+        | dict2items
+        | selectattr('key', 'equalto', postgresql_schema.key)
+        | map(attribute='value')
+        | first
+        | default([])
+        if postgresql_role.value.permissions.profile == 'custom'
+        else postgresql_permission_profiles[
+          postgresql_role.value.permissions.profile
+        ].table
+      }}
+  when: _postgresql_table_privileges | length > 0
+
+- name: Grant privileges on existing sequences in the schema
+  community.postgresql.postgresql_privs:
+    login_db: "{{ postgresql_datasource.key }}"
+    login_user: "{{ postgresql_admin_user }}"
+    login_unix_socket: "{{ postgresql_socket_directory }}"
+    type: sequence
+    objs: ALL_IN_SCHEMA
+    schema: "{{ postgresql_schema.key }}"
+    roles: "{{ postgresql_role.value.username }}"
+    privs: "{{ _postgresql_sequence_privileges | join(',') }}"
+    state: present
+    trust_input: false
+  become: true
+  become_user: "{{ postgresql_admin_user }}"
+  vars:
+    _postgresql_sequence_privileges: >-
+      {{
+        postgresql_role.value.permissions.sequences
+        | default({})
+        | dict2items
+        | selectattr('key', 'equalto', postgresql_schema.key)
+        | map(attribute='value')
+        | first
+        | default([])
+        if postgresql_role.value.permissions.profile == 'custom'
+        else postgresql_permission_profiles[
+          postgresql_role.value.permissions.profile
+        ].sequence
+      }}
+  when: _postgresql_sequence_privileges | length > 0

@@ -1,0 +1,7 @@
+---
+- name: Configure datasource schemas and grants
+  ansible.builtin.include_tasks: datasource_access.yml
+  loop: "{{ postgresql_datasources | dict2items }}"
+  loop_control:
+    loop_var: postgresql_datasource
+    label: "{{ postgresql_datasource.key }}"

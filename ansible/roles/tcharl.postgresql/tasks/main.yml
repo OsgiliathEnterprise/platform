@@ -1,0 +1,13 @@
+---
+# Role tasks: prerequisites -> requirements -> role-specific tasks -> asserts.
+
+- name: Prerequisites
+  ansible.builtin.import_tasks: prerequisites.yml
+
+- name: Requirements
+  ansible.builtin.import_tasks: requirements.yml
+
+# Role-specific tasks go here (import/include task files, or inline tasks).
+
+- name: Asserts
+  ansible.builtin.import_tasks: asserts.yml

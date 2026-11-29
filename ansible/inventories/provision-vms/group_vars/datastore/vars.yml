@@ -29,4 +29,4 @@ lvm_groups:
         mntp: /var/shared
         mount: true
         mopts: defaults
-manage_lvm: true
+manage_lvm: false

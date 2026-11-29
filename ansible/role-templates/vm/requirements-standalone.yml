@@ -1,0 +1,3 @@
+---
+# Role dependencies for {{ namespace }}.{{ name }} (standalone delivery: all roles, including local tcharl.* ones).
+roles: []

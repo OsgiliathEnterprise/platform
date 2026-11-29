@@ -1,0 +1,6 @@
+---
+# Prepare phase for tcharl.ceph: pre-converge host preparation (runs before converge).
+# Add tasks here; molecule skips the prepare phase when this file is absent.
+- name: Prepare
+  hosts: all
+  tasks: []

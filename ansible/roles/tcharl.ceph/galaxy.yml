@@ -1,0 +1,17 @@
+namespace: "tcharl"
+name: "ceph"
+version: "0.1.0"
+description: "Deploys a Ceph cluster exposing S3 (RGW) and NFS (Ganesha) mountpoints"
+
+authors:
+  - "Charlie Mordant <cmordant1@gmail.com>"
+
+repository: "https://github.com/OsgiliathEnterprise/ceph"
+documentation: "https://github.com/OsgiliathEnterprise/ceph/blob/master/README.md"
+homepage: "https://github.com/OsgiliathEnterprise/ceph"
+issues: "https://github.com/OsgiliathEnterprise/ceph/issues"
+
+readme: "README.md"
+license:
+  - "Apache-2.0"
+tags: ["linux"]

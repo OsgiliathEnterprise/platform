@@ -49,8 +49,10 @@
   </custom>
   <body>
     <menu name="Documentation">
-      <item href="reference/toc.html" name="Reference Documentation" />
-      <item href="contributor/toc.html" name="Developer guide" />
+      <item href="user/toc.html" name="User guide" />
+      <item href="admin/toc.html" name="Administration" />
+      <item href="architecture/toc.html" name="Architecture" />
+      <item href="contributor/toc.html" name="Contributor" />
     </menu>
     <menu ref="reports" inherit="bottom" />
   </body>

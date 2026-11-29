@@ -9,7 +9,7 @@ firewalld_zones:
         protocol: "tcp"
         to_host: "master.internal.osgiliath.net"
 #        to_ansible_host: "master.internal.osgiliath.net"
-        to_port: 6443
+        to_port: 443
     nics:
       - end0
 reverse_proxy_firewall_zone: docker

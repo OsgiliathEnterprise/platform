@@ -1,0 +1,29 @@
+---
+- name: Validate datasource shape
+  ansible.builtin.assert:
+    that:
+      - postgresql_datasource.key is string
+      - postgresql_datasource.key | length > 0
+      - postgresql_datasource.value is mapping
+      - postgresql_datasource.value.schemas | default({}) is mapping
+      - postgresql_datasource.value.roles | default({}) is mapping
+    fail_msg: "Datasource {{ postgresql_datasource.key }} must define schemas and roles as mappings."
+
+- name: Validate datasource role entries
+  ansible.builtin.include_tasks: validate_role.yml
+  loop: "{{ postgresql_datasource.value.roles | default({}) | dict2items }}"
+  loop_control:
+    loop_var: postgresql_role
+    label: "{{ postgresql_datasource.key }}:{{ postgresql_role.key }}"
+
+- name: Validate datasource schema names
+  ansible.builtin.assert:
+    that:
+      - postgresql_schema.key is string
+      - postgresql_schema.key | length > 0
+      - postgresql_schema.value is mapping
+    fail_msg: "Schema entries must be named mappings."
+  loop: "{{ postgresql_datasource.value.schemas | default({}) | dict2items }}"
+  loop_control:
+    loop_var: postgresql_schema
+    label: "{{ postgresql_datasource.key }}:{{ postgresql_schema.key }}"

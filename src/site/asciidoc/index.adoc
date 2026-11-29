@@ -1,0 +1,11 @@
+= Osgiliath Platform documentation
+[[main-title]]
+
+Welcome to the Information System as a service Platform.
+
+This site is organized in four sections, each targeting a different audience:
+
+* <<user/toc.adoc#main-title,User guide>> — end users consuming and configuring the platform along the consumption path (first deployment, VM configuration, kubectl access).
+* <<admin/toc.adoc#main-title,Administration>> — operators configuring and administering the platform (security, identity management, VM and cluster operations).
+* <<architecture/toc.adoc#main-title,Architecture>> — repository structure, building blocks, diagrams and auto-generated catalogs.
+* <<contributor/toc.adoc#main-title,Contributor guide>> — contributors setting up a development environment, creating and testing roles, publishing boxes, and best practices.

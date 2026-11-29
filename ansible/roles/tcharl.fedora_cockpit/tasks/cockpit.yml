@@ -1,0 +1,20 @@
+---
+- name: Cockpit | configure reverse-proxy-aware WebSocket origins
+  ansible.builtin.copy:
+    content: |
+      [WebService]
+      Origins = https://{{ cockpit_public_hostname }} wss://{{ cockpit_public_hostname }}
+      ProtocolHeader = X-Forwarded-Proto
+    dest: /etc/cockpit/cockpit.conf
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  notify: Restart Cockpit socket
+
+- name: Cockpit | enable and start socket
+  ansible.builtin.systemd_service:
+    name: cockpit.socket
+    enabled: true
+    state: started
+  become: true

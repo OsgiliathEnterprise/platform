@@ -1,0 +1,52 @@
+[project]
+name = "{{ namespace }}.{{ name }}"
+version = "{{ version }}"
+description = "{{ description }}"
+authors = [
+    {name = "{{ author_name }}", email = "{{ author_email }}"}
+]
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "ansible>=11.5.0",
+]
+
+[dependency-groups]
+dev = [
+    "flake8",
+    "yamllint",
+    "tox",
+    "pytest-testinfra",
+    "python-vagrant",
+    "molecule>=24.0.0,<25.0",
+    "molecule-plugins[vagrant]",
+    "ansible-lint==26.4.0 ; platform_system != 'Windows'",
+]
+
+[tool.uv]
+default-groups = "all"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["."]
+include = [
+    "defaults/**",
+    "handlers/**",
+    "meta/**",
+    "tasks/**",
+    "vars/**",
+]

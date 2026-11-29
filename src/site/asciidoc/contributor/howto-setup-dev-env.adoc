@@ -1,0 +1,19 @@
+= Set up the development environment
+[[main-title]]
+
+This guide shows how to set up your machine to work on the platform. The platform has been developed for Mac but can be enriched to support Linux or even Windows.
+
+== Prerequisites
+
+* A laptop (macOS, Linux or Windows).
+
+== Steps
+
+. Get a Python 3.9+ installation on your laptop.
+. Install the tox testing framework through pip3:
+
+```bash
+pip3 install tox
+```
+
+. Once you have tox, use it to set up the virtual environment for the project.

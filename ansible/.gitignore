@@ -4,3 +4,4 @@ test.yml
 update-all.yml
 osgiliath-configure-thin.yml
 roles/tcharl.test_role
+.opencode/node_modules

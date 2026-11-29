@@ -1,0 +1,33 @@
+= Platform concepts
+[[main-title]]
+
+This page orients you through the platform's building blocks and links each one to its reference page. The platform is deployed on a single server; the diagrams below show the context (developer workstation ↔ platform host) and the containers running on that host.
+
+== System context
+
+image::../resources/diagrams/structurizr-SystemContext.svg[Osgiliath platform — system context,role=left]
+
+The developer workstation consumes the platform over ssh and kubectl; package and container pulls come from the internet.
+
+== Containers on the host
+
+image::../resources/diagrams/structurizr-Containers.svg[Osgiliath platform — containers,role=left]
+
+== Building blocks
+
+=== Virtualization
+* <<reference-packer.adoc#main-title,Boxes>> — operating system images built with packer.
+* <<reference-virtualization.adoc#main-title,Virtual machines>> — full machines started from within the host's hypervisor.
+
+=== Containerization
+* <<reference-containerization.adoc#main-title,Containers>> — sharing the host kernel to execute middleware.
+
+=== Orchestration
+* <<reference-orchestration.adoc#main-title,Orchestrator>> — the Kubernetes cluster on the platform VMs.
+
+=== Storage
+* <<reference-storage.adoc#main-title,Hard disk storage>> — physical volume groups, logical volumes and NFS.
+
+=== Administration/Security
+* <<../admin/howto-fail2ban.adoc#main-title,Avoiding machines being brute forced>> (see also <<../admin/explanation-fail2ban.adoc#main-title,the rationale>>).
+* <<../admin/explanation-freeipa.adoc#main-title,Centralizing Authentication and Authorization with FreeIPA>>.

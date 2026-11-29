@@ -1,0 +1,47 @@
+---
+- name: Converge Cockpit
+  hosts: cockpit
+  become: true
+  vars:
+    cockpit_public_hostname: cockpit.osgiliath.test
+  tasks:
+    # Stand-in until tasks/cockpit.yml is wired in the role's main.yml
+    - name: Converge Cockpit | install and start cockpit
+      ansible.builtin.package:
+        name: cockpit
+        state: present
+
+    - name: Converge Cockpit | enable socket
+      ansible.builtin.systemd_service:
+        name: cockpit.socket
+        enabled: true
+        state: started
+
+    - name: Converge Cockpit | open firewall
+      ansible.builtin.command: firewall-cmd --permanent --add-port=9090/tcp
+      failed_when: false
+      changed_when: false
+
+    - name: Converge Cockpit | reload firewall
+      ansible.builtin.command: firewall-cmd --reload
+      failed_when: false
+      changed_when: false
+
+    - name: Converge Cockpit | apply role
+      ansible.builtin.include_role:
+        name: tcharl.fedora_cockpit
+
+- name: Converge reverse proxy
+  hosts: reverse_proxy
+  vars:
+    standalone_role: false
+    preferred_nic: enp0s5
+    virtual_hosts:
+      - name: cockpit.osgiliath.test
+        redirect_on_group_machine_ip: cockpit
+        nic_name: enp0s5
+        upstream_port: 9090
+        proto: https
+        gen_certs: false
+  roles:
+    - role: tcharl.reverse_proxy

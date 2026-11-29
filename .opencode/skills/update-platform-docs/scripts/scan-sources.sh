@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# scan-sources.sh — extract mechanical facts from the platform codebase for documentation updates.
+#
+# Output sections (stdout):
+#   == ROLE CATALOG ==        role, version, description (galaxy.yml; README first line as fallback)
+#   == VARIABLES: <role> ==   variable, default value, comment (defaults/main.yml top-level keys)
+#   == PLAYBOOKS ==           playbook name + first meaningful line
+#   == DIRECTORY TREE ==      repository layout to depth 2
+#
+# Usage: scan-sources.sh [repo-root]   (default: resolved from script location)
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="${1:-$(cd "$SCRIPT_DIR/../../../.." && pwd)}"
+ROLES_DIR="$REPO_ROOT/ansible/roles"
+ANSIBLE_DIR="$REPO_ROOT/ansible"
+
+if [ ! -d "$ROLES_DIR" ]; then
+  echo "ERROR: roles directory not found at $ROLES_DIR (repo root: $REPO_ROOT)" >&2
+  exit 1
+fi
+
+# --- helpers -----------------------------------------------------------------
+
+# Extract a top-level scalar field from a simple YAML file, stripping quotes.
+yaml_field() { # <file> <field>
+  local v
+  v="$(sed -n "s/^$2:[[:space:]]*//p" "$1" | head -1)"
+  v="${v%\"}"; v="${v#\"}"
+  v="${v%\'}"; v="${v#\'}"
+  printf '%s' "$v"
+}
+
+# First non-empty, non-comment line of a file, truncated to 80 chars.
+first_line() { # <file>
+  sed -n '/^[^#[:space:]]/p' "$1" 2>/dev/null | head -1 | cut -c1-80
+}
+
+# --- role catalog ------------------------------------------------------------
+
+echo "== ROLE CATALOG =="
+printf '%s\t%s\t%s\n' "role" "version" "description"
+for role_dir in "$ROLES_DIR"/tcharl.*/; do
+  [ -d "$role_dir" ] || continue
+  role_name="$(basename "$role_dir")"
+  galaxy="$role_dir/galaxy.yml"
+  version=""
+  description=""
+  if [ -f "$galaxy" ]; then
+    version="$(yaml_field "$galaxy" "version")"
+    description="$(yaml_field "$galaxy" "description")"
+  fi
+  if [ -z "$description" ] && [ -f "$role_dir/README.md" ]; then
+    description="$(first_line "$role_dir/README.md")"
+  fi
+  printf '%s\t%s\t%s\n' "$role_name" "${version:--}" "${description:--}"
+done
+
+# --- per-role variable tables -------------------------------------------------
+
+for defaults in "$ROLES_DIR"/tcharl.*/defaults/main.yml; do
+  [ -f "$defaults" ] || continue
+  role="$(basename "$(dirname "$(dirname "$defaults")")")"
+  echo ""
+  echo "== VARIABLES: $role =="
+  printf '%s\t%s\t%s\n' "variable" "default" "comment"
+  awk '
+    /^[[:space:]]*#/ { c = $0; sub(/^#[[:space:]]*/, "", c); next }
+    /^[A-Za-z_][A-Za-z0-9_]*:/ {
+      key = $1; sub(/:.*/, "", key)
+      val = $0; sub(/^[^:]*:[[:space:]]*/, "", val)
+      if (val == "") val = "(nested block)"
+      printf "%s\t%s\t%s\n", key, val, (c != "" ? c : "-")
+      c = ""
+    }
+  ' "$defaults"
+done
+
+# --- playbook list -------------------------------------------------------------
+
+echo ""
+echo "== PLAYBOOKS =="
+printf '%s\t%s\n' "playbook" "summary"
+for pb in "$ANSIBLE_DIR"/*.yml; do
+  [ -f "$pb" ] || continue
+  printf '%s\t%s\n' "$(basename "$pb")" "$(first_line "$pb")"
+done
+
+# --- directory tree ------------------------------------------------------------
+
+echo ""
+echo "== DIRECTORY TREE =="
+(cd "$REPO_ROOT" && find . -maxdepth 2 \
+  \( -name .git -o -name target -o -name node_modules -o -name .idea \) -prune \
+  -o -print | sed 's|^\./||' | sort)

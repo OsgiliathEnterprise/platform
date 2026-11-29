@@ -1,0 +1,67 @@
+---
+- name: Prepare IdM server
+  hosts: ipaservers
+  become: true
+  vars: &idm_vars
+    standalone_role: false
+    secure_logs: false
+    skip_hostname_assert: true
+    skip_nameserver_assert: true
+    preferred_nic: enp0s5
+    idm_preferred_nic: enp0s5
+    company_domain: osgiliath.test
+    company_realm_password: "123ADMin"
+    company_ad_password: "123ADmPass"
+  tasks:
+    - name: Prepare IdM server | install Ansible dependencies
+      ansible.builtin.raw: dnf install -y python3 python3-libdnf5
+      changed_when: false
+
+    - name: Prepare IdM server | configure FreeIPA
+      ansible.builtin.include_role:
+        name: tcharl.freeipa_server
+      vars: *idm_vars
+
+    - name: Prepare IdM server | configure DNS
+      ansible.builtin.include_role:
+        name: tcharl.ansible_nameserver
+      vars: *idm_vars
+
+- name: Prepare Cockpit and reverse-proxy hosts
+  hosts:
+    - cockpit
+    - reverse_proxy
+  become: true
+  vars: &client_vars
+    standalone_role: false
+    secure_logs: false
+    skip_hostname_assert: true
+    skip_nameserver_assert: true
+    preferred_nic: enp0s5
+    idm_preferred_nic: enp0s5
+    company_domain: osgiliath.test
+    company_realm_password: "123ADMin"
+    company_ad_password: "123ADmPass"
+  tasks:
+    - name: Prepare clients | install Ansible dependencies
+      ansible.builtin.raw: dnf install -y python3 python3-libdnf5
+      changed_when: false
+
+    - name: Prepare clients | enroll in IdM
+      ansible.builtin.include_role:
+        name: tcharl.ansible_securehost
+      vars: *client_vars
+
+    - name: Prepare clients | configure DNS
+      ansible.builtin.include_role:
+        name: tcharl.ansible_nameserver
+      vars: *client_vars
+
+- name: Prepare reverse proxy dependencies
+  hosts: reverse_proxy
+  become: true
+  tasks:
+    - name: Prepare reverse proxy | install role dependencies
+      ansible.builtin.import_role:
+        name: tcharl.reverse_proxy
+        tasks_from: requirements.yml

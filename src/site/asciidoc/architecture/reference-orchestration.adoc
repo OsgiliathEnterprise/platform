@@ -1,0 +1,14 @@
+= Orchestration
+[[main-title]]
+
+The platform orchestrates its workloads with a Kubernetes cluster running on the libvirt VMs (master and worker nodes), configured by the `tcharl.ansible_orchestration` role.
+
+== Accessing the API
+
+Your kube API should be accessible from your `master`'s `host` via the 6443 port, routed via the ansible_routing nginx run on docker. Client-side access is documented in <<../user/howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
+
+On the master, the role keeps `admin.conf`, `controller-manager.conf`, and `scheduler.conf` under `/etc/kubernetes` owned by `root:root` with mode `0600`. The root kubeconfig at `/root/.kube/config` links to `admin.conf` for privileged cluster management.
+
+== Uninstalling
+
+Unfortunately, no real role allowing to uninstall everything has been created. If something goes wrong, a manual procedure exists to uninstall everything and be able to reinstall the roles (usually, the `ansible_orchestration` role executes that procedure) — see <<../admin/howto-uninstall-kubernetes.adoc#main-title,Uninstall the Kubernetes cluster>>.

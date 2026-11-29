@@ -1,0 +1,17 @@
+= Identity Manager
+[[main-title]]
+
+An IDM is a server that centralizes all the identities of the users that have access to your internal company (machines and company intranet). In Osgiliath, it is configured using FreeIPA, which is composed of many different building blocks:
+
+* A Kerberos server to manage access to machines and services and centralize identity access
+* A KRA (PKI)
+* A DNS
+* A LDAP to store identities
+
+== Installation
+
+Installing the IDM can be achieved using the https://github.com/OsgiliathEnterprise/ansible-securehost[Securehost] role.
+
+Note that with the current behavior, your internal domain should not be referenced over the Internet (in a public DNS).
+
+See <<howto-repair-idm.adoc#main-title,Repair a broken IDM installation or client>> for troubleshooting procedures when an installation goes wrong.

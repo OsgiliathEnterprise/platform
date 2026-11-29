@@ -2,8 +2,9 @@
 firewalld_zones:
   - name: public
     nics:
-      - enp7s0
-    masquerade: true
+      - enp5s0
+    masquerade: false
     enabled_services:
       - service: cockpit
 hostname_reboot: false
+libvirt_host_nvidia_card_egl: true

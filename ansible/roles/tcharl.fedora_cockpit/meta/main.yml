@@ -1,0 +1,21 @@
+galaxy_info:
+  role_name: cockpit-pki
+  author: OsgiliathEnterprise
+  description: "Configures Fedora cockpit to use PKI authentication"
+  company: Osgiliath Inc.
+  namespace: tcharl
+
+  license: Apache-2.0
+
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: Fedora
+      versions:
+        - 45
+
+  galaxy_tags:
+    - "freeipa-server"
+    - "cockpit"
+
+dependencies: []

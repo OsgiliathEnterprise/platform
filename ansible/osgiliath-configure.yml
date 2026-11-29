@@ -26,18 +26,13 @@
     - role: tcharl.freeipa_server
     - role: tcharl.ansible_users
 
-- name: Declare dns & reverse dns for each machine
+- name: Configure IPA, Declare dns & reverse dns for each machine
   hosts:
     - ipaclients
     - ipaservers
   roles:
-    - role: tcharl.ansible_nameserver
-
-- name: install freeipa roles
-  hosts:
-    - ipaclients
-  roles:
     - role: tcharl.ansible_securehost
+    - role: tcharl.ansible_nameserver
 
 - name: configure datastore nfs enpoints
   hosts:
@@ -45,13 +40,6 @@
   roles:
     - role: tcharl.ansible_volumes
     - role: tcharl.nfs_server
-
-- name: configure reverse prereq # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
-  hosts: # use this order: master should be created before node
-    - reverse_proxy
-  roles:
-    - role: tcharl.ansible_containerization
-    - role: tcharl.reverse_proxy
 
 - name: configure nfs mountpoints # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
   hosts: # use this order: master should be created before node
@@ -77,8 +65,8 @@
     - role: geerlingguy.swap
   become: Yes
 
-- name: configure kubernetes master # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
-  hosts: # use this order: master should be created before node
+- name: configure kubernetes
+  hosts:
    - kube_master
    - kube_node
   roles:
@@ -104,10 +92,17 @@
   roles:
     - role: tcharl.servicemesh
 
-
-- name: configure kubernetes master # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
+- name: configure reverse prereq # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
   hosts: # use this order: master should be created before node
-   - kube_node
+    - reverse_proxy
   roles:
-    - role: tcharl.orchestration_csi
+    - role: tcharl.ansible_containerization
+    - role: tcharl.reverse_proxy
+
+
+#- name: configure kubernetes master # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
+#  hosts: # use this order: master should be created before node
+#   - kube_node
+#  roles:
+#    - role: tcharl.orchestration_csi
 ...

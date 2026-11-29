@@ -1,0 +1,26 @@
+---
+- name: Validate login role entry
+  ansible.builtin.assert:
+    that:
+      - postgresql_role.value is mapping
+      - postgresql_role.value.username is defined
+      - postgresql_role.value.username is string
+      - postgresql_role.value.username | length > 0
+      - postgresql_role.value.permissions is defined
+      - postgresql_role.value.permissions is mapping
+      - postgresql_role.value.permissions.profile is defined
+      - postgresql_role.value.permissions.profile in ['read', 'write', 'admin', 'custom']
+      - >-
+        (postgresql_role.value.password is defined)
+        != (postgresql_role.value.generate_password | default(false) | bool)
+      - >-
+        postgresql_role.value.password is not defined
+        or (
+          postgresql_role.value.password is string
+          and postgresql_role.value.password | length > 0
+        )
+    fail_msg: >-
+      Role {{ postgresql_role.key }} in datasource {{ postgresql_datasource.key }}
+      must define a username, one non-empty password or generate_password: true,
+      and a read, write, admin, or custom permission profile.
+  no_log: true

@@ -1,0 +1,39 @@
+= [[main-title]] Role catalog
+
+
+Catalog of all `tcharl.*` roles under `ansible/roles/`, with version (from `galaxy.yml`) and purpose (from `galaxy.yml` description, README first line as fallback). Roles without a `galaxy.yml` are listed with version `-`. Per-role configuration variables: see <<../admin/reference-variables.adoc#main-title,Role configuration variables>>.
+
+// BEGIN AUTO-GENERATED: role-catalog -- do not edit between markers
+|===
+|role |version |description
+
+|tcharl.ansible_container_registry |1.0.1 |Setup container registry
+|tcharl.ansible_containerization |1.0.1 |Setup containerization on Linux hosts with Ansible
+|tcharl.ansible_directory |- |Directory
+|tcharl.ansible_hostname |1.0.1 |Configures etc/host file on systems
+|tcharl.ansible_iam |2.0.1 |Deploys Keycloak on bare metal
+|tcharl.ansible_localuser |1.0.1 |Ansible roles to manage local linux users and groups
+|tcharl.ansible_nameserver |2.0.1 |this role configures dns over freeipa
+|tcharl.ansible_orchestration |2.0.1 |Reuses the marvelous geerlingguy's Kubernetes role with some platform's compliant configuration
+|tcharl.ansible_orchestration_cli |1.0.1 |Reuses the marvelous geerlingguy's Kubernetes role with some platform's compliant configuration
+|tcharl.ansible_routing |1.0.1 |Lets you configure simple port or port/IP redirections using firewalld masquerade
+|tcharl.ansible_securehost |2.0.1 |Role on top of the marvelous Freeipa collections to setup client on machines
+|tcharl.ansible_users |1.0.1 |Ansible roles that manages freeipa users
+|tcharl.ansible_virtualization |1.0.1 |Ansible roles that sets up all the prerequisites to bootstrap VMs on linux
+|tcharl.ansible_virtualization_guest |2.0.1 |Ansible roles that bootstraps VMs on linux
+|tcharl.ansible_volumes |1.0.1 |Manipulates volume groups and logical volumes
+|tcharl.bind9 |1.0.1 |Configures and runs (containerized) bind9 DNS server and configured it on clients
+|tcharl.etchost_append |2.0.1 |Appends entries in etc/hosts file
+|tcharl.fail2ban |1.0.1 |Role on top of the marvelous Robertdebock fail2ban role to with some more sshd hardening (suitable for krb5 setup)
+|tcharl.freeipa_server |1.0.1 |Role on top of the marvelous Freeipa server role to configure in compliancy with the Osgiliath platform topology
+|tcharl.kube_certmanager |1.0.1 |Installs cert manager on kubernetes
+|tcharl.nfs_client |1.0.1 |Use freeipa capabilities to automount nfs
+|tcharl.nfs_server |1.0.1 |Expose an NFS mountpoint protected by freeipa kerberos
+|tcharl.orchestration_csi |1.0.1 |Installs and configures a container storage interface
+|tcharl.postgresql |0.1.0 |Provision PostgreSQL databases, schemas, and datasource roles
+|tcharl.reverse_proxy |1.0.1 |Role on top of the marvelous Freeipa server role to configure in compliancy with the Osgiliath platform topology
+|tcharl.servicemesh |2.0.1 |Deploys Istio mesh on a kubernetes cluster
+|tcharl.test_role |2.0.1 |this role configures dns over freeipa
+
+|===
+// END AUTO-GENERATED

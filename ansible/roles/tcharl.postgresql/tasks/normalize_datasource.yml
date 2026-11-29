@@ -1,0 +1,15 @@
+---
+- name: Add upstream database input
+  ansible.builtin.set_fact:
+    _postgresql_database_configs: >-
+      {{
+        _postgresql_database_configs
+        + [{'name': postgresql_datasource.key}]
+      }}
+
+- name: Normalize nested login roles
+  ansible.builtin.include_tasks: normalize_role.yml
+  loop: "{{ postgresql_datasource.value.roles | default({}) | dict2items }}"
+  loop_control:
+    loop_var: postgresql_role
+    label: "{{ postgresql_datasource.key }}:{{ postgresql_role.key }}"

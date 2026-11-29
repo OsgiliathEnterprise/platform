@@ -1,0 +1,18 @@
+---
+# Prerequisites: host packages and pip modules (runs first, before dependent roles).
+# Add entries to role_prerequisite_packages / role_prerequisite_pip_modules in defaults/main.yml,
+# or add kernel-module (community.general.modprobe) and sysctl (ansible.posix.sysctl) tasks here.
+
+- name: Prereq | install required packages
+  ansible.builtin.package:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ role_prerequisite_packages | default([]) }}"
+  become: true
+
+- name: Prereq | install required pip modules
+  ansible.builtin.pip:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ role_prerequisite_pip_modules | default([]) }}"
+  become: true

@@ -49,12 +49,6 @@
 [submodule "ansible/roles/tcharl.ansible_nameserver"]
 	path = ansible/roles/tcharl.ansible_nameserver
 	url = git@github.com:OsgiliathEnterprise/ansible-nameserver.git
-[submodule "ansible/roles/tcharl.ansible_container_registry"]
-	path = ansible/roles/tcharl.ansible_container_registry
-	url = git@github.com:OsgiliathEnterprise/ansible-container-registry.git
-[submodule "ansible/roles/tcharl.ansible_iam"]
-	path = ansible/roles/tcharl.ansible_iam
-	url = git@github.com:OsgiliathEnterprise/ansible-iam.git
 [submodule "ansible/roles/tcharl.freeipa_server"]
 	path = ansible/roles/tcharl.freeipa_server
 	url = git@github.com:OsgiliathEnterprise/freeipa_server.git
@@ -70,12 +64,6 @@
 [submodule "ansible/roles/tcharl.nfs_client"]
 	path = ansible/roles/tcharl.nfs_client
 	url = git@github.com:OsgiliathEnterprise/nfs_client.git
-[submodule "ansible/roles/tcharl.bind9"]
-	path = ansible/roles/tcharl.bind9
-	url = git@github.com:OsgiliathEnterprise/bind9.git
-[submodule "ansible/roles/oss/ansible-bind"]
-	path = ansible/roles/oss/ansible-bind
-	url = git@github.com:OsgiliathEnterprise/ansible-bind.git
 [submodule "ansible/roles/tcharl.ansible_hostname"]
 	path = ansible/roles/tcharl.ansible_hostname
 	url = git@github.com:OsgiliathEnterprise/ansible_hostname.git
@@ -88,6 +76,9 @@
 [submodule "ansible/roles/oss/tcharl.kubernetes"]
 	path = ansible/roles/oss/tcharl.kubernetes
 	url = git@github.com:OsgiliathEnterprise/ansible-role-kubernetes.git
+[submodule "ansible/roles/oss/tcharl.fedora_cockpit"]
+	path = ansible/roles/oss/tcharl.fedora_cockpit
+	url = git@github.com:OsgiliathEnterprise/ansible-role-fedora-cockpit.git
 [submodule "docker-compose/mailcow-dockerized"]
 	path = docker-compose/mailcow-dockerized
 	url = git@github.com:OsgiliathEnterprise/mailcow-dockerized.git

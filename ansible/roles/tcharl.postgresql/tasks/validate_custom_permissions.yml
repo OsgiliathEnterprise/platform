@@ -1,0 +1,67 @@
+---
+- name: Validate custom permission scope structure
+  ansible.builtin.assert:
+    that:
+      - >-
+        postgresql_role.value.permissions.keys()
+        | list
+        | difference(['profile', 'database', 'schemas', 'tables', 'sequences'])
+        | length == 0
+      - postgresql_role.value.permissions.database | default([]) is sequence
+      - postgresql_role.value.permissions.database | default([]) is not string
+      - postgresql_role.value.permissions.schemas | default({}) is mapping
+      - postgresql_role.value.permissions.tables | default({}) is mapping
+      - postgresql_role.value.permissions.sequences | default({}) is mapping
+    fail_msg: >-
+      Custom permissions for {{ postgresql_role.key }} must use only database,
+      schemas, tables, and sequences scopes.
+
+- name: Validate custom database privilege names
+  ansible.builtin.assert:
+    that:
+      - >-
+        postgresql_role.value.permissions.database | default([])
+        | select('string') | list | length
+        == postgresql_role.value.permissions.database | default([]) | length
+      - >-
+        postgresql_role.value.permissions.database | default([])
+        | select('string') | reject('equalto', '') | list | length
+        == postgresql_role.value.permissions.database | default([]) | length
+    fail_msg: "Custom database privileges must be non-empty PostgreSQL privilege names."
+
+- name: Validate custom schema and object privilege maps
+  ansible.builtin.assert:
+    that:
+      - postgresql_scope['values'] is mapping
+      - >-
+        postgresql_scope['values'].keys()
+        | list
+        | difference(
+            postgresql_datasource.value.schemas | default({})
+            | dict2items | map(attribute='key') | list
+          )
+        | length == 0
+    fail_msg: "{{ postgresql_scope.name }} permissions may target declared schemas only."
+  loop:
+    - name: schemas
+      values: "{{ postgresql_role.value.permissions.schemas | default({}) }}"
+    - name: tables
+      values: "{{ postgresql_role.value.permissions.tables | default({}) }}"
+    - name: sequences
+      values: "{{ postgresql_role.value.permissions.sequences | default({}) }}"
+  loop_control:
+    loop_var: postgresql_scope
+    label: "{{ postgresql_role.key }}:{{ postgresql_scope.name }}"
+
+- name: Validate each custom schema or object privilege list
+  ansible.builtin.include_tasks: validate_custom_scope.yml
+  loop:
+    - name: schemas
+      values: "{{ postgresql_role.value.permissions.schemas | default({}) }}"
+    - name: tables
+      values: "{{ postgresql_role.value.permissions.tables | default({}) }}"
+    - name: sequences
+      values: "{{ postgresql_role.value.permissions.sequences | default({}) }}"
+  loop_control:
+    loop_var: postgresql_scope
+    label: "{{ postgresql_role.key }}:{{ postgresql_scope.name }}"

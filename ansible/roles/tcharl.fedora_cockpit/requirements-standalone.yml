@@ -1,0 +1,3 @@
+---
+# Role dependencies for tcharl.fedora_cockpit (standalone delivery: all roles, including local tcharl.* ones).
+roles: []

@@ -1,0 +1,31 @@
+---
+- name: Grant database privileges
+  community.postgresql.postgresql_privs:
+    login_db: postgres
+    login_user: "{{ postgresql_admin_user }}"
+    login_unix_socket: "{{ postgresql_socket_directory }}"
+    type: database
+    objs: "{{ postgresql_datasource.key }}"
+    roles: "{{ postgresql_role.value.username }}"
+    privs: "{{ _postgresql_database_privileges | join(',') }}"
+    state: present
+    trust_input: false
+  become: true
+  become_user: "{{ postgresql_admin_user }}"
+  vars:
+    _postgresql_database_privileges: >-
+      {{
+        postgresql_role.value.permissions.database | default([])
+        if postgresql_role.value.permissions.profile == 'custom'
+        else postgresql_permission_profiles[
+          postgresql_role.value.permissions.profile
+        ].database
+      }}
+  when: _postgresql_database_privileges | length > 0
+
+- name: Grant schema and object privileges
+  ansible.builtin.include_tasks: grant_schema.yml
+  loop: "{{ postgresql_datasource.value.schemas | default({}) | dict2items }}"
+  loop_control:
+    loop_var: postgresql_schema
+    label: "{{ postgresql_datasource.key }}:{{ postgresql_schema.key }}"

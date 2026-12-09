@@ -7,11 +7,8 @@ Catalog of all `tcharl.*` roles under `ansible/roles/`, with version (from `gala
 |===
 |role |version |description
 
-|tcharl.ansible_container_registry |1.0.1 |Setup container registry
 |tcharl.ansible_containerization |1.0.1 |Setup containerization on Linux hosts with Ansible
-|tcharl.ansible_directory |- |Directory
 |tcharl.ansible_hostname |1.0.1 |Configures etc/host file on systems
-|tcharl.ansible_iam |2.0.1 |Deploys Keycloak on bare metal
 |tcharl.ansible_localuser |1.0.1 |Ansible roles to manage local linux users and groups
 |tcharl.ansible_nameserver |2.0.1 |this role configures dns over freeipa
 |tcharl.ansible_orchestration |2.0.1 |Reuses the marvelous geerlingguy's Kubernetes role with some platform's compliant configuration
@@ -22,9 +19,10 @@ Catalog of all `tcharl.*` roles under `ansible/roles/`, with version (from `gala
 |tcharl.ansible_virtualization |1.0.1 |Ansible roles that sets up all the prerequisites to bootstrap VMs on linux
 |tcharl.ansible_virtualization_guest |2.0.1 |Ansible roles that bootstraps VMs on linux
 |tcharl.ansible_volumes |1.0.1 |Manipulates volume groups and logical volumes
-|tcharl.bind9 |1.0.1 |Configures and runs (containerized) bind9 DNS server and configured it on clients
+|tcharl.ceph |0.1.0 |Deploys a Ceph cluster exposing S3 (RGW) and NFS (Ganesha) mountpoints
 |tcharl.etchost_append |2.0.1 |Appends entries in etc/hosts file
 |tcharl.fail2ban |1.0.1 |Role on top of the marvelous Robertdebock fail2ban role to with some more sshd hardening (suitable for krb5 setup)
+|tcharl.fedora_cockpit |1.0.0 |Configure cockpit to be secured by a freeipa PKI
 |tcharl.freeipa_server |1.0.1 |Role on top of the marvelous Freeipa server role to configure in compliancy with the Osgiliath platform topology
 |tcharl.kube_certmanager |1.0.1 |Installs cert manager on kubernetes
 |tcharl.nfs_client |1.0.1 |Use freeipa capabilities to automount nfs

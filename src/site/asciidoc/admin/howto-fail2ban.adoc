@@ -28,7 +28,27 @@ If a machine was not secured yet (or you need to re-apply the hardening):
 ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
 ```
 
+== Inspect jails and unban an IP
+
+Check active jails and banned IPs on any protected machine:
+
+```bash
+sudo fail2ban-client status
+sudo fail2ban-client status sshd
+```
+
+If a legitimate workstation was accidentally banned, unban its IP:
+
+```bash
+sudo fail2ban-client set sshd unbanip <ip-address>
+```
+
 == Verification
 
-* `fail2ban` is installed and running on the machine.
-* `/etc/ssh/sshd_config` contains `ChallengeResponseAuthentication no` and `PasswordAuthentication no`, so only key-based (kerberos-friendly) authentication remains — an attacker who guesses nothing gets banned after repeated failures instead of being able to keep trying passwords.
+```bash
+sudo systemctl status fail2ban
+sudo grep -E '^(PasswordAuthentication|ChallengeResponseAuthentication)' /etc/ssh/sshd_config
+```
+
+* `fail2ban` is installed and active (`active (running)`).
+* `/etc/ssh/sshd_config` contains `ChallengeResponseAuthentication no` and `PasswordAuthentication no`, so only key-based or Kerberos authentication remains — repeated failed attempts trigger an automatic ban instead of allowing password brute force.

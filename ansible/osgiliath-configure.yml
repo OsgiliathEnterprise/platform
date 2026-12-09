@@ -99,6 +99,13 @@
     - role: tcharl.ansible_containerization
     - role: tcharl.reverse_proxy
 
+- name: configure reverse prereq # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
+  hosts: # use this order: master should be created before node
+    - reverse_proxy
+    - cockpit
+  roles:
+    - role: tcharl.fedora_cockpit
+
 
 #- name: configure kubernetes master # Execute master and nodes at the same time: one fact is created by the master and reused by nodes
 #  hosts: # use this order: master should be created before node

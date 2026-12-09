@@ -1,0 +1,104 @@
+= Route and secure workloads with the Istio service mesh
+[[main-title]]
+:description: How to enable Istio sidecar injection, verify STRICT mTLS and Calico Dikastes application-layer policies, and route HTTPS traffic via istio-ingressgateway on Osgiliath.
+:keywords: istio service mesh kubernetes, istio strict mtls peerauthentication, calico dikastes alp, istio-ingressgateway virtualservice, istio-injection enabled
+
+[.lead]
+This guide shows how to enroll a Kubernetes namespace in the platform's Istio service mesh, verify strict mTLS, and route traffic through `istio-ingressgateway`.
+
+== What `tcharl.servicemesh` deploys
+
+During `osgiliath-configure.yml` (targeting `kube_master`), `tcharl.servicemesh`:
+
+* Patches Calico's `FelixConfiguration` (`policySyncPathPrefix: /var/run/nodeagent`) and verifies the Tigera operator's `csi.tigera.io` CSI driver is running on all nodes.
+* Renders and applies Istio (`istiod`, `istio-ingressgateway`, `istio-egressgateway`) in `istio-system` using `istioctl manifest generate`.
+* Attaches the **Calico Dikastes** application-layer policy (ALP) sidecar to both `istio-ingressgateway` and `istio-egressgateway`, enabling L7 policy enforcement alongside L3/L4 Calico network policies.
+* Applies a mesh-wide `PeerAuthentication` (`default-strict-mode` in `istio-system`) enforcing `mtls.mode: STRICT` on all mesh traffic.
+
+== Prerequisites
+
+* `osgiliath-configure.yml` has completed the `configure service mesh` play.
+* `kubectl` is configured (see <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>).
+
+== 1. Enable sidecar injection on your namespace
+
+Label any namespace whose pods should participate in the mesh:
+
+```bash
+kubectl label namespace <your-namespace> istio-injection=enabled
+```
+
+Restart existing deployments in that namespace so their pods pick up the `istio-proxy` sidecar:
+
+```bash
+kubectl -n <your-namespace> rollout restart deployment
+```
+
+== 2. Expose a service through `istio-ingressgateway`
+
+Define an Istio `Gateway` (referencing a TLS Secret issued by <<howto-issue-certificates-certmanager.adoc#main-title,cert-manager>>) and a `VirtualService`:
+
+```yaml
+apiVersion: networking.istio.io/v1beta1
+kind: Gateway
+metadata:
+  name: app-gateway
+  namespace: <your-namespace>
+spec:
+  selector:
+    istio: ingressgateway
+  servers:
+    - port:
+        number: 443
+        name: https
+        protocol: HTTPS
+      tls:
+        mode: SIMPLE
+        credentialName: <tls-secret-name-in-istio-system>
+      hosts:
+        - app.internal.osgiliath.net
+---
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: app-vs
+  namespace: <your-namespace>
+spec:
+  hosts:
+    - app.internal.osgiliath.net
+  gateways:
+    - app-gateway
+  http:
+    - route:
+        - destination:
+            host: <service-name>.<your-namespace>.svc.cluster.local
+            port:
+              number: 80
+```
+
+Apply with:
+
+```bash
+kubectl apply -f app-mesh-routing.yml
+```
+
+== Verification
+
+. Confirm `istiod` and both gateways (with `istio-proxy` + `dikastes` containers) are healthy:
++
+```bash
+kubectl -n istio-system get pods
+kubectl -n istio-system get peerauthentication default-strict-mode -o yaml
+```
++
+. Confirm pods in your namespace run with the injected sidecar (`2/2` containers):
++
+```bash
+kubectl -n <your-namespace> get pods -o jsonpath='{range .items[*]}{.metadata.name}{": "}{.spec.containers[*].name}{"\n"}{end}'
+```
++
+. Find the ingress gateway's NodePort if you plan to point `tcharl.reverse_proxy` at it (see <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>>):
++
+```bash
+kubectl -n istio-system get svc istio-ingressgateway
+```

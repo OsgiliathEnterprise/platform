@@ -1,2 +1,8 @@
 ---
 # Handlers for tcharl.fedora_cockpit.
+
+- name: Restart Cockpit socket
+  ansible.builtin.systemd_service:
+    name: cockpit.socket
+    state: restarted
+  become: true

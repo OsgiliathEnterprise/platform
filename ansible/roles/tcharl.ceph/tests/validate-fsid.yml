@@ -1,0 +1,30 @@
+---
+- name: Verify configured and discovered cluster identities
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Accept a cluster without an explicit FSID
+      ansible.builtin.import_tasks: ../tasks/validate-fsid.yml
+
+    - name: Accept a matching FSID regardless of case
+      ansible.builtin.include_tasks: ../tasks/validate-fsid.yml
+      vars:
+        ceph_fsid: AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA
+        fsid: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+
+    - name: Reject a different FSID
+      block:
+        - name: Check conflicting identities
+          ansible.builtin.include_tasks: ../tasks/validate-fsid.yml
+          vars:
+            ceph_fsid: aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa
+            fsid: bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb
+
+        - name: Fail if the conflict was accepted
+          ansible.builtin.fail:
+            msg: A conflicting FSID was accepted.
+      rescue:
+        - name: Verify the identity guard reported the conflict
+          ansible.builtin.assert:
+            that:
+              - "'does not match the discovered cluster FSID' in ansible_failed_result.msg"

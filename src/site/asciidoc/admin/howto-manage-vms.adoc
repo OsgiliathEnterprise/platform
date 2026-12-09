@@ -62,3 +62,13 @@ Then update the virsh net configuration:
 ```bash
 sudo virsh net-update default add ip-dhcp-host '<host mac="<mac address>" ip="<target ip>"/>' --live --config
 ```
+
+== Reconcile resource-sharing settings on existing VMs
+
+Existing VMs listed in `virtualization_guest_boxes` with `recreate_machine: False` are reconciled non-destructively in place (preserving UUIDs, MAC addresses, PCI topology, EFI NVRAM, and disk images):
+
+```bash
+ansible-playbook -i inventories/provision-vms osgiliath-provision.yml --tags virtualization --vault-password-file .vault_pass.txt -K
+```
+
+Perform a graceful rolling restart (`virsh shutdown <vm>` followed by `virsh start <vm>`) so running QEMU processes pick up updated `<memoryBacking>`, `<cputune>`, and `freePageReporting` domain flags.

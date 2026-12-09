@@ -1,2 +1,4 @@
 ---
 # Variables for tcharl.fedora_cockpit.
+# Inventory group of the FreeIPA server(s).
+cockpit_idm_group: ipaservers

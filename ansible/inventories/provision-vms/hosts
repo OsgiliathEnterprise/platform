@@ -14,4 +14,4 @@ osgiliath
 osgiliath
 
 [osgiliath]
-host.internal.osgiliath.net ansible_ssh_user=cmordantlocal ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 ansible_ssh_common_args="-o ProxyJump=rpi2.internal.osgiliath.net -o StrictHostKeyChecking=accept-new"
+host.internal.osgiliath.net ansible_ssh_user=cmordantlocal ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 preferred_nic=bridge_enp5s0 ansible_ssh_common_args="-o ProxyJump=rpi2.internal.osgiliath.net -o StrictHostKeyChecking=accept-new"

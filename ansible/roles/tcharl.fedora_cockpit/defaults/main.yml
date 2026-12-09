@@ -2,7 +2,136 @@
 # Defaults for tcharl.fedora_cockpit.
 
 # Host packages installed by tasks/prerequisites.yml.
-role_prerequisite_packages: []
+role_prerequisite_packages:
+  - cockpit
+  - python3-cryptography
 
 # Pip modules installed by tasks/prerequisites.yml.
 role_prerequisite_pip_modules: []
+
+# Public endpoint hostname (what browsers and the reverse proxy address). The
+# enrolled machine hostname defaults to this host's FQDN.
+cockpit_public_hostname: ""
+cockpit_enrolled_hostname: "{{ ansible_facts['fqdn'] }}"
+
+
+# FreeIPA domain (realm) this host is enrolled in; matches
+# tcharl.ansible_securehost's company_domain.
+cockpit_idm_domain: "{{ company_domain | default('osgiliath.test') }}"
+
+# FreeIPA admin password used for enrollment only; the unattended renewal
+# authenticates with the service keytab and never uses it.
+company_realm_password: ""
+
+# Service principals. The enrolled one is bound to a realm machine; the
+# public one exists because ipacert validates every DNS SAN against an
+# existing service principal, and the public hostname is not a realm machine
+# (hence skip_host_check / force on its creation).
+cockpit_service_principal: "HTTPS/{{ cockpit_enrolled_hostname }}"
+cockpit_public_service_principal: "HTTPS/{{ cockpit_public_hostname }}"
+
+# Issuing CA: a dedicated lightweight CA this role creates, named after the
+# realm (the realm's default CA is named 'ipa' with subject
+# CN=Certificate Authority, whose name lands nowhere in an issued leaf's
+# issuer DN — the gate and asserts need it there). FreeIPA's built-in
+# service-certificate profile is used for both issuance and renewal.
+cockpit_idm_ca_name: "{{ cockpit_idm_domain | upper }}"
+cockpit_idm_certificate_profile: caIPAserviceCert
+
+# TLS material, all on the Cockpit host. The private key never leaves it;
+# only the CSR goes to the CA. The combined file sorts after the package's
+# 0-self-signed.cert, so cockpit-ws serves it.
+cockpit_certificate_directory: /etc/cockpit/ws-certs.d
+cockpit_certificate_file: "{{ cockpit_certificate_directory }}/50-ansible-idm.cert"
+cockpit_leaf_file: "{{ cockpit_certificate_directory }}/50-ansible-idm.leaf"
+cockpit_private_key_file: "{{ cockpit_certificate_directory }}/50-ansible-idm.key"
+cockpit_csr_file: "{{ cockpit_certificate_directory }}/50-ansible-idm.csr"
+
+# Certificate of the dedicated issuing CA (PEM), exported from IdM at
+# converge and persisted on the Cockpit host: the chain half of the combined
+# file, re-used by the renewal script to rebuild the same served chain. The
+# realm root that signed it stays in each client's trust store, so clients
+# verify leaf -> this CA -> root.
+cockpit_idm_ca_cert_file: /etc/cockpit/ipa-ca.crt
+# Staging path on the IPA master where `ipa ca-show --certificate-out` writes
+# the export before it is shuttled to the Cockpit host.
+cockpit_idm_ca_cert_staging_path: "/tmp/{{ cockpit_enrolled_hostname }}-ca-cert.pem"
+
+# Keytab for the HTTPS service principal, installed on the Cockpit host so
+# the renewal timer can authenticate without an admin password.
+cockpit_service_keytab_path: /etc/cockpit/https.keytab
+# Staging path on the IPA master where kadmin.local writes the export.
+cockpit_idm_keytab_staging_path: "/tmp/{{ cockpit_enrolled_hostname }}-https.keytab"
+
+# Renew when the installed certificate has less than this much validity left.
+cockpit_cert_renewal_threshold_days: 14
+
+# systemd state directory for the renewal unit (unit-scoped ccache).
+cockpit_renewal_state_dir: /var/lib/cockpit-cert-renewal
+
+# Firewalld zone in which the role opens Cockpit's TCP port, through
+# firewalld's distro-provided `cockpit` service (9090/tcp — the port
+# cockpit.socket listens on by package default). The role includes
+# tcharl.ansible_routing, which ensures firewalld is installed and active.
+cockpit_firewalld_zone: public
+
+# Reverse-proxy endpoint (tasks/reverse-proxy.yml): the vhost that exposes
+# the public hostname. nic_name is deliberately absent from this spec; it is
+# merged in at include time from cockpit_proxy_upstream_nic when set, and
+# reverse_proxy otherwise falls back to the upstream machine's default_ipv4.
+cockpit_proxy_virtual_hosts:
+  - name: "{{ cockpit_public_hostname }}"
+    redirect_on_group_machine_ip: "{{ cockpit_proxy_upstream_group }}"
+    # 9090/tcp — the port cockpit.socket listens on by package default; the
+    # same constant firewalld's distro-provided `cockpit` service pins.
+    upstream_port: 9090
+    proto: https
+    # The IdM-issued certificate is the endpoint's only certificate.
+    gen_certs: false
+    # Upstream TLS trust (reverse-proxy-upstream-tls-trust): verify the
+    # IPA-issued Cockpit certificate against the realm root PEM that
+    # ipa-client installed at enrollment. The anchor
+    # tcharl.ansible_securehost drops in ca-trust is PKCS#7, which nginx's
+    # OpenSSL cannot load (nginx -t emerg), so it must not be used here.
+    verify_upstream_tls: true
+    proxy_ssl_trusted_certificate: /etc/ipa/ca.crt
+    # Present the public hostname as SNI/expected name because nginx's TLS
+    # peer is reached through the transparent socat forwarder, whose
+    # container IP can never match a certificate SAN.
+    upstream_hostname: "{{ cockpit_public_hostname }}"
+    # The web console's /cockpit/socket is a websocket on this endpoint:
+    # without the upgrade pair the console (shell, metrics) cannot connect,
+    # and buffering/gzip stall the event stream. The location template
+    # injects headers only from this key, so they are contract-intrinsic —
+    # they were load-bearing in the manual production entry the role
+    # replaces (design D6).
+    additional_nginx_headers:
+      - "proxy_http_version 1.1"
+      - "proxy_buffering off"
+      - "proxy_set_header Upgrade $http_upgrade"
+      - 'proxy_set_header Connection "upgrade"'
+      - "gzip off"
+
+# Inventory group of the cockpit host(s) serving the vhost upstream; also the cockpit-host discriminator in tasks/main.yml.
+cockpit_proxy_upstream_group: cockpit
+
+# Optional NIC override on the upstream machine; when empty, the upstream address is inferred from that host's default-route interface (reverse_proxy's default_ipv4 fallback).
+cockpit_proxy_upstream_nic: ""
+
+# Opt-in: carry default_host: true on the contract entry above so the cockpit
+# endpoint receives unmatched Host: requests (nginx-proxy DEFAULT_HOST).
+# Default false — a cockpit endpoint is not a sensible catch-all, and the
+# role's own coverage asserts unmatched hosts never leak to cockpit. Set true
+# only where the deployment historically relied on cockpit as the proxy
+# default host; caller-declared default hosts still win (they merge first,
+# reverse_proxy's env picks the first default_host entry).
+cockpit_proxy_vhost_default_host: false
+
+# Opt-in: override the contract entry's gen_certs to true so the deployment's
+# acme companion keeps managing the vhost's browser-facing certificate
+# (LETSENCRYPT_HOST on the socat container; the companion itself is gated
+# on any vhost requesting it). Default false — the IdM-issued certificate is
+# the endpoint's *upstream* cert; browser-facing cert management is
+# environment-specific. The true branch is deliberately untested in molecule:
+# it would make real ACME calls to Let's Encrypt from CI (design D7).
+cockpit_proxy_vhost_gen_certs: false

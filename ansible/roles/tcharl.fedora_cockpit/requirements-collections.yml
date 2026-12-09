@@ -2,3 +2,5 @@
 collections:
   - name: community.general
   - name: ansible.posix
+  - name: community.crypto
+  - name: freeipa.ansible_freeipa

@@ -8,6 +8,7 @@ ignore: |
   .github
   .poetry
   .tox
+  .venv
 rules:
   braces:
     max-spaces-inside: 1

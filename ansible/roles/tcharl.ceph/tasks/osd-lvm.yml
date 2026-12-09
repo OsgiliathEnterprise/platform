@@ -1,0 +1,63 @@
+---
+- name: OSD LVM | initialize translated volumes
+  ansible.builtin.set_fact:
+    ceph_volume_lvm_groups: []
+    ceph_derived_lvm_volumes: []
+
+- name: OSD LVM | normalize volume groups
+  ansible.builtin.set_fact:
+    ceph_volume_lvm_groups: >-
+      {{ ceph_volume_lvm_groups + [
+        item | combine({
+          'lvmetanames': (item.lvmetanames | default([])) + (item.lvnames | default([]))
+        })
+      ] }}
+  loop: "{{ lvm_groups | default([]) }}"
+  loop_control:
+    label: "{{ item.vgname }}"
+
+- name: OSD LVM | reject formatted or mounted OSD volumes
+  ansible.builtin.assert:
+    that:
+      - item.1.filesystem | default('None') in ['None', none]
+      - item.1.mntp is not defined
+      - not (item.1.mount | default(false) | bool)
+      - item.1.metadata is not defined
+    fail_msg: >-
+      Ceph OSD {{ item.0.vgname }}/{{ item.1.lvname }} must be a raw
+      logical volume without a filesystem, mountpoint, mount, or thin-pool metadata.
+  loop: "{{ ceph_volume_lvm_groups | subelements('lvmetanames') }}"
+  loop_control:
+    label: "{{ item.0.vgname }}/{{ item.1.lvname }}"
+  when: item.1.ceph_osd | default(false) | bool
+
+- name: OSD LVM | translate raw logical volumes
+  ansible.builtin.set_fact:
+    ceph_derived_lvm_volumes: >-
+      {{ ceph_derived_lvm_volumes + [
+        {'data': item.1.lvname, 'data_vg': item.0.vgname}
+        | combine({'crush_device_class': item.1.ceph_class}
+                  if item.1.ceph_class is defined else {})
+      ] }}
+  loop: "{{ ceph_volume_lvm_groups | subelements('lvmetanames') }}"
+  loop_control:
+    label: "{{ item.0.vgname }}/{{ item.1.lvname }}"
+  when: item.1.ceph_osd | default(false) | bool
+
+- name: OSD LVM | select explicit or translated volumes
+  ansible.builtin.set_fact:
+    lvm_volumes: "{{ ceph_osd_lvm_volumes | default(ceph_derived_lvm_volumes) }}"
+
+- name: OSD LVM | collect selected device classes
+  ansible.builtin.set_fact:
+    ceph_osd_classes: >-
+      {{ lvm_volumes | selectattr('crush_device_class', 'defined')
+         | map(attribute='crush_device_class') | unique | list }}
+
+- name: OSD LVM | validate device classes
+  ansible.builtin.assert:
+    that:
+      - item is string
+      - item | length > 0
+    fail_msg: "Ceph OSD device classes must be nonempty strings."
+  loop: "{{ ceph_osd_classes }}"

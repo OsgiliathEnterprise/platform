@@ -1,13 +1,11 @@
 ---
-# Role tasks: prerequisites -> requirements -> role-specific tasks -> asserts.
+# Dispatcher by host type. The cockpit-side pipeline runs on the machine the
+# proxy redirects to (the upstream group's first machine serves cockpit-ws
+# with the IdM certificate); the proxy-side include self-gates in
+# tcharl.reverse_proxy, so it no-ops off the proxy host.
+- name: Cockpit host
+  ansible.builtin.import_tasks: cockpit-host.yml
+  when: inventory_hostname in groups[cockpit_proxy_upstream_group] | default([])
 
-- name: Prerequisites
-  ansible.builtin.import_tasks: prerequisites.yml
-
-- name: Requirements
-  ansible.builtin.import_tasks: requirements.yml
-
-# Role-specific tasks go here (import/include task files, or inline tasks).
-
-- name: Asserts
-  ansible.builtin.import_tasks: asserts.yml
+- name: Reverse proxy endpoint
+  ansible.builtin.import_tasks: reverse-proxy.yml

@@ -1,3 +1,19 @@
 ---
 # Role dependencies for tcharl.fedora_cockpit (standalone delivery: all roles, including local tcharl.* ones).
-roles: []
+roles:
+  - name: geerlingguy.ntp
+  - name: robertdebock.epel
+  - name: robertdebock.fail2ban
+  - name: geerlingguy.docker
+  - name: mrlesmithjr.manage_lvm
+  - name: tcharl.ansible_routing
+  - name: tcharl.etchost_append
+  - name: tcharl.ansible_hostname
+  - name: tcharl.fail2ban
+  - name: tcharl.freeipa_server
+  - name: tcharl.ansible_securehost
+  - name: tcharl.ansible_nameserver
+  - name: tcharl.reverse_proxy
+  - name: tcharl.ansible_volumes
+  - name: tcharl.ansible_containerization
+  - name: tcharl.ansible_routing

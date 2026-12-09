@@ -2,3 +2,9 @@
 collections:
   - name: community.general
   - name: ansible.posix
+  - name: community.crypto
+  - name: freeipa.ansible_freeipa
+  - name: https://opendev.org/openstack/ansible-config_template
+    version: 3.0.1
+    type: git
+  - name: ansible.utils

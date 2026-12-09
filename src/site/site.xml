@@ -48,6 +48,20 @@
     <custom.fluidoSkin.googleSearch.sitesearch>https://github.com/OsgiliathEnterprise/platform</custom.fluidoSkin.googleSearch.sitesearch>
   </custom>
   <body>
+    <head><![CDATA[
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <meta property="og:site_name" content="Osgiliath Platform" />
+      <meta property="og:type" content="website" />
+      <meta property="og:title" content="Osgiliath Platform — Self-Hosted Information System as a Service" />
+      <meta property="og:description" content="Deploy a complete, production-grade self-hosted platform (libvirt VMs, FreeIPA, Kerberos NFS, Kubernetes, Istio mTLS, cert-manager, and Let's Encrypt reverse proxy) with Ansible." />
+      <meta name="twitter:card" content="summary" />
+    ]]></head>
+    <menu name="Start Here">
+      <item href="index.html" name="Home" />
+      <item href="user/tutorial-first-deployment.html" name="First Deployment Tutorial" />
+      <item href="user/tutorial-deploy-kubernetes-workload.html" name="Deploy on Kubernetes" />
+      <item href="user/explanation-topology-and-roles.html" name="Topology &amp; Role Map" />
+    </menu>
     <menu name="Documentation">
       <item href="user/toc.html" name="User guide" />
       <item href="admin/toc.html" name="Administration" />

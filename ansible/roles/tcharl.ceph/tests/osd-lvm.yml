@@ -1,0 +1,99 @@
+---
+- name: Verify OSD logical volume translation
+  hosts: localhost
+  gather_facts: false
+  vars:
+    osd_task_file: "{{ playbook_dir }}/../tasks/osd-lvm.yml"
+  tasks:
+    - name: Set raw volume declarations
+      ansible.builtin.set_fact:
+        lvm_groups:
+          - vgname: storage
+            lvmetanames:
+              - {lvname: data1, ceph_osd: true, ceph_class: ssd}
+            lvnames:
+              - {lvname: data2, ceph_osd: true}
+
+    - name: Translate volume declarations
+      ansible.builtin.include_tasks: "{{ osd_task_file }}"
+
+    - name: Check both declaration forms and class
+      ansible.builtin.assert:
+        that:
+          - "lvm_volumes == [{'data': 'data1', 'data_vg': 'storage', 'crush_device_class': 'ssd'}, {'data': 'data2', 'data_vg': 'storage'}]"
+          - ceph_osd_classes == ['ssd']
+          - ceph_volume_lvm_groups[0].lvmetanames | length == 2
+
+    - name: Set explicit OSD override
+      ansible.builtin.set_fact:
+        ceph_osd_lvm_volumes:
+          - {data: override, data_vg: custom, crush_device_class: nvme}
+
+    - name: Translate with override
+      ansible.builtin.include_tasks: "{{ osd_task_file }}"
+
+    - name: Check explicit override is preserved
+      ansible.builtin.assert:
+        that:
+          - lvm_volumes == ceph_osd_lvm_volumes
+          - ceph_osd_classes == ['nvme']
+
+    - name: Set invalid filesystem declaration
+      ansible.builtin.set_fact:
+        lvm_groups:
+          - vgname: storage
+            lvmetanames:
+              - {lvname: data, ceph_osd: true, filesystem: xfs}
+        rejected_invalid_osd: false
+
+    - name: Check filesystem on an OSD is rejected
+      block:
+        - name: Translate invalid declaration
+          ansible.builtin.include_tasks: "{{ osd_task_file }}"
+      rescue:
+        - name: Record rejection
+          ansible.builtin.set_fact:
+            rejected_invalid_osd: true
+
+    - name: Require rejection
+      ansible.builtin.assert:
+        that:
+          - rejected_invalid_osd
+
+- name: Set up independent OSD host declarations
+  hosts: localhost
+  gather_facts: false
+  tasks:
+    - name: Add synthetic OSD hosts
+      ansible.builtin.add_host:
+        name: "{{ item.name }}"
+        groups: ceph_test_osds
+        ansible_connection: local
+        lvm_groups:
+          - vgname: storage
+            lvmetanames:
+              - lvname: data
+                ceph_osd: true
+                ceph_class: "{{ item.class }}"
+      loop:
+        - {name: ceph-test-osd-1, class: hdd}
+        - {name: ceph-test-osd-2, class: ssd}
+
+- name: Verify cluster-wide OSD classes
+  hosts: ceph_test_osds
+  gather_facts: false
+  vars:
+    osd_group_name: ceph_test_osds
+  tasks:
+    - name: Translate each host's OSD declarations
+      ansible.builtin.include_tasks: ../tasks/osd-lvm.yml
+
+    - name: Generate the shared CRUSH rules
+      ansible.builtin.include_tasks: ../tasks/osd-crush-rules.yml
+
+    - name: Require rules from both hosts
+      ansible.builtin.assert:
+        that:
+          - ceph_cluster_osd_classes | sort == ['hdd', 'ssd']
+          - crush_rule_config
+          - crush_rules | map(attribute='class') | list == ['hdd', 'ssd']

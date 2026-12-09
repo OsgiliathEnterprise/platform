@@ -1,10 +1,7 @@
 ---
 - name: Cockpit | configure reverse-proxy-aware WebSocket origins
-  ansible.builtin.copy:
-    content: |
-      [WebService]
-      Origins = https://{{ cockpit_public_hostname }} wss://{{ cockpit_public_hostname }}
-      ProtocolHeader = X-Forwarded-Proto
+  ansible.builtin.template:
+    src: cockpit.conf.j2
     dest: /etc/cockpit/cockpit.conf
     owner: root
     group: root
@@ -18,3 +15,12 @@
     enabled: true
     state: started
   become: true
+
+- name: Cockpit | enable cockpit service in firewall zone {{ cockpit_firewalld_zone }}
+  ansible.builtin.include_role:
+    name: tcharl.ansible_routing
+  vars:
+    firewalld_zones:
+      - name: "{{ cockpit_firewalld_zone }}"
+        enabled_services:
+          - service: cockpit

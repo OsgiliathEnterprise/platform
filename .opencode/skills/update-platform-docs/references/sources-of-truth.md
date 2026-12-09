@@ -40,11 +40,8 @@ Every directory under `ansible/roles/tcharl.*` must have a row here. Uniform map
 
 | Role directory | Doc page | Auto-blocks |
 |---|---|---|
-| `ansible/roles/tcharl.ansible_container_registry` | `admin/roles/tcharl.ansible_container_registry.adoc` | `role-catalog`, `variables:tcharl.ansible_container_registry` |
 | `ansible/roles/tcharl.ansible_containerization` | `admin/roles/tcharl.ansible_containerization.adoc` | `role-catalog`, `variables:tcharl.ansible_containerization` |
-| `ansible/roles/tcharl.ansible_directory` | `admin/roles/tcharl.ansible_directory.adoc` | `role-catalog`, `variables:tcharl.ansible_directory` |
 | `ansible/roles/tcharl.ansible_hostname` | `admin/roles/tcharl.ansible_hostname.adoc` | `role-catalog`, `variables:tcharl.ansible_hostname` |
-| `ansible/roles/tcharl.ansible_iam` | `admin/roles/tcharl.ansible_iam.adoc` | `role-catalog`, `variables:tcharl.ansible_iam` |
 | `ansible/roles/tcharl.ansible_localuser` | `admin/roles/tcharl.ansible_localuser.adoc` | `role-catalog`, `variables:tcharl.ansible_localuser` |
 | `ansible/roles/tcharl.ansible_nameserver` | `admin/roles/tcharl.ansible_nameserver.adoc` | `role-catalog`, `variables:tcharl.ansible_nameserver` |
 | `ansible/roles/tcharl.ansible_orchestration` | `admin/roles/tcharl.ansible_orchestration.adoc` | `role-catalog`, `variables:tcharl.ansible_orchestration` |
@@ -55,9 +52,10 @@ Every directory under `ansible/roles/tcharl.*` must have a row here. Uniform map
 | `ansible/roles/tcharl.ansible_virtualization` | `admin/roles/tcharl.ansible_virtualization.adoc` | `role-catalog`, `variables:tcharl.ansible_virtualization` |
 | `ansible/roles/tcharl.ansible_virtualization_guest` | `admin/roles/tcharl.ansible_virtualization_guest.adoc` | `role-catalog`, `variables:tcharl.ansible_virtualization_guest` |
 | `ansible/roles/tcharl.ansible_volumes` | `admin/roles/tcharl.ansible_volumes.adoc` | `role-catalog`, `variables:tcharl.ansible_volumes` |
-| `ansible/roles/tcharl.bind9` | `admin/roles/tcharl.bind9.adoc` | `role-catalog`, `variables:tcharl.bind9` |
+| `ansible/roles/tcharl.ceph` | `architecture/reference-role-catalog.adoc`, `admin/reference-variables.adoc` | `role-catalog`, `variables-tcharl-ceph` |
 | `ansible/roles/tcharl.etchost_append` | `admin/roles/tcharl.etchost_append.adoc` | `role-catalog`, `variables:tcharl.etchost_append` |
 | `ansible/roles/tcharl.fail2ban` | `admin/roles/tcharl.fail2ban.adoc` | `role-catalog`, `variables:tcharl.fail2ban` |
+| `ansible/roles/tcharl.fedora_cockpit` | `architecture/reference-role-catalog.adoc`, `admin/reference-variables.adoc` | `role-catalog`, `variables-tcharl-fedora-cockpit` |
 | `ansible/roles/tcharl.freeipa_server` | `admin/roles/tcharl.freeipa_server.adoc` | `role-catalog`, `variables:tcharl.freeipa_server` |
 | `ansible/roles/tcharl.kube_certmanager` | `admin/roles/tcharl.kube_certmanager.adoc` | `role-catalog`, `variables:tcharl.kube_certmanager` |
 | `ansible/roles/tcharl.nfs_client` | `admin/roles/tcharl.nfs_client.adoc` | `role-catalog`, `variables:tcharl.nfs_client` |

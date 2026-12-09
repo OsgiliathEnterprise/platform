@@ -1,0 +1,40 @@
+---
+- name: Verify Ceph cluster defaults
+  hosts: localhost
+  gather_facts: false
+  vars:
+    ansible_facts:
+      default_ipv4:
+        address: 10.211.55.42
+        network: 10.211.55.0
+        netmask: 255.255.255.0
+  tasks:
+    - name: Load Ceph role defaults and variables
+      ansible.builtin.include_vars:
+        file: "{{ item }}"
+      loop:
+        - "{{ playbook_dir }}/../defaults/main.yml"
+        - "{{ playbook_dir }}/../vars/main.yml"
+
+    - name: Check daemon and network defaults
+      ansible.builtin.assert:
+        that:
+          - ceph_public_network == '10.211.55.0/24'
+          - ceph_rgw_address == '10.211.55.42'
+          - ceph_key_type == 'aes'
+          - container_binary == 'podman'
+          - container_package_name == 'podman'
+          - ceph_docker_registry ~ '/' ~ ceph_docker_image ~ ':' ~ ceph_docker_image_tag == 'quay.io/ceph/ceph:v19.2.0'
+
+    - name: Use a different subnet mask
+      ansible.builtin.set_fact:
+        ansible_facts:
+          default_ipv4:
+            address: 10.42.19.1
+            network: 10.42.16.0
+            netmask: 255.255.240.0
+
+    - name: Check non-octet subnet conversion
+      ansible.builtin.assert:
+        that:
+          - ceph_public_network == '10.42.16.0/20'

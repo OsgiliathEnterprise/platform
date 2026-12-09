@@ -1,14 +1,219 @@
 ---
-- name: IdM certificate | create HTTP service principal
+# IdM certificate enrollment (design D2/D3/D4): two service principals, a
+# dedicated lightweight issuing CA with its ACL, that CA's certificate
+# exported as the chain intermediate, a dual-SAN CSR requested from the CA
+# with admin auth, and the combined PEM assembled locally from leaf +
+# intermediate + key. Enrollment is gated: while the installed leaf is
+# issued by the expected CA and stays valid past the renewal threshold,
+# re-converge requests nothing.
+
+- name: IdM certificate | create enrolled service principal {{ cockpit_service_principal }}
+  # force: the server otherwise runs a LIVE system-resolver lookup of the
+  # hostname (verify_host_resolvable), which fails on a stale negative cache
+  # entry — IdM can hold an NXDOMAIN for this name from before enrollment
+  # published its A record (SOA minimum TTL). The host-existence check
+  # (host_show, pure LDAP) still runs and is the meaningful validation.
   freeipa.ansible_freeipa.ipaservice:
     ipaadmin_password: "{{ company_realm_password }}"
     name: "{{ cockpit_service_principal }}"
-    host: "{{ cockpit_hostname }}"
-    allow_retrieve_keytab_host: "{{ cockpit_hostname }}"
-    allow_create_keytab_host: "{{ cockpit_hostname }}"
     force: true
   delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
   no_log: "{{ secure_logs | default(true) }}"
+
+- name: IdM certificate | create public service principal {{ cockpit_public_service_principal }}
+  # The public hostname is not a realm machine; skip_host_check/force bypass
+  # the host-existence validation (ipacert still requires the principal to
+  # exist for each DNS SAN).
+  freeipa.ansible_freeipa.ipaservice:
+    ipaadmin_password: "{{ company_realm_password }}"
+    name: "{{ cockpit_public_service_principal }}"
+    skip_host_check: true
+    force: true
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+
+# --- Issuing CA + ACL (platform pattern from tcharl.ansible_orchestration) ---
+# The realm's default CA is named 'ipa' with subject
+# CN=Certificate Authority,O=<REALM>: its name appears nowhere in an issued
+# leaf's issuer DN, which the issuance gate below relies on. A dedicated
+# lightweight CA named after the realm (subject CN=<name>,O=<REALM>) makes
+# the issuer self-identifying and isolates cockpit issuance from other
+# consumers. The CA ACL authorizes the HTTPS service principal to request
+# renewals with its own keytab; admin auth (initial enrollment) bypasses CA
+# ACLs entirely. `ipa <x>-show` exits rc=2 when the object is absent; any
+# other non-zero rc is a real failure.
+
+- name: IdM certificate | pre-clear CA scratch ticket cache on idm
+  ansible.builtin.file:
+    path: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+    state: absent
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  changed_when: false
+
+- name: IdM certificate | mint admin ticket for CA provisioning
+  community.general.krb_ticket:
+    principal: admin
+    password: "{{ company_realm_password }}"
+    cache_name: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  changed_when: false
+
+- name: "IdM certificate | check if issuing CA exists: {{ cockpit_idm_ca_name }}"
+  ansible.builtin.command: "ipa ca-show {{ cockpit_idm_ca_name }}"
+  register: cockpit_ca_check
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  failed_when: cockpit_ca_check.rc not in [0, 2]
+  changed_when: false
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | create issuing CA {{ cockpit_idm_ca_name }}
+  # The explicit subject puts the CA name into every leaf's issuer DN, which
+  # the issuance gate and the asserts match against.
+  ansible.builtin.command: >-
+    ipa ca-add {{ cockpit_idm_ca_name }}
+    --subject "CN={{ cockpit_idm_ca_name }},O={{ cockpit_idm_domain | upper }}"
+  when: cockpit_ca_check.rc == 2
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  changed_when: true
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | check if issuing CA ACL exists
+  ansible.builtin.command: "ipa caacl-show {{ cockpit_idm_ca_name }}-acl"
+  register: cockpit_ca_acl_check
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  failed_when: cockpit_ca_acl_check.rc not in [0, 2]
+  changed_when: false
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | create CA ACL for service renewal
+  # --servicecat=all authorizes the HTTPS/<host> service principal (the
+  # unattended renewal authenticates with its keytab); no user access is
+  # granted.
+  ansible.builtin.command: "ipa caacl-add {{ cockpit_idm_ca_name }}-acl --servicecat=all"
+  when: cockpit_ca_acl_check.rc == 2
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  changed_when: true
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | ensure issuing CA membership in its ACL
+  # `ipa caacl-add-ca` is NOT idempotent (rc=1 "This entry is already a
+  # member"), so membership is checked read-only first (`caacl-show --all`
+  # lists the granted CAs on the `CAs:` line).
+  ansible.builtin.shell: |
+    set -o pipefail
+    if ipa caacl-show {{ cockpit_idm_ca_name }}-acl --all | grep -q "^ *CAs:.*{{ cockpit_idm_ca_name }}"; then
+      echo "CA-ACL-PRESENT"
+    else
+      ipa caacl-add-ca {{ cockpit_idm_ca_name }}-acl --ca {{ cockpit_idm_ca_name }}
+      echo "CA-ACL-ADDED"
+    fi
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  register: cockpit_ca_acl_member
+  changed_when: "'CA-ACL-ADDED' in cockpit_ca_acl_member.stdout"
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | link renewal profile to ACL
+  # `ipa caacl-add-profile` is NOT idempotent (rc=1 "This entry is already a
+  # member"); the `Profiles:` line of `caacl-show --all` is the read-only
+  # check.
+  ansible.builtin.shell: |
+    set -o pipefail
+    if ipa caacl-show {{ cockpit_idm_ca_name }}-acl --all | grep -q "^ *Profiles:.*{{ cockpit_idm_certificate_profile }}"; then
+      echo "PROFILE-ALREADY-LINKED"
+    else
+      ipa caacl-add-profile {{ cockpit_idm_ca_name }}-acl --certprofile {{ cockpit_idm_certificate_profile }}
+      echo "PROFILE-LINKED"
+    fi
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  register: cockpit_ca_acl_profile
+  changed_when: "'PROFILE-LINKED' in cockpit_ca_acl_profile.stdout"
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+# --- Issuing CA certificate (PEM intermediate) -----------------------------
+# The leaf is issued by the dedicated CA, so a client verifying it needs that
+# CA's certificate as the intermediate: the realm root alone would not chain.
+# Exported from IdM with the admin ticket minted above and persisted on the
+# Cockpit host, where the renewal script re-uses it to rebuild the served
+# chain without any IdM access at runtime.
+
+- name: IdM certificate | stat persisted issuing CA certificate
+  ansible.builtin.stat:
+    path: "{{ cockpit_idm_ca_cert_file }}"
+  register: cockpit_ca_cert_stat
+  become: true
+
+- name: IdM certificate | inspect persisted issuing CA certificate
+  community.crypto.x509_certificate_info:
+    path: "{{ cockpit_idm_ca_cert_file }}"
+  register: cockpit_ca_cert_info
+  become: true
+  when: cockpit_ca_cert_stat.stat.exists
+
+- name: IdM certificate | set issuing CA certificate fact
+  ansible.builtin.set_fact:
+    cockpit_ca_cert_present: >-
+      {{ (cockpit_ca_cert_info.subject | default([])
+          | selectattr('name', 'equalto', 'commonName')
+          | map(attribute='value') | first | default('')) == cockpit_idm_ca_name
+         and cockpit_ca_cert_stat.stat.exists }}
+
+- name: IdM certificate | export issuing CA certificate on idm
+  # Shell exception: freeipa.ansible_freeipa has no module that exports a
+  # CA's own certificate; `ipa ca-show --certificate-out` writes PEM.
+  # Reuses the admin ticket minted for CA provisioning above (same scratch
+  # ccache); the write is an ephemeral /tmp staging file on the master, so
+  # no persistent state changes here — the local install reports it.
+  ansible.builtin.command: >-
+    ipa ca-show {{ cockpit_idm_ca_name }}
+    --certificate-out {{ cockpit_idm_ca_cert_staging_path }}
+  when: not cockpit_ca_cert_present
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+  changed_when: false
+  environment:
+    KRB5CCNAME: /tmp/{{ cockpit_enrolled_hostname }}-ca-provision.ccache
+
+- name: IdM certificate | read exported issuing CA certificate
+  ansible.builtin.slurp:
+    src: "{{ cockpit_idm_ca_cert_staging_path }}"
+  delegate_to: "{{ groups[cockpit_idm_group] | first }}"
+  become: true
+  when: not cockpit_ca_cert_present
+  register: cockpit_ca_cert_export
+
+- name: IdM certificate | install issuing CA certificate (PEM intermediate)
+  ansible.builtin.copy:
+    content: "{{ cockpit_ca_cert_export.content | b64decode }}"
+    dest: "{{ cockpit_idm_ca_cert_file }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: not cockpit_ca_cert_present
 
 - name: IdM certificate | create Cockpit certificate directory
   ansible.builtin.file:
@@ -19,11 +224,35 @@
     mode: "0755"
   become: true
 
-- name: IdM certificate | check whether certificate exists
+# --- Issuance gate (D4): issuer DN contains the CA name + remaining validity
+# at the threshold. The substring test (same idiom as
+# tcharl.ansible_orchestration's cert-swap decision) is deliberately looser
+# than an exact CN comparison: it tolerates whatever surrounding DN components
+# the realm CA carries. ---
+
+- name: IdM certificate | stat installed leaf
   ansible.builtin.stat:
-    path: "{{ cockpit_certificate_file }}"
-  register: cockpit_idm_certificate
+    path: "{{ cockpit_leaf_file }}"
+  register: cockpit_leaf_stat
   become: true
+
+- name: IdM certificate | inspect installed leaf
+  community.crypto.x509_certificate_info:
+    path: "{{ cockpit_leaf_file }}"
+    valid_at:
+      renewal_threshold: "+{{ cockpit_cert_renewal_threshold_days }}d"
+  register: cockpit_leaf_info
+  become: true
+  when: cockpit_leaf_stat.stat.exists
+
+- name: IdM certificate | set issuance fact
+  ansible.builtin.set_fact:
+    cockpit_certificate_needs_issuance: >-
+      {{ not cockpit_leaf_stat.stat.exists
+         or (cockpit_idm_ca_name not in (cockpit_leaf_info.issuer | default({}) | to_json))
+         or not (cockpit_leaf_info.valid_at.renewal_threshold | default(false)) }}
+
+# --- Issuance (only when the gate says so) ---
 
 - name: IdM certificate | create private key
   community.crypto.openssl_privatekey:
@@ -32,45 +261,70 @@
     group: root
     mode: "0600"
   become: true
-  when: not cockpit_idm_certificate.stat.exists
+  when: cockpit_certificate_needs_issuance
 
-- name: IdM certificate | create certificate signing request
+- name: IdM certificate | create certificate signing request (dual DNS SAN)
   community.crypto.openssl_csr:
     path: "{{ cockpit_csr_file }}"
     privatekey_path: "{{ cockpit_private_key_file }}"
-    common_name: "{{ cockpit_hostname }}"
+    common_name: "{{ cockpit_enrolled_hostname }}"
     subject_alt_name:
-      - "DNS:{{ cockpit_hostname }}"
+      - "DNS:{{ cockpit_enrolled_hostname }}"
+      - "DNS:{{ cockpit_public_hostname }}"
     key_usage:
       - digitalSignature
       - keyEncipherment
     extended_key_usage:
       - serverAuth
   become: true
-  when: not cockpit_idm_certificate.stat.exists
+  when: cockpit_certificate_needs_issuance
 
-- name: IdM certificate | request certificate
+- name: IdM certificate | request certificate from {{ cockpit_idm_ca_name }}
   freeipa.ansible_freeipa.ipacert:
     ipaadmin_password: "{{ company_realm_password }}"
     ca: "{{ cockpit_idm_ca_name }}"
     principal: "{{ cockpit_service_principal }}"
-    csr_file: "{{ cockpit_csr_file }}"
-    certificate_out: "{{ cockpit_certificate_file }}.pem"
     profile_id: "{{ cockpit_idm_certificate_profile }}"
+    csr_file: "{{ cockpit_csr_file }}"
+    certificate_out: "{{ cockpit_leaf_file }}"
     state: requested
   become: true
   no_log: "{{ secure_logs | default(true) }}"
-  when: not cockpit_idm_certificate.stat.exists
+  when: cockpit_certificate_needs_issuance
+  # The freeipa.ansible_freeipa.ipacert module parses certificate timestamps
+  # with time.strptime("%a %b %d ...") — locale-sensitive. The module runs on
+  # the target host, so on a non-English host (e.g. LANG=fr_FR.UTF-8) English
+  # day/month names fail to match and issuance dies with "time data ... does
+  # not match format". Pin the module environment to C.
+  environment:
+    LC_ALL: C
 
-- name: IdM certificate | install Cockpit PEM certificate and private key
-  ansible.builtin.assemble:
-    src: "{{ cockpit_certificate_directory }}"
+# --- Assemble the combined PEM (shuttled bytes: slurp + copy, exempt from
+# template rendering — binary-safe concatenation of three PEM files). Runs on
+# every converge so a drifted or hand-edited file self-heals; the copy is
+# idempotent, so steady state reports no change. ---
+
+- name: IdM certificate | read leaf, issuing CA certificate and private key
+  ansible.builtin.slurp:
+    src: "{{ item }}"
+  loop:
+    - "{{ cockpit_leaf_file }}"
+    - "{{ cockpit_idm_ca_cert_file }}"
+    - "{{ cockpit_private_key_file }}"
+  register: cockpit_pem_parts
+  become: true
+  no_log: "{{ secure_logs | default(true) }}"
+
+- name: IdM certificate | install combined PEM (leaf + chain + key)
+  # Each part is trimmed of surrounding blank lines before joining so the
+  # concatenation is a valid single PEM regardless of the source files'
+  # trailing newlines.
+  ansible.builtin.copy:
+    content: "{{ [cockpit_pem_parts.results[0].content | b64decode, cockpit_pem_parts.results[1].content | b64decode, cockpit_pem_parts.results[2].content | b64decode] | map('trim') | join('\n') }}"
     dest: "{{ cockpit_certificate_file }}"
-    regexp: "^50-idm\\.(pem|key)$"
     owner: root
     group: root
     mode: "0600"
-    delimiter: ""
   become: true
+  no_log: "{{ secure_logs | default(true) }}"
   notify: Restart Cockpit socket
-  when: not cockpit_idm_certificate.stat.exists

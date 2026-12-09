@@ -1,0 +1,120 @@
+= Expose a service through the reverse proxy
+[[main-title]]
+:description: How to expose an internal HTTPS or TCP service via nginx-proxy, Let's Encrypt acme-companion, upstream FreeIPA CA verification, and Cockpit vhost contracts on Osgiliath.
+:keywords: nginx-proxy letsencrypt ansible, reverse proxy virtual_hosts, freeipa ca upstream tls, fedora cockpit proxy, firewalld port forwarding
+
+[.lead]
+This guide shows how to publish an internal web service or TCP endpoint through the platform's edge reverse proxy (`rpi3`, managed by `tcharl.reverse_proxy` and `tcharl.ansible_routing`) with automatic Let's Encrypt HTTPS certificates and optional upstream TLS verification against the FreeIPA CA.
+
+For how the reverse proxy fits into the reference topology, see <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>>.
+
+== Prerequisites
+
+* Public DNS (A/AAAA or CNAME) for your service hostname (e.g. `app.osgiliath.net`) points to your router's public IP, with ports `80/tcp` and `443/tcp` forwarded to the `reverse_proxy` host (`rpi3`).
+* `letsencrypt_default_email` is set in `ansible/inventories/configure-vms/group_vars/all/vars.yml`.
+* The `reverse_proxy` host is enrolled in FreeIPA (`tcharl.ansible_securehost`) so `/etc/ipa/ca.crt` is present if your upstream uses a FreeIPA-issued TLS certificate.
+
+== Pattern 1: Expose a web service via `virtual_hosts`
+
+Edit `ansible/inventories/configure-vms/group_vars/reverse_proxy/vars.yml` and append an entry to `virtual_hosts`.
+
+=== Example A: Static internal HTTPS upstream (e.g. FreeIPA UI)
+
+```yaml
+virtual_hosts:
+  - name: idm.osgiliath.net
+    upstream: "192.168.1.133:443"
+    referer_suffix: "/ipa/ui"
+    proto: https
+    container: False
+    gen_certs: True
+    volumes:
+      - "/etc/ipa:/etc/ipa:ro"
+    additional_nginx_headers:
+      - "proxy_ssl_trusted_certificate /etc/ipa/ca.crt"
+```
+
+=== Example B: Inventory-group upstream with strict upstream TLS verification
+
+Instead of hardcoding an IP, point `redirect_on_group_machine_ip` at an inventory group (or host) and let `tcharl.reverse_proxy` resolve its IP dynamically and verify the backend certificate against the FreeIPA CA:
+
+```yaml
+virtual_hosts:
+  - name: app.osgiliath.net
+    redirect_on_group_machine_ip: kube_master
+    upstream_port: 8443
+    proto: https
+    gen_certs: True
+    verify_upstream_tls: True
+    proxy_ssl_trusted_certificate: /etc/ipa/ca.crt
+    upstream_hostname: master.internal.osgiliath.net
+```
+
+What `tcharl.reverse_proxy` does for each entry:
+
+. Validates the upstream TLS contract (when `verify_upstream_tls: True`, asserts `proto: https`, checks the CA bundle exists on the proxy host, and requires `upstream_hostname` when using `redirect_on_group_machine_ip` so SNI matches the backend certificate SAN).
+. Renders the nginx vhost and location templates under `/usr/share/dockerdata/nginx/vhost.d/`.
+. Launches a dedicated `alpine/socat` forwarding container with `VIRTUAL_HOST`, `VIRTUAL_PROTO`, and `LETSENCRYPT_HOST` labels.
+. Starts/updates `nginx-proxy` (ports 80/443) and `letsencrypt-companion` (`nginxproxy/acme-companion`) to obtain and renew Let's Encrypt certificates automatically.
+
+== Pattern 2: Role-owned vhost contracts (e.g. Cockpit)
+
+Some platform roles own their own reverse-proxy vhost contract rather than requiring a manual entry in `group_vars/reverse_proxy/vars.yml`.
+
+For example, `tcharl.fedora_cockpit` uses a shared inventory group (`cockpit_endpoint`, containing both `cockpit` and `reverse_proxy`) with variables in `ansible/inventories/configure-vms/group_vars/cockpit_endpoint/vars.yml`:
+
+```yaml
+cockpit_public_hostname: infra.osgiliath.net
+cockpit_enrolled_hostname: host.internal.osgiliath.net
+cockpit_proxy_vhost_default_host: true
+cockpit_proxy_vhost_gen_certs: true
+```
+
+When the `tcharl.fedora_cockpit` play runs, it unions its role-owned vhost with the inventory's `virtual_hosts` so sibling endpoints (such as `idm.osgiliath.net` and its `/etc/ipa` mount) are preserved. Do **not** duplicate a role-owned hostname in `group_vars/reverse_proxy/vars.yml` — the role supersedes duplicate caller entries.
+
+== Pattern 3: Forward a raw TCP port (e.g. Kubernetes API)
+
+For non-HTTP services such as the Kubernetes API (`6443/tcp`), configure `firewalld_zones[].port_forward_rules` in `ansible/inventories/configure-vms/group_vars/reverse_proxy/vars.yml` (applied by `tcharl.ansible_routing`):
+
+```yaml
+firewalld_zones:
+  - name: public
+    masquerade: true
+    port_forward_rules:
+      - port_forward_rule: forwarding-to-kubernetes
+        family: "ipv4"
+        from_port: 6443
+        protocol: "tcp"
+        to_host: "master.internal.osgiliath.net"
+        to_port: 443
+    nics:
+      - end0
+```
+
+== Apply the change
+
+Run `osgiliath-configure.yml` (or, for proxy + Cockpit changes only, `osgiliath-configure-proxy-cockpit.yml`):
+
+```bash
+ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
+```
+
+== Verification
+
+. On the `reverse_proxy` host (`rpi3`), check that `nginx-proxy`, `letsencrypt-companion`, and your service's `socat` container are running:
++
+```bash
+sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+```
++
+. Verify HTTPS reachability and certificate issuance from your workstation:
++
+```bash
+curl -I https://app.osgiliath.net
+```
++
+. If a certificate is not yet issued, inspect the ACME companion logs on `rpi3`:
++
+```bash
+sudo docker logs letsencrypt-companion --tail 50
+```

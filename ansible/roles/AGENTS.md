@@ -61,6 +61,8 @@ Select the scenario by the OS you are running on. Only run the scenario whose pr
 
 7. **Scenario selection by host OS** - Choose the molecule scenario from the host operating system (see *Scenario Selection*): macOS→`parallels`, Linux→`kvm`, Windows→`default`. Only run the scenario whose provider is available on the current OS; never ask about or attempt a scenario tied to a different OS.
 
+8. **Destroy after green** - Tear the scenario down (`uv tool run --python 3.13 --with tox tox -e destroy -- --scenario-name=<tech>`) once the verification cycle is green; never leave molecule VMs running after the work is done. Keep them up only while the very next step inspects them (see *Inspecting Molecule VMs*), and destroy as the final step once inspection ends.
+
 ## Practices
 
 These apply to all roles in this monorepo.
@@ -75,8 +77,11 @@ These apply to all roles in this monorepo.
 | `for i in $(seq ...); do sleep; done` polling | `uri`/`command` + `retries`/`delay`/`until` |
 | `openssl x509` cert field inspection | `community.crypto.x509_certificate_info` |
 | `kubectl get`/`list` with explicit credentials | `kubernetes.core.k8s_info` |
+| `echo pw \| kinit admin` ticket acquisition | `community.general.krb_ticket` into a pre-cleared per-purpose scratch cache, with `environment: KRB5CCNAME:` on the CLI queries that consume the ticket |
 
 Every row above is a pattern observed in this repo's task files (e.g. `touch`/`sed -i` in `tcharl.ansible_orchestration/tasks/certs/ipa-pki-swap.yml`, `slurp` + `copy: content=` in `tasks/certs/ipa-certs.yml`, `wait_for` in `tasks/certs/ipa-pki-swap.yml`).
+
+**Derived values live in `tasks/facts.yml`.** Compute every reusable value once — normalized names, DNS zone/record names, paths, any expression over host facts — as a `set_fact` in `tasks/facts.yml` (included early from `tasks/main.yml`, before the tasks that consume it) and reference the fact at all call sites; never copy-paste a Jinja expression across tasks. Divergent copies of one derivation are how defects survive review: the malformed-PTR bug in `tcharl.ansible_nameserver` persisted because the short-name derivation was duplicated at five call sites, and the fix (archived openspec change `simplify-dns-name-normalization`) collapsed them into shared facts. Exemplar: `tcharl.ansible_nameserver/tasks/facts.yml`.
 
 **Prefer `template:` for deployed file content.** Choose the file-writing module by content shape:
 
@@ -91,7 +96,7 @@ Every row above is a pattern observed in this repo's task files (e.g. `touch`/`s
 
 `template:` keeps config as code: lintable, highlightable, diffable in check mode, with a `validate:` hook. The exemption is load-bearing: shuttled bytes must not go through Jinja string handling (binary keytabs/certs would corrupt), so the `slurp` + `copy: content:` row above stays canonical for shuttled bytes (consistent with the `cat a b > c` row — concatenating *shuttled result bytes* stays `copy: content:`; the table above routes *config text* to `template:`). When migrating a `copy: content:` task to `template:`, the rendered file must be byte-identical (including the trailing newline) so the steady-state reconverge stays all-changed=0.
 
-**Shell exception rule** - When no native equivalent exists, the shell task must carry a comment stating why. Known legitimate exceptions: `openssl verify` chain validation (no chain-validation module in community.crypto; see `tasks/certs/ipa-certs.yml`), `kubeadm reset`, `kinit` (ticket acquisition: still shell in `tcharl.ansible_nameserver`, `tcharl.ansible_securehost`, `tcharl.nfs_server`; `tcharl.ansible_orchestration` no longer contributes usage sites — its tasks acquire tickets with `community.general.krb_ticket` into pre-cleared scratch caches, the pattern to follow for new ticketing work), `kubectl config set-credentials` (writes credentials into a kubeconfig file), `ipactl restart`.
+**Shell exception rule** - When no native equivalent exists, the shell task must carry a comment stating why. Known legitimate exceptions: `openssl verify` chain validation (no chain-validation module in community.crypto; see `tasks/certs/ipa-certs.yml`), `kubeadm reset`, `kinit` (ticket acquisition: still shell in `tcharl.ansible_securehost` and `tcharl.nfs_server`; `tcharl.ansible_nameserver` and `tcharl.ansible_orchestration` no longer contribute task usage sites — their tasks acquire tickets with `community.general.krb_ticket` into pre-cleared per-purpose scratch caches and authenticate the CLI queries that consume them via `environment: KRB5CCNAME:`, the pattern to follow for new ticketing work), `kubectl config set-credentials` (writes credentials into a kubeconfig file), `ipactl restart`.
 
 **Idempotency** - Do not mask non-idempotent shell tasks with blanket `changed_when: true`/`false`; make the task itself idempotent (gate on a read-only check, or use a module that is idempotent by construction). Blanket suppression is only allowed on strictly read-only commands. Example: the `community.general.krb_ticket` scratch-cache tasks in `tcharl.ansible_orchestration/tasks/` may use `changed_when: false` (they renew an ephemeral per-purpose `/tmp` credential cache, no persistent state), while a static-pod restart trigger must be a `file: state: touch` task, not `shell: touch` + blanket suppression.
 

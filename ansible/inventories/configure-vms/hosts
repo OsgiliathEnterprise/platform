@@ -22,6 +22,16 @@ kube_master
 reverse_proxy
 bastion
 
+[cockpit:children]
+osgiliath
+
+# Endpoint identity scope for tcharl.fedora_cockpit: the cockpit host and the
+# proxy that serves its vhost must agree on the endpoint variables (mirrors
+# the single play-var scope of the role's molecule converge play).
+[cockpit_endpoint:children]
+cockpit
+reverse_proxy
+
 [kube_master]
 master ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 hostname=master.internal.osgiliath.net
 
@@ -43,7 +53,7 @@ host ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansibl
 rpi2 ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 hostname=rpi2.internal.osgiliath.net ansible_ssh_common_args="-o StrictHostKeyChecking=accept-new"
 
 [home_assistant]
-node3 ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 hostname=node3.internal.osgiliath.net
+assistant ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 hostname=assistant.internal.osgiliath.net
 
 [ai_long_running_agents]
 claw ansible_ssh_private_key_file=/Users/charliemordant/.ssh/id_osgiliath ansible_python_interpreter=/usr/bin/python3 hostname=claw.internal.osgiliath.net

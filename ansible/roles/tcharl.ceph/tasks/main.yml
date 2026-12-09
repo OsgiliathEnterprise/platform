@@ -4,6 +4,13 @@
 - name: Prerequisites
   ansible.builtin.import_tasks: prerequisites.yml
 
+- name: Validate and translate OSD logical volumes
+  ansible.builtin.import_tasks: osd-lvm.yml
+  when: osd_group_name | default('osds') in group_names
+
+- name: Collect cluster OSD classes and CRUSH rules
+  ansible.builtin.import_tasks: osd-crush-rules.yml
+
 - name: Requirements
   ansible.builtin.import_tasks: requirements.yml
 

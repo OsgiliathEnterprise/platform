@@ -1,0 +1,18 @@
+---
+# tcharl.fedora_cockpit endpoint contract, consumer-provided on both sides of
+# the proxy (group cockpit_endpoint = cockpit + reverse_proxy, mirroring the
+# molecule converge play scope). The proxy-side vhost for this hostname is
+# owned by the role (tasks/reverse-proxy.yml); the manual infra.osgiliath.net
+# entry in group_vars/reverse_proxy was removed accordingly.
+cockpit_public_hostname: infra.osgiliath.net
+# hostname -f on host is host.osgiliath.net; pin to the enrolled name so the
+# HTTPS service principals (host/... and host/internal.osgiliath.net) match
+# what IPA issued.
+cockpit_enrolled_hostname: host.internal.osgiliath.net
+# rpi3 historically serves cockpit as the nginx-proxy default host
+# (DEFAULT_HOST=infra.osgiliath.net); the role's contract entry carries it.
+cockpit_proxy_vhost_default_host: true
+# The acme companion on rpi3 manages the browser-facing certificate for this
+# vhost (as it does for idm.osgiliath.net); keep LETSENCRYPT_HOST on the
+# vhost's socat container.
+cockpit_proxy_vhost_gen_certs: true

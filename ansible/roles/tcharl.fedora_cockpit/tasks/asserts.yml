@@ -1,6 +1,43 @@
 ---
 # Asserts: validate final state (runs last).
-# Add one assert task per invariant, e.g.:
-# - name: Assert | service is running
-#   ansible.builtin.assert:
-#     that: host.services("example").is_running
+
+- name: Assert | stat installed certificate material
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - "{{ cockpit_certificate_file }}"
+    - "{{ cockpit_leaf_file }}"
+    - "{{ cockpit_private_key_file }}"
+    - "{{ cockpit_service_keytab_path }}"
+  register: cockpit_final_stat
+  become: true
+
+- name: Assert | certificate material and keytab installed
+  ansible.builtin.assert:
+    that:
+      - item.stat.exists
+    fail_msg: "expected {{ item.stat.path }} to exist after enrollment"
+  loop: "{{ cockpit_final_stat.results }}"
+  loop_control:
+    label: "{{ item.stat.path }}"
+
+- name: Assert | leaf issued by the expected CA and valid past the renewal threshold
+  community.crypto.x509_certificate_info:
+    path: "{{ cockpit_leaf_file }}"
+    valid_at:
+      renewal_threshold: "+{{ cockpit_cert_renewal_threshold_days }}d"
+  register: cockpit_assert_leaf
+  become: true
+
+- name: Assert | leaf issuer CN and remaining validity
+  ansible.builtin.assert:
+    that:
+      # x509_certificate_info returns the issuer with friendly-name keys
+      # (commonName, organizationName), not OID short forms.
+      - cockpit_assert_leaf.issuer.commonName | default('') == cockpit_idm_ca_name
+      - cockpit_assert_leaf.valid_at.renewal_threshold
+    fail_msg: >-
+      the installed leaf is not issued by {{ cockpit_idm_ca_name }} or does
+      not remain valid past the {{ cockpit_cert_renewal_threshold_days }}d
+      renewal threshold (issuer={{ cockpit_assert_leaf.issuer }},
+      valid_at={{ cockpit_assert_leaf.valid_at }})

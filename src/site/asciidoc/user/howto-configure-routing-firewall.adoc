@@ -1,0 +1,74 @@
+= Configure firewall zones and port forwarding (`tcharl.ansible_routing`)
+[[main-title]]
+:description: How to configure firewalld zones, masquerading, allowed ports/services/sources, and TCP/UDP port forwarding rules with tcharl.ansible_routing on Osgiliath.
+:keywords: ansible firewalld zones, firewalld port forwarding, firewalld masquerade, tcharl.ansible_routing, linux firewall automation
+
+[.lead]
+This guide shows how to declare `firewalld` zones, open services or ports, trust internal source subnets, and forward TCP/UDP ports between machines using `tcharl.ansible_routing`.
+
+== What `tcharl.ansible_routing` does
+
+`tcharl.ansible_routing` runs on `hostmachines` during provisioning and on `all` hosts during configuration (as well as being invoked internally by `tcharl.ansible_securehost`, `tcharl.reverse_proxy`, and `tcharl.ansible_orchestration`). From a single `firewalld_zones` list, it:
+
+* Creates/activates each named `firewalld` zone (`public`, `internal`, `trusted`, `docker`, etc.) permanently and immediately.
+* Enables or disables IP masquerading (`masquerade: true`) required for NAT and port forwarding.
+* Binds network interfaces (`nics`) to the target zone (detaching them from `public` when assigned to another zone).
+* Opens named services (`enabled_services`), raw ports (`enabled_ports`), and trusted source IPs/CIDRs (`enabled_sources`).
+* Configures IPv4/IPv6 port-forwarding rules (`port_forward_rules`) to another host or port.
+
+== Prerequisites
+
+* `firewalld` is managed on the target host group in `ansible/inventories/provision-vms/` or `ansible/inventories/configure-vms/`.
+
+== 1. Declare `firewalld_zones` in `group_vars`
+
+Edit the target group's `vars.yml` (for example `ansible/inventories/configure-vms/group_vars/reverse_proxy/vars.yml`):
+
+```yaml
+firewalld_zones:
+  - name: public
+    masquerade: true
+    nics:
+      - end0
+    enabled_services:
+      - service: https
+      - service: http
+    enabled_ports:
+      - port: 6443
+        protocol: tcp
+    port_forward_rules:
+      - port_forward_rule: forwarding-to-kubernetes
+        family: "ipv4"
+        from_port: 6443
+        protocol: "tcp"
+        to_host: "master.internal.osgiliath.net"
+        to_port: 443
+```
+
+To allow traffic from a specific trusted host or subnet (for example the FreeIPA server or cluster subnet), add `enabled_sources`:
+
+```yaml
+firewalld_zones:
+  - name: trusted
+    enabled_sources:
+      - source: "192.168.1.133"
+```
+
+== 2. Apply the routing rules
+
+Run the relevant playbook:
+
+```bash
+ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
+```
+
+== Verification
+
+On the target machine, inspect active zones, interfaces, masquerading, and rich/forward rules:
+
+```bash
+sudo firewall-cmd --get-active-zones
+sudo firewall-cmd --zone=public --list-all
+```
+
+Confirm that your expected NICs, `masquerade: yes`, allowed services/ports, and `forward-ports` / `rich rules` appear in both runtime and permanent configuration (`--permanent`).

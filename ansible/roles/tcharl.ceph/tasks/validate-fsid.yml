@@ -1,0 +1,9 @@
+---
+- name: Cluster | reject an FSID override that differs from the discovered cluster
+  ansible.builtin.assert:
+    that:
+      - ceph_fsid | lower == fsid | lower
+    fail_msg: >-
+      The configured ceph_fsid does not match the discovered cluster FSID.
+      Refusing to configure daemons for a different cluster.
+  when: ceph_fsid is defined

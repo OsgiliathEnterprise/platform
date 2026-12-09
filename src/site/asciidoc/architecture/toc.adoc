@@ -9,6 +9,8 @@ This section describes the repository structure and the platform building blocks
 
 == Reference
 
+* <<reference-repo-layout.adoc#main-title,Repository layout>> — auto-generated directory structure of the platform repository.
+* <<reference-role-catalog.adoc#main-title,Role catalog>> — auto-generated catalog of all `tcharl.*` roles, versions, and descriptions.
 * <<reference-virtualization.adoc#main-title,Virtual machines>> — hypervisors, VM access and operations on the platform.
 * <<reference-packer.adoc#main-title,Boxes (packer)>> — box definition and compatibility matrix.
 * <<reference-containerization.adoc#main-title,Containerization>> — images, containers, runtime and registry.

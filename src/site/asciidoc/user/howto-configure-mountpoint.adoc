@@ -1,0 +1,107 @@
+= Configure an NFS mountpoint
+[[main-title]]
+:description: How to export an LVM logical volume over Kerberos-protected NFSv4 (tcharl.nfs_server) and automount it on client nodes via FreeIPA autofs or Kubernetes CSI (tcharl.nfs_client).
+:keywords: nfs mountpoint ansible, kerberos nfs4 sec=krb5p, freeipa automount autofs, nfs csi kubernetes, lvm nfs export
+
+[.lead]
+This guide shows how to expose a logical volume over NFS from the `datastore` host (`tcharl.ansible_volumes` + `tcharl.nfs_server`) and mount it automatically on client nodes (`tcharl.nfs_client`) using FreeIPA automount maps or Kubernetes CSI mounts.
+
+For storage concepts (volume groups, logical volumes, thin pools, and NFS), see <<../architecture/reference-storage.adoc#main-title,Storage>>.
+
+== Prerequisites
+
+* The `datastore` host and client nodes (for example `kube_node`) are enrolled in FreeIPA (`tcharl.ansible_securehost`).
+* You have edit access to `ansible/inventories/configure-vms/group_vars/` and can run `ansible-playbook`.
+
+== 1. Declare the volume and NFS export on the datastore
+
+Edit `ansible/inventories/configure-vms/group_vars/datastore/vars.yml` and add (or update) an entry under `lvm_groups[].lvmetanames` with `expose_nfs: True`:
+
+```yaml
+lvm_groups:
+  - vgname: noraid
+    disks:
+      - /dev/sda1
+    create: true
+    lvmetanames:
+      - lvname: kube-share
+        size: 100g
+        create: True
+        expose_nfs: True
+        filesystem: xfs
+        mntp: /var/shared
+        mount: True
+        # Set insecure: False (or omit) for Kerberos-protected exports:
+        #   /var/shared *(rw,sec=krb5:krb5i:krb5p)
+        # Set insecure: True with min_ip_to_share for subnet-scoped exports (e.g. CSI):
+        insecure: True
+        min_ip_to_share: 192.168.1.128
+        mopts: defaults
+configure_nfs: True
+firewall_zone: 'public'
+```
+
+* **Kerberos-protected export** (`insecure: False`, default): `tcharl.nfs_server` writes `<mntp> *(rw,sec=krb5:krb5i:krb5p)` to `/etc/exports`. Clients must hold valid FreeIPA host/user Kerberos tickets.
+* **Subnet-scoped export** (`insecure: True`): `tcharl.nfs_server` exports `<mntp>` to the subnet derived from `min_ip_to_share` (useful for Kubernetes CSI drivers that mount without per-pod Kerberos tickets).
+
+== 2. Declare the mountpoint on client hosts
+
+Edit `ansible/inventories/configure-vms/group_vars/kube_node/vars.yml` (or the target client group's `vars.yml`) and add the server and remote path under `nfs_mountpoints`:
+
+=== Option A: FreeIPA-managed `autofs` mountpoint (local directory)
+
+Use this when hosts or users access the shared directory directly on the filesystem:
+
+```yaml
+configure_nfs: True
+nfs_mountpoints:
+  - host: host.internal.osgiliath.net
+    mountpoints:
+      - remote: /var/shared
+        local: /mnt/shared
+        insecure: False   # uses -fstype=nfs4,rw,sec=krb5p,soft,rsize=8192,wsize=8192
+```
+
+`tcharl.nfs_client` creates the local mount directory, registers the host in the `nfsclients` FreeIPA hostgroup, publishes the `auto.master` and per-mountpoint automount maps in FreeIPA, enables `autofs`, and configures SSSD Kerberos ticket auto-renewal (`krb5_renewable_lifetime = 50d`, `krb5_renew_interval = 3600`).
+
+=== Option B: Kubernetes CSI mount (no static host automount)
+
+Use this when Kubernetes pods mount the export via the cluster CSI driver rather than host-level `autofs`:
+
+```yaml
+configure_nfs: True
+nfs_mountpoints:
+  - host: host.internal.osgiliath.net
+    mountpoints:
+      - remote: /var/shared
+        csi_mount: Yes
+        insecure: True
+```
+
+== 3. Apply the configuration with Ansible
+
+Run `osgiliath-configure.yml` (targeting the datastore and client groups, or the full playbook):
+
+```bash
+ansible-playbook -i inventories/configure-vms osgiliath-configure.yml --vault-password-file .vault_pass.txt -K
+```
+
+== Verification
+
+. On the `datastore` host (`host`), confirm the export is active:
++
+```bash
+sudo exportfs -v
+```
++
+You should see `/var/shared` exported with either `sec=krb5:krb5i:krb5p` or your configured subnet.
+
+. On a client node (e.g. `node1`), verify `autofs` and trigger the mount:
++
+```bash
+sudo systemctl status autofs
+ls -la /mnt/shared      # for Option A (autofs mounts on first access)
+mount | grep nfs4
+```
+
+If Kerberos-protected mounts fail after long uptime with `Permission denied`, renew the host keytabs following <<../admin/howto-renew-nfs-tickets.adoc#main-title,Renew NFS kerberos tickets>>.

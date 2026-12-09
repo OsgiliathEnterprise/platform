@@ -1,6 +1,23 @@
 ---
-# Dependent roles (imported before role-specific tasks).
-# Add one task per dependent role, e.g.:
-# - name: Requirements | install volumes
-#   ansible.builtin.import_role:
-#     name: tcharl.ansible_volumes
+- name: Requirements | enroll Ceph hosts in IdM
+  ansible.builtin.include_role:
+    name: tcharl.ansible_securehost
+  vars:
+    idm_client_group: ceph
+  when: standalone_role | default(true) | bool
+
+- name: Requirements | configure Ceph DNS
+  ansible.builtin.include_role:
+    name: tcharl.ansible_nameserver
+  vars:
+    idm_client_group: ceph
+  when: standalone_role | default(true) | bool
+
+- name: Requirements | provision OSD logical volumes
+  ansible.builtin.include_role:
+    name: tcharl.ansible_volumes
+  vars:
+    lvm_groups: "{{ ceph_volume_lvm_groups }}"
+  when:
+    - osd_group_name | default('osds') in group_names
+    - manage_lvm | default(false) | bool

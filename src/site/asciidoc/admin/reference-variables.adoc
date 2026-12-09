@@ -1,33 +1,9 @@
 = [[main-title]] Role configuration variables
+:description: Per-role Ansible default variables for the platform roles: variable names, default values, and descriptions, generated from each role's defaults/main.yml.
+:keywords: ansible role defaults, ansible variables reference, tcharl roles variables, osgiliath platform configuration
 
-
+[.lead]
 Per-role default variables (from `defaults/main.yml`), with defaults and descriptions. The role catalog lives in <<../architecture/reference-role-catalog.adoc#main-title,Role catalog>>.
-
-== tcharl.ansible_container_registry
-
-// BEGIN AUTO-GENERATED: variables-tcharl-ansible-container-registry -- do not edit between markers
-|===
-|variable |default |description
-
-|docker_shared_data |/usr/share/dockerdata |-
-|docker_shared_data_nginx_proxy_path |"{{ docker_shared_data }}/nginx" |-
-|docker_shared_data_nginx_proxy_certs_path |"{{ docker_shared_data_nginx_proxy_path }}/pki" |-
-|docker_shared_data_letsencrypt_path |"{{ docker_shared_data_nginx_proxy_path }}/letsencrypt" |-
-|docker_shared_data_nginx_proxy_auth_path |"{{ docker_shared_data_nginx_proxy_path }}/auth" |-
-|docker_shared_data_nginx_proxy_vhosts_path |"{{ docker_shared_data_nginx_proxy_path }}/vhost.d" |-
-|docker_shared_data_nginx_proxy_html_path |"{{ docker_shared_data_nginx_proxy_path }}/html" |-
-|docker_shared_data_registry_path |"{{ docker_shared_data }}/registry" |-
-|docker_shared_data_registry_data_path |"{{ docker_shared_data_registry_path }}/data" |-
-|docker_shared_data_registry_config_path |"{{ docker_shared_data_registry_path }}/config" |-
-|letsencrypt_default_email |"fake@mail.com" |-
-|container_registry_domain_name |"containers.dummy.com" |-
-|docker_registry_delete_mode |true |-
-|docker_registry_readonly_mode |false |-
-|docker_registry_users |(nested block) |-
-|gen_certs |true |-
-
-|===
-// END AUTO-GENERATED
 
 == tcharl.ansible_containerization
 
@@ -46,18 +22,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
-== tcharl.ansible_directory
-
-// BEGIN AUTO-GENERATED: variables-tcharl-ansible-directory -- do not edit between markers
-|===
-|variable |default |description
-
-|ansible_directory_ds_setup_file_path |/tmp/ds-setup.inf |defaults file for ansible-directory
-
-|===
-// END AUTO-GENERATED
-
 == tcharl.ansible_hostname
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-hostname -- do not edit between markers
@@ -74,20 +38,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
-== tcharl.ansible_iam
-
-// BEGIN AUTO-GENERATED: variables-tcharl-ansible-iam -- do not edit between markers
-|===
-|variable |default |description
-
-|standalone_role |Yes |defaults properties
-|kube_credential_folder |"/home/kubecreds" |-
-|kubernetes_certificates_path |"{{ kube_config_folder }}/pki/" |-
-
-|===
-// END AUTO-GENERATED
-
 == tcharl.ansible_localuser
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-localuser -- do not edit between markers
@@ -100,7 +50,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_nameserver
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-nameserver -- do not edit between markers
@@ -113,11 +62,11 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |bind_pri_domain_name |"{{ company_domain }}" |-
 |secure_logs |Yes |-
 |skip_nameserver_assert |false |-
-|nameserver_reverse_zone_prefix |24 |-
+|nameserver_reverse_zone_prefix |24 |CIDR prefix of the reverse zone holding this host's PTR record; must be an octet boundary (8, 16 or 24), e.g. 24 turns 10.10.24.50 into the zone 24.10.10.in-addr.arpa. with record name 50 - any other value names a zone FreeIPA never creates and the converge stops with an assert
+|nameserver_scratch_cache_dir |/run/krb5cc |Directory holding the per-purpose scratch Kerberos credential caches used for delegated DNS queries on the IDM host
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_orchestration
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-orchestration -- do not edit between markers
@@ -132,23 +81,29 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_credential_key_bits |4096 |renewed annually by the ipa-cert-renewal timer)
 |ipa_kube_admin_principal |"kubeclusteradm" |IPA principal for the cluster-admin user (keytab + cert enrollment)
 |ipa_kube_admin_email |"clusteradmin.kubeclusteradm@osgiliath.test" |builds the issued certificate DN from the CSR's CN only.
-|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |kubeclusteradm CA. See tasks/ipa-kubeclusteradm-ca.yml.
+|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |kubeclusteradm CA. See tasks/certs/ipa-kubeclusteradm-ca.yml.
+|ipa_kubernetes_ca_name |"kubernetes-ca" |apiserver serving-cert idempotence gate in tasks/certs/ipa-certs.yml.
 |kube_cidr |"192.168.0.0/16" # Matches with coredns spec.clusterIPs |-
 |kube_service_cidr |"10.96.0.0/12" |-
 |orchestration_kube_dns_ip |"10.96.0.10" |-
-|docker_gpg_key |https://download.docker.com/linux/fedora/gpg |kube_cidr: "10.244.0.0/16" # Calico default: no guarantee that it will work if modified, should be equals to custom resource specified https://raw.githubusercontent.com/projectcalico/calico/v3.30.3/manifests/custom-resources.yaml
+|docker_gpg_key |https://download.docker.com/linux/fedora/gpg |Calico IP pool must match kube_cidr above. Source of truth for the Calico custom resource is templates/calico_configuration.yml.j2 (pinned by calico_cni_version), not the upstream custom-resources.yaml.
 |standalone_role |Yes |-
 |secure_logs |Yes |-
 |reset_kube |False |-
 |k8s_version |"1.36" # See compatibility matrix with calico |-
 |kubernetes_package_version |"{{ k8s_version }}.2-150500.2.1" |-
-|calico_cni_version |"v3.32.1" |-
+|calico_cni_version |"v3.33.1" |-
 |calico_os |"linux" |-
 |helm_version |"v3.22.0" |-
 |kubernetes_api_ready_retries |12 |-
 |kubernetes_api_ready_delay |10 |-
-|orchestration_readiness_retries |40 |Budget for node-join readiness gates (IPA kubernetesNodes profile + API reachability)
+|orchestration_readiness_retries |40 |below deliberately does NOT use this pair: see kube_join_profile_ready_*.
 |orchestration_readiness_delay |5 |-
+|kube_join_profile_ready_retries |180 |fits before the node gives up.
+|kube_join_profile_ready_delay |10 |-
+|kube_calico_node_ready_retries |90 |evidence lands in the log after ~3.5 min instead of never.
+|kube_calico_node_ready_phase_a_retries |20 |-
+|kube_calico_node_ready_delay |10 |-
 |kubernetes_rollout_wait_timeout |300 |-
 |calico_recovery_max_unavailable |"100%" |operator's one-at-a-time default (maxUnavailable: 1) on the same code path.
 |calico_recovery_nodes_ready_retries |30 |case; the kvm scenario raises the retries to match its 600s rollout budget.
@@ -161,13 +116,12 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |orchestration_kube_port |6443 |-
 |kube_scratch_cache_dir |/run/krb5cc |pre-cleared before acquisition so a stale ticket can never be reused.
 |kube_cert_enroll_ccache |"{{ kube_scratch_cache_dir }}/host_master.cert_enroll.ccache" |own per-file ticket.
+|kube_cert_renewal_threshold_days |30 |converge gate and the timer can never disagree on when a cert is "near expiry".
 |kube_unit_state_dir |/var/lib/kube-cert-renew |the kubeclusteradm renewal keytab live here — the timer never touches /tmp.
 |kube_idm_keytab_path |"{{ kube_unit_state_dir }}/kubeclusteradm.keytab" |the master's copy under kube_credential_folder is slurp+copy from this file.
-| | |-
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_orchestration_cli
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-orchestration-cli -- do not edit between markers
@@ -181,7 +135,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_routing
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-routing -- do not edit between markers
@@ -194,7 +147,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_securehost
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-securehost -- do not edit between markers
@@ -211,10 +163,11 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |idm_client_default_domain_prefix |'client' |-
 |standalone_role |True |from ansible_routing
 |reset_ipa_client |false |-
+|ipa_client_force |false |-
+|securehost_idm_dns_cidr |"{{ securehost_idm_ip \| ansible.utils.ipsubnet(24) }}" |Defaults to the /24 containing securehost_idm_ip; override per scenario for other subnets (octet-aligned prefixes). Align it with ansible nameserver_reverse_zone_prefix
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_users
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-users -- do not edit between markers
@@ -232,18 +185,17 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_virtualization
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-virtualization -- do not edit between markers
 |===
 |variable |default |description
 
-|standalone_role |True |defaults file for ansible-virtualization
+|standalone_role |True |Execute standalone dependency role setup tasks when true.
+|virtualization_vm_overcommit_memory |'1' |Linux VM overcommit policy (1 permits sparse on-demand guest RAM allocations to burst up to memory_mb).
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_virtualization_guest
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-virtualization-guest -- do not edit between markers
@@ -261,13 +213,12 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |ansible_virtualization_guest_service_name_tls |libvirt-tls |-
 |ansible_sysctl_config_path |/etc/sysctl.d/ |-
 |ansible_vagrant_key_url |https://raw.githubusercontent.com/hashicorp/vagrant/main/keys/vagrant.key.rsa |-
-|ansible_virtualization_guest_min_image_size |"3GB" |-
-|ansible_virtualization_guest_vm_image_target |"hda" |-
+|ansible_virtualization_guest_min_image_size |"3GB" |Minimum root disk capacity when virtualmachine.size is not specified.
+|ansible_virtualization_guest_vm_image_target |"vda" |Target block device for the VM root disk (virtio-blk vda avoids IDE emulation CPU overhead and supports TRIM).
 |libvirt_volume_default_images_path |'/var/lib/libvirt/images' |above should be the same as ansible_libvirt_vm
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.ansible_volumes
 
 // BEGIN AUTO-GENERATED: variables-tcharl-ansible-volumes -- do not edit between markers
@@ -279,29 +230,49 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
+== tcharl.ceph
 
-== tcharl.bind9
-
-// BEGIN AUTO-GENERATED: variables-tcharl-bind9 -- do not edit between markers
+// BEGIN AUTO-GENERATED: variables-tcharl-ceph -- do not edit between markers
 |===
 |variable |default |description
 
-|bind_acls |[] |Define acls for defining ip addresses or networks allowed to query bind
-|bind_caching_server |true |Set bind_forwarding_server: false
-|bind_config |false |-
-|bind_forward_zones |(nested block) |-
-|bind_forwarding_server |false |Set bind_caching_server: false
-|bind_forwarders |(nested block) |Defines forwarding addresses to be used if bind_forwarding_server: true
-|bind_manage_zones |false |  # - 8.8.4.4
-|bind_reverse_zones |(nested block) |Defines Ansible group which defines the Bind masters
-|docker_shared_data |/usr/share/dockerdata |  #   ttl: 604800
-|bind_zones_dir |"{{ docker_shared_data }}/bind/zones" |-
-|bind_zones_docker_dir |/etc/bind/zones |-
-|bind_conf_dir |"{{ docker_shared_data }}/bind/conf" |-
-|standalone_role |True |-
-|bind_pri_domain_name |"{{ company_domain }}" |-
-|secure_logs |Yes |-
-|firewalld_zone |public |-
+|role_prerequisite_packages |[] |Host packages installed by tasks/prerequisites.yml.
+|role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
+
+|===
+// END AUTO-GENERATED
+
+== tcharl.fedora_cockpit
+
+// BEGIN AUTO-GENERATED: variables-tcharl-fedora-cockpit -- do not edit between markers
+|===
+|variable |default |description
+
+|role_prerequisite_packages |(nested block) |Host packages installed by tasks/prerequisites.yml.
+|role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
+|cockpit_public_hostname |"" |enrolled machine hostname defaults to this host's FQDN.
+|cockpit_enrolled_hostname |"{{ ansible_facts['fqdn'] }}" |-
+|cockpit_idm_domain |"{{ company_domain \| default('osgiliath.test') }}" |tcharl.ansible_securehost's company_domain.
+|company_realm_password |"" |authenticates with the service keytab and never uses it.
+|cockpit_service_principal |"HTTPS/{{ cockpit_enrolled_hostname }}" |(hence skip_host_check / force on its creation).
+|cockpit_public_service_principal |"HTTPS/{{ cockpit_public_hostname }}" |-
+|cockpit_idm_ca_name |"{{ cockpit_idm_domain \| upper }}" |service-certificate profile is used for both issuance and renewal.
+|cockpit_idm_certificate_profile |caIPAserviceCert |-
+|cockpit_certificate_directory |/etc/cockpit/ws-certs.d |0-self-signed.cert, so cockpit-ws serves it.
+|cockpit_certificate_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.cert" |-
+|cockpit_leaf_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.leaf" |-
+|cockpit_private_key_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.key" |-
+|cockpit_csr_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.csr" |-
+|cockpit_idm_ca_cert_file |/etc/cockpit/ipa-ca.crt |verify leaf -> this CA -> root.
+|cockpit_idm_ca_cert_staging_path |"/tmp/{{ cockpit_enrolled_hostname }}-ca-cert.pem" |the export before it is shuttled to the Cockpit host.
+|cockpit_service_keytab_path |/etc/cockpit/https.keytab |the renewal timer can authenticate without an admin password.
+|cockpit_idm_keytab_staging_path |"/tmp/{{ cockpit_enrolled_hostname }}-https.keytab" |Staging path on the IPA master where kadmin.local writes the export.
+|cockpit_cert_renewal_threshold_days |14 |Renew when the installed certificate has less than this much validity left.
+|cockpit_renewal_state_dir |/var/lib/cockpit-cert-renewal |systemd state directory for the renewal unit (unit-scoped ccache).
+|cockpit_firewalld_zone |public |tcharl.ansible_routing, which ensures firewalld is installed and active.
+|cockpit_proxy_virtual_hosts |(nested block) |reverse_proxy otherwise falls back to the upstream machine's default_ipv4.
+|cockpit_proxy_upstream_group |cockpit |Inventory group of the cockpit host(s) serving the vhost upstream; also the cockpit-host discriminator in tasks/main.yml.
+|cockpit_proxy_upstream_nic |"" |Optional NIC override on the upstream machine; when empty, the upstream address is inferred from that host's default-route interface (reverse_proxy's default_ipv4 fallback).
 
 |===
 // END AUTO-GENERATED
@@ -319,10 +290,10 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |allow_dns_zone_overlap |False |-
 |standalone_role |True |-
 |firewalld_zone |'internal' |-
+|freeipa_server_idm_dns_cidr |"{{ freeipa_server_exposed_ip \| ansible.utils.ipsubnet(24) }}" |The subnet should be aligned with nameserver_reverse_zone_prefix
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.kube_certmanager
 
 // BEGIN AUTO-GENERATED: variables-tcharl-kube-certmanager -- do not edit between markers
@@ -332,10 +303,10 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_firewall_zone |'internal' |-
 |cert_manager_chart_version |'v1.20.3' |-
 |cmtcl_version |'v2.5.0' |-
+|kube_certmanager_system_crt_bundle_location |'/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem' |-
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.nfs_client
 
 // BEGIN AUTO-GENERATED: variables-tcharl-nfs-client -- do not edit between markers
@@ -348,7 +319,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.nfs_server
 
 // BEGIN AUTO-GENERATED: variables-tcharl-nfs-server -- do not edit between markers
@@ -364,7 +334,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.orchestration_csi
 
 // BEGIN AUTO-GENERATED: variables-tcharl-orchestration-csi -- do not edit between markers
@@ -375,7 +344,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.reverse_proxy
 
 // BEGIN AUTO-GENERATED: variables-tcharl-reverse-proxy -- do not edit between markers
@@ -397,7 +365,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.servicemesh
 
 // BEGIN AUTO-GENERATED: variables-tcharl-servicemesh -- do not edit between markers
@@ -405,103 +372,11 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |variable |default |description
 
 |configure_mesh |Yes |defaults file for ansible-orchestration
-|calico_version |v3.32.0 |-
-|calico_configmap_version |1.9 |-
-|istio_version |1.29.2 |-
-|== PLAYBOOKS ==
-|playbook |summary
-|osgiliath-configure-thin.yml |---
-|osgiliath-configure.yml |---
-|osgiliath-play.yml |---
-|osgiliath-provision.yml |---
-|osgiliath-unsubscribe-clients.yml |---
-|update-all.yml |---
-|== DIRECTORY TREE ==
-|.
-|.DS_Store
-|.ai
-|.ai/mcp
-|.github
-|.github/ISSUE_TEMPLATE
-|.github/MAINTAINERS_REPLY_TEMPLATES
-|.github/PULL_REQUEST_TEMPLATE.md
-|.github/copilot-instructions.md
-|.github/prompts
-|.github/skills
-|.github/workflows
-|.gitignore
-|.gitmodules
-|.junie
-|.junie/commands
-|.junie/plans
-|.junie/skills
-|.mvn
-|.mvn/wrapper
-|.opencode
-|.opencode/.gitignore
-|.opencode/commands
-|.opencode/package-lock.json
-|.opencode/package.json
-|.opencode/skills
-|CODE_OF_CONDUCT.md
-|CONTRIBUTING.md
-|LICENSE.txt
-|README.md
-|ansible
-|ansible/.DS_Store
-|ansible/.gitignore
-|ansible/.opencode
-|ansible/.vault_pass.txt
-|ansible/ansible.cfg
-|ansible/configure
-|ansible/configure-libvirt
-|ansible/configure-mac
-|ansible/configure-virtualbox
-|ansible/inventories
-|ansible/openspec
-|ansible/osgiliath-configure-thin.yml
-|ansible/osgiliath-configure.yml
-|ansible/osgiliath-play.yml
-|ansible/osgiliath-provision.yml
-|ansible/osgiliath-unsubscribe-clients.yml
-|ansible/roles
-|ansible/update-all.yml
-|ansible/vagrant
-|configure
-|configure-mac
-|docker-compose
-|docker-compose/iam
-|docker-compose/mailcow-dockerized
-|git-clone
-|git-prepare-commit
-|kubernetes
-|kubernetes/charts
-|kubernetes/system-configuration
-|mvnw
-|mvnw.cmd
-|openspec
-|openspec/changes
-|openspec/config.yaml
-|openspec/specs
-|packer
-|packer/.DS_Store
-|packer/bento
-|packer/configure
-|packer/configure-mac
-|packer/configure-mac-libvirt
-|packer/configure-mac-parallels
-|packer/configure-mac-virtualbox
-|pip-install.sh
-|platform-properties.sh
-|pom.xml
-|src
-|src/.DS_Store
-|src/main
-|src/site
+|calico_version |v3.33.0 |-
+|istio_version |1.28.1 |-
 
 |===
 // END AUTO-GENERATED
-
 == tcharl.postgresql
 
 // BEGIN AUTO-GENERATED: variables-tcharl-postgresql -- do not edit between markers
@@ -510,11 +385,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |role_prerequisite_packages |[] |Host packages installed by tasks/prerequisites.yml.
 |role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
-|postgresql_datasources |{} |Datasources are keyed by PostgreSQL database name.
-|postgresql_password_length |32 |Length used when a datasource role requests a generated password.
-|postgresql_admin_user |postgres |Local PostgreSQL connection used for schema and grant management.
-|postgresql_socket_directory |/var/run/postgresql |-
-|postgresql_generated_passwords |{} |Pass a previous postgresql_generated_passwords result back here to reuse it.
 
 |===
 // END AUTO-GENERATED

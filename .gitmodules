@@ -10,6 +10,9 @@
 [submodule "ansible/roles/tcharl.ansible_volumes"]
 	path = ansible/roles/tcharl.ansible_volumes
 	url = git@github.com:OsgiliathEnterprise/ansible-volumes.git
+[submodule "ansible/roles/tcharl.ceph"]
+	path = ansible/roles/tcharl.ceph
+	url = git@github.com:OsgiliathEnterprise/ceph.git
 [submodule "ansible/roles/tcharl.ansible_securehost"]
 	path = ansible/roles/tcharl.ansible_securehost
 	url = git@github.com:OsgiliathEnterprise/ansible-securehost.git

@@ -66,14 +66,47 @@ for defaults in "$ROLES_DIR"/tcharl.*/defaults/main.yml; do
   echo "== VARIABLES: $role =="
   printf '%s\t%s\t%s\n' "variable" "default" "comment"
   awk '
-    /^[[:space:]]*#/ { c = $0; sub(/^#[[:space:]]*/, "", c); next }
-    /^[A-Za-z_][A-Za-z0-9_]*:/ {
-      key = $1; sub(/:.*/, "", key)
-      val = $0; sub(/^[^:]*:[[:space:]]*/, "", val)
-      if (val == "") val = "(nested block)"
-      printf "%s\t%s\t%s\n", key, val, (c != "" ? c : "-")
-      c = ""
+    function flush() {
+      if (key == "") return
+      v = (val != "" ? val : cont)
+      if (v == "") v = "-"
+      if (v ~ /^[{[]/) v = "(nested block)"
+      gsub(/[[:space:]]+/, " ", v); sub(/ $/, "", v)
+      if (length(v) > 110) v = substr(v, 1, 107) "..."
+      d = (inline != "" ? inline : (sblk != "" ? sblk : "-"))
+      if (length(d) > 240) d = substr(d, 1, 237) "..."
+      gsub(/\t/, " ", v); gsub(/\t/, " ", d)
+      gsub(/\|/, "\\|", v); gsub(/\|/, "\\|", d)
+      printf "%s\t%s\t%s\n", key, v, d
+      key = ""; val = ""; inline = ""; cont = ""; sblk = ""
     }
+    /^[[:space:]]*#/ {
+      c = $0; sub(/^[[:space:]]*#[[:space:]]*/, "", c)
+      if (c ~ /^[[:space:]]*$/ || c ~ /^[-=]+$/ || c ~ /^--/) { pend = ""; next }
+      pend = (pend == "" ? c : pend " " c)
+      next
+    }
+    /^[A-Za-z_][A-Za-z0-9_]*:/ {
+      flush()
+      key = $1; sub(/:.*/, "", key)
+      sblk = pend; pend = ""
+      val = $0; sub(/^[^:]*:[[:space:]]*/, "", val)
+      if (match(val, /[[:space:]]+#[[:space:]].*$/)) {
+        inline = substr(val, RSTART, RLENGTH)
+        sub(/^[[:space:]]+#[[:space:]]*/, "", inline)
+        sub(/[[:space:]]+#[[:space:]].*$/, "", val)
+      }
+      next
+    }
+    /^[[:space:]]+/ {
+      if (key != "" && val == "") {
+        t = $0; gsub(/^[[:space:]]+|[[:space:]]+$/, "", t)
+        if (t !~ /^#/) cont = (cont == "" ? t : cont " " t)
+      }
+      next
+    }
+    { flush(); pend = "" }
+    END { flush() }
   ' "$defaults"
 done
 

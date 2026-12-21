@@ -14,7 +14,7 @@ This guide shows how to declare `firewalld` zones, open services or ports, trust
 * Enables or disables IP masquerading (`masquerade: true`) required for NAT and port forwarding.
 * Binds network interfaces (`nics`) to the target zone (detaching them from `public` when assigned to another zone).
 * Opens named services (`enabled_services`), raw ports (`enabled_ports`), and trusted source IPs/CIDRs (`enabled_sources`).
-* Configures IPv4/IPv6 port-forwarding rules (`port_forward_rules`) to another host or port.
+* Configures IPv4/IPv6 port-forwarding rich rules (`port_forward_rules`) to another host or port, automatically switching `firewalld` to `FirewallBackend=iptables` when any rich rule is defined.
 
 == Prerequisites
 

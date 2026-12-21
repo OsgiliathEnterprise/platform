@@ -79,9 +79,6 @@
 [submodule "ansible/roles/oss/tcharl.kubernetes"]
 	path = ansible/roles/oss/tcharl.kubernetes
 	url = git@github.com:OsgiliathEnterprise/ansible-role-kubernetes.git
-[submodule "ansible/roles/oss/tcharl.fedora_cockpit"]
-	path = ansible/roles/oss/tcharl.fedora_cockpit
-	url = git@github.com:OsgiliathEnterprise/ansible-role-fedora-cockpit.git
 [submodule "docker-compose/mailcow-dockerized"]
 	path = docker-compose/mailcow-dockerized
 	url = git@github.com:OsgiliathEnterprise/mailcow-dockerized.git

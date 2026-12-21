@@ -11,14 +11,14 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|ansible_containerization_configuration_folder |/etc/docker |defaults file for docker
+|ansible_containerization_configuration_folder |/etc/docker |-
 |ansible_containerization_daemon_configuration_file |"{{ ansible_containerization_configuration_folder }}/daemon.json" |-
 |ansible_containerization_docker_mountpoint |/var/lib/docker |-
 |ansible_containerization_firewall_zone |docker |-
 |ansible_containerization_docker_network_interface |docker0 |-
 |docker_compose_vers |v2.20.3 |-
 |standalone_role |True |-
-|ansible_containerization_docker_daemon_options |(nested block) |-
+|ansible_containerization_docker_daemon_options |exec-opts: - "native.cgroupdriver=systemd" log-driver: "json-file" log-opts: max-size: "100m" max-file: "3"... |-
 
 |===
 // END AUTO-GENERATED
@@ -33,7 +33,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |handle_ipv4 |Yes |-
 |handle_ipv6 |False |-
 |idm_client_group |'ipaclients' |-
-|idm_group |'ipaservers'   # do not change: convention from the ipa roles |-
+|idm_group |'ipaservers' |do not change: convention from the ipa roles
 |skip_hostname_assert |False |-
 
 |===
@@ -62,7 +62,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |bind_pri_domain_name |"{{ company_domain }}" |-
 |secure_logs |Yes |-
 |skip_nameserver_assert |false |-
-|nameserver_reverse_zone_prefix |24 |CIDR prefix of the reverse zone holding this host's PTR record; must be an octet boundary (8, 16 or 24), e.g. 24 turns 10.10.24.50 into the zone 24.10.10.in-addr.arpa. with record name 50 - any other value names a zone FreeIPA never creates and the converge stops with an assert
+|nameserver_reverse_zone_prefix |24 |CIDR prefix of the reverse zone holding this host's PTR record; must be an octet boundary (8, 16 or 24), e.g. 24 turns 10.10.24.50 into the zone 24.10.10.in-addr.arpa. with record name 50 - any other value names a zone FreeIPA never crea...
 |nameserver_scratch_cache_dir |/run/krb5cc |Directory holding the per-purpose scratch Kerberos credential caches used for delegated DNS queries on the IDM host
 
 |===
@@ -78,47 +78,48 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_firewall_trusted_zone |"trusted" |-
 |kube_credential_country_name |"FR" |-
 |kube_credential_email_address |"root@osgiliath.net" |-
-|kube_credential_key_bits |4096 |renewed annually by the ipa-cert-renewal timer)
+|kube_credential_key_bits |4096 |RSA key size for the cluster-admin client key (4096: the key is long-lived, renewed annually by the ipa-cert-renewal timer)
 |ipa_kube_admin_principal |"kubeclusteradm" |IPA principal for the cluster-admin user (keytab + cert enrollment)
-|ipa_kube_admin_email |"clusteradmin.kubeclusteradm@osgiliath.test" |builds the issued certificate DN from the CSR's CN only.
-|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |kubeclusteradm CA. See tasks/certs/ipa-kubeclusteradm-ca.yml.
-|ipa_kubernetes_ca_name |"kubernetes-ca" |apiserver serving-cert idempotence gate in tasks/certs/ipa-certs.yml.
-|kube_cidr |"192.168.0.0/16" # Matches with coredns spec.clusterIPs |-
+|ipa_kube_admin_email |"clusteradmin.kubeclusteradm@osgiliath.test" |Contact address for the managed account (surname.username@domain). The CSR deliberately carries no email DN component: the kubeAdministrators profile builds the issued certificate DN from the CSR's CN only.
+|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |Second FreeIPA CA that signs all K8s *client* certificates (front-proxy, kubelet, node, admin). CA #1 (kubernetes-ca) signs the API server *serving* cert and the kubeadm-generated controller-manager/scheduler client certs; CA #2 is the k...
+|ipa_kubernetes_ca_name |"kubernetes-ca" |CA #1 name (serving cert / trust anchor). Matches the literal ipa_ca_ensure_name used by tasks/certs/ipa-kubernetes-ca.yml; used as the expected issuer by the apiserver serving-cert idempotence gate in tasks/certs/ipa-certs.yml.
+|kube_cidr |"192.168.0.0/16" |Matches with coredns spec.clusterIPs
 |kube_service_cidr |"10.96.0.0/12" |-
-|orchestration_kube_dns_ip |"10.96.0.10" |-
+|kube_dns_service_reverse_zone |>- |Bind the Kubernetes service-CIDR reverse zone to the IDM DNS server on every host's NetworkManager link, alongside the private zones the DNS roles already bind. FreeIPA's ipacert flow (_validate_san_ips) walks the SOA/PTR of this reverse...
+|orchestration_kube_dns_ip |>- |CoreDNS ClusterIP convention (kubeadm): the 10th usable address of the service CIDR. Evaluates to 10.96.0.10 for the default /12 and follows kube_service_cidr overrides instead of silently drifting from them (sole consumer: clusterDNS in...
 |docker_gpg_key |https://download.docker.com/linux/fedora/gpg |Calico IP pool must match kube_cidr above. Source of truth for the Calico custom resource is templates/calico_configuration.yml.j2 (pinned by calico_cni_version), not the upstream custom-resources.yaml.
 |standalone_role |Yes |-
 |secure_logs |Yes |-
 |reset_kube |False |-
-|k8s_version |"1.36" # See compatibility matrix with calico |-
+|k8s_version |"1.36" |See compatibility matrix with calico
 |kubernetes_package_version |"{{ k8s_version }}.2-150500.2.1" |-
 |calico_cni_version |"v3.33.1" |-
 |calico_os |"linux" |-
 |helm_version |"v3.22.0" |-
 |kubernetes_api_ready_retries |12 |-
 |kubernetes_api_ready_delay |10 |-
-|orchestration_readiness_retries |40 |below deliberately does NOT use this pair: see kube_join_profile_ready_*.
+|orchestration_readiness_retries |40 |Budget for node-join readiness gates (API reachability, CA content). The profile gate below deliberately does NOT use this pair: see kube_join_profile_ready_*.
 |orchestration_readiness_delay |5 |-
-|kube_join_profile_ready_retries |180 |fits before the node gives up.
+|kube_join_profile_ready_retries |180 |Join-scale budget for the kubernetesNodes profile gate ONLY (tasks/kube-install-join-node.yml): the profile is created on the master behind kubeadm init, and on a constrained CI runner (Travis kvm, 8 GB / 2 vCPU) the master reaches profi...
 |kube_join_profile_ready_delay |10 |-
-|kube_calico_node_ready_retries |90 |evidence lands in the log after ~3.5 min instead of never.
+|kube_calico_node_ready_retries |90 |Budget for the calico-node pod Ready gate in tasks/kube-install.yml (fifth bucket, Travis kvm #108): the tcharl.kubernetes role applies the Tigera Installation and returns WITHOUT waiting for calico-node pods, and the coredns restart use...
 |kube_calico_node_ready_phase_a_retries |20 |-
 |kube_calico_node_ready_delay |10 |-
 |kubernetes_rollout_wait_timeout |300 |-
-|calico_recovery_max_unavailable |"100%" |operator's one-at-a-time default (maxUnavailable: 1) on the same code path.
-|calico_recovery_nodes_ready_retries |30 |case; the kvm scenario raises the retries to match its 600s rollout budget.
+|calico_recovery_max_unavailable |"100%" |updateStrategy override applied to the calico-node DaemonSet by the post-swap CA-recovery patch (tasks/certs/calico-ca-recovery.yml): the 100% default restarts all calico-node pods concurrently (measured ~30s vs ~75s serial on a 3-node t...
+|calico_recovery_nodes_ready_retries |30 |Budget for the all-nodes Ready gate that precedes the cluster-wide calico-node restart (tasks/certs/calico-ca-recovery.yml, design D4): in the order-tolerant play the master reaches the gate while workers may still be converging (node jo...
 |calico_recovery_nodes_ready_delay |10 |-
-|calico_recovery_rollout_retries |18 |measured ~45-90s parallel/serial restart plus one kubelet StartError back-off cycle.
+|calico_recovery_rollout_retries |18 |Per-phase budget for the decoupled calico-node rollout wait (tasks/certs/calico-ca-recovery.yml): phase 1 polls pod readiness after the trigger patch; on timeout it escalates by restarting the Calico control plane (see calico_recovery_re...
 |calico_recovery_rollout_delay |10 |-
-|calico_recovery_restart_typha |true |Set to false to restore the pod-deletion-only escalation.
+|calico_recovery_restart_typha |true |Escalation toggle (tasks/certs/calico-ca-recovery.yml): when phase 1 times out with calico-node pods still stuck, the escalation also deletes the calico-typha and calico-kube-controllers pods (by label discovery, no-op when absent) BEFOR...
 |kubernetes_ignore_preflight_errors |"Firewalld,SystemVerification,UnableRemovePodCIDR" |-
 |vault_kube_admin_password |"KubeClusterAdm2026" |-
 |orchestration_kube_port |6443 |-
-|kube_scratch_cache_dir |/run/krb5cc |pre-cleared before acquisition so a stale ticket can never be reused.
-|kube_cert_enroll_ccache |"{{ kube_scratch_cache_dir }}/host_master.cert_enroll.ccache" |own per-file ticket.
-|kube_cert_renewal_threshold_days |30 |converge gate and the timer can never disagree on when a cert is "near expiry".
-|kube_unit_state_dir |/var/lib/kube-cert-renew |the kubeclusteradm renewal keytab live here — the timer never touches /tmp.
-|kube_idm_keytab_path |"{{ kube_unit_state_dir }}/kubeclusteradm.keytab" |the master's copy under kube_credential_folder is slurp+copy from this file.
+|kube_scratch_cache_dir |/run/krb5cc |Root-only (0700, tmpfs-backed) directory for scratch Kerberos credential caches, created by tasks/requirements.yml. Every community.general.krb_ticket task writes "<principal>.<purpose>.ccache" here — the name encodes the Kerberos iden...
+|kube_cert_enroll_ccache |"{{ kube_scratch_cache_dir }}/host_master.cert_enroll.ccache" |Shared host ticket for the cert-enrollment phase (design D2): minted once by tasks/certs/ipa-certs.yml through tasks/_krb_ticket.yml (principal host/<master> -> slug host_master, purpose cert_enroll). The ipacert consumers in the five ma...
+|kube_cert_renewal_threshold_days |30 |Single source for the certificate renewal threshold (days). The converge-time issuer/validity gates (_cert_swap_decision.yml and the *_swap_needed shell reads) and the systemd kube-cert-renew timer both read this variable, so the converg...
+|kube_unit_state_dir |/var/lib/kube-cert-renew |systemd StateDirectory of the kube-cert-renew unit: the unit-scoped ticket cache (Environment=KRB5CCNAME=FILE:<dir>/ccache) and the master-side copy of the kubeclusteradm renewal keytab live here — the timer never touches /tmp.
+|kube_idm_keytab_path |"{{ kube_unit_state_dir }}/kubeclusteradm.keytab" |Canonical location of the kubeclusteradm renewal keytab on the IPA server (0600 root, exported by ipa-cert-renewal.yml with kadmin.local ktadd there); the master's copy under kube_credential_folder is slurp+copy from this file.
 
 |===
 // END AUTO-GENERATED
@@ -131,7 +132,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_masters_group |kube_master |defaults properties
 |standalone_role |Yes |-
 |kind |local |-
-|helm_install |Yes |kube_cacert_path: /etc/kubernetes/pki/ca.crt
+|helm_install |Yes |-
 
 |===
 // END AUTO-GENERATED
@@ -153,18 +154,25 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|company_domain |"osgiliath.test" # That server's hostname will be ipa."{{ company_domain }}" |Free IPA server
+|company_domain |"osgiliath.test" |That server's hostname will be ipa."{{ company_domain }}"
 |company_realm_password |'123ADMin' |-
 |company_ad_password |'123ADmPass' |-
-|company_realm_principal |'admin' # cannot be modified |-
+|company_realm_principal |'admin' |cannot be modified
 |idm_server_default_domain_prefix |'idm' |-
 |firewall_trusted_zone |"trusted" |-
 |secure_logs |True |Free IPA client defaults
 |idm_client_default_domain_prefix |'client' |-
-|standalone_role |True |from ansible_routing
+|standalone_role |True |idm_preferred_nic: 'eth0' from ansible_routing
+|securehost_ipaclient_no_ntp |false |Preserve host time sync (e.g. systemd-timesyncd) instead of rolling back to chronyd
+|securehost_manage_ntp |true |-
 |reset_ipa_client |false |-
 |ipa_client_force |false |-
-|securehost_idm_dns_cidr |"{{ securehost_idm_ip \| ansible.utils.ipsubnet(24) }}" |Defaults to the /24 containing securehost_idm_ip; override per scenario for other subnets (octet-aligned prefixes). Align it with ansible nameserver_reverse_zone_prefix
+|securehost_idm_dns_cidr |"{{ securehost_idm_ip \| ansible.utils.ipsubnet(24) }}" |Private network whose reverse zone must resolve via local bind instead of the public fallback. Defaults to the /24 containing securehost_idm_ip; override per scenario for other subnets (octet-aligned prefixes). Align it with ansible name...
+|securehost_dns_fallback |- 8.8.8.8 |Public fallback resolver(s) contributed by /etc/systemd/resolved.conf.d/head.conf. The private namespaces are never routed here — they are bound to the IDM server on the NM link (dns.yml).
+|securehost_dns_per_link |true |Manage the per-link binding (ipv4.dns / route-only dns-search / ignore-auto-dns) on the NetworkManager connection. Set false only when the link is managed elsewhere (e.g. systemd-networkd); the fallback-only drop-in still converges.
+|securehost_dns_connection |'' |NetworkManager connection profile holding the binding. Empty = auto: the connection attached to the client's exposed NIC. Override only for exotic setups (e.g. several profiles per device).
+|securehost_dns_extra_domains |(nested block) |Additional private zones bound to the IDM server on top of company_domain + the reverse zone derived from securehost_idm_dns_cidr (bare zone names, "~" route-only scope is added). Mirrors freeipa_server_dns_extra_domains; set by tcharl.a...
+|securehost_firewalld_zone |'' |Firewalld zone decision for the bound connection (openspec scope-private-dns-to-idm D5). Any interface re-activation (device reapply, NM restart) re-binds the zone from connection.zone — an empty profile value silently drops the NIC to...
 
 |===
 // END AUTO-GENERATED
@@ -176,9 +184,9 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 
 |system_user_default_create_home |no |defaults file for hostusers
 |system_user_default_home |"/" |-
-|idm_group |'ipaservers' # do not change: convention from the ip roles |Ipa stuff
-|ipapython_version |4.9.12 # to remove after ipa update |-
-|company_domain |"osgiliath.test" # That server's hostname will be should ipa."{{ company_domain }}" |-
+|idm_group |'ipaservers' |do not change: convention from the ip roles
+|ipapython_version |4.9.12 |to remove after ipa update
+|company_domain |"osgiliath.test" |That server's hostname will be should ipa."{{ company_domain }}"
 |company_realm_password |'123ADMin' |-
 |company_ad_password |'123ADmPass' |-
 |standalone_role |True |-
@@ -202,7 +210,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|ansible_virtualization_guest_network_host_zone |public |file path is not given.
+|ansible_virtualization_guest_network_host_zone |public |-
 |ansible_virtualization_guest_network_default_nic |virbr0 |-
 |ansible_virtualization_guest_network_host_ipversion |ipv4 |-
 |ansible_virtualization_guest_vm_admin |root |-
@@ -225,7 +233,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|standalone_role |True |defaults file for lvm
+|standalone_role |True |-
 |secure_logs |Yes |-
 
 |===
@@ -236,8 +244,38 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|role_prerequisite_packages |[] |Host packages installed by tasks/prerequisites.yml.
-|role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
+|role_prerequisite_packages |(nested block) |Host packages installed by tasks/prerequisites.yml.
+|role_prerequisite_pip_modules |(nested block) |Pip modules installed by tasks/prerequisites.yml.
+|ceph_image_registry |quay.io |Use explicit versions for all Ceph daemon images.
+|ceph_image_name |ceph/ceph |-
+|ceph_image_tag |v19.2.0 |-
+|ceph_public_network |>- |-
+|ceph_rgw_address |"{{ ansible_facts['default_ipv4']['address'] }}" |-
+|ceph_rgw_https_port |8443 |-
+|ceph_idm_ca_name |"ceph-{{ company_domain \| replace('.', '-') }}" |-
+|ceph_idm_certificate_profile |caIPAserviceCert |-
+|ceph_certificate_renewal_days |30 |-
+|ceph_rgw_ldap_enabled |false |-
+|ceph_rgw_ldap_uri |"" |-
+|ceph_rgw_ldap_bind_dn |"" |-
+|ceph_rgw_ldap_password |"" |-
+|ceph_rgw_ldap_search_dn |"" |-
+|ceph_rgw_ldap_dn_attribute |uid |-
+|ceph_rgw_ldap_search_filter |"" |-
+|ceph_s3_users |(nested block) |-
+|ceph_exports |(nested block) |-
+|ceph_s3_ca_bundle |/etc/ipa/ca.crt |-
+|ceph_nfs_selinux_krb5_dir |/var/lib/ceph/nfs-container |-
+|ceph_osd_memory_target |1073741824 |-
+|ceph_osd_memory_limit |1536m |-
+|ceph_rgw_memory_limit |1024m |-
+|osd_pool_default_size |2 |-
+|osd_pool_default_min_size |1 |-
+|osd_pool_default_pg_num |8 |-
+|ceph_extra_conf_overrides |(nested block) |-
+|ceph_ntp_service_enabled |false |Preserve host time sync (e.g. systemd-timesyncd) instead of letting ceph-infra switch to chronyd
+|company_domain |osgiliath.test |-
+|idm_group |ipaservers |-
 
 |===
 // END AUTO-GENERATED
@@ -248,31 +286,33 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|role_prerequisite_packages |(nested block) |Host packages installed by tasks/prerequisites.yml.
-|role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
-|cockpit_public_hostname |"" |enrolled machine hostname defaults to this host's FQDN.
+|role_prerequisite_packages |- cockpit - python3-cryptography |Host packages installed by tasks/prerequisites.yml.
+|role_prerequisite_pip_modules |(nested block) |Pip modules installed by tasks/prerequisites.yml.
+|cockpit_public_hostname |"" |Public endpoint hostname (what browsers and the reverse proxy address). The enrolled machine hostname defaults to this host's FQDN.
 |cockpit_enrolled_hostname |"{{ ansible_facts['fqdn'] }}" |-
-|cockpit_idm_domain |"{{ company_domain \| default('osgiliath.test') }}" |tcharl.ansible_securehost's company_domain.
-|company_realm_password |"" |authenticates with the service keytab and never uses it.
-|cockpit_service_principal |"HTTPS/{{ cockpit_enrolled_hostname }}" |(hence skip_host_check / force on its creation).
+|cockpit_idm_domain |"{{ company_domain \| default('osgiliath.test') }}" |FreeIPA domain (realm) this host is enrolled in; matches tcharl.ansible_securehost's company_domain.
+|company_realm_password |"" |FreeIPA admin password used for enrollment only; the unattended renewal authenticates with the service keytab and never uses it.
+|cockpit_service_principal |"HTTPS/{{ cockpit_enrolled_hostname }}" |Service principals. The enrolled one is bound to a realm machine; the public one exists because ipacert validates every DNS SAN against an existing service principal, and the public hostname is not a realm machine (hence skip_host_check ...
 |cockpit_public_service_principal |"HTTPS/{{ cockpit_public_hostname }}" |-
-|cockpit_idm_ca_name |"{{ cockpit_idm_domain \| upper }}" |service-certificate profile is used for both issuance and renewal.
+|cockpit_idm_ca_name |"{{ cockpit_idm_domain \| upper }}" |Issuing CA: a dedicated lightweight CA this role creates, named after the realm (the realm's default CA is named 'ipa' with subject CN=Certificate Authority, whose name lands nowhere in an issued leaf's issuer DN — the gate and asserts...
 |cockpit_idm_certificate_profile |caIPAserviceCert |-
-|cockpit_certificate_directory |/etc/cockpit/ws-certs.d |0-self-signed.cert, so cockpit-ws serves it.
+|cockpit_certificate_directory |/etc/cockpit/ws-certs.d |TLS material, all on the Cockpit host. The private key never leaves it; only the CSR goes to the CA. The combined file sorts after the package's 0-self-signed.cert, so cockpit-ws serves it.
 |cockpit_certificate_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.cert" |-
 |cockpit_leaf_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.leaf" |-
 |cockpit_private_key_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.key" |-
 |cockpit_csr_file |"{{ cockpit_certificate_directory }}/50-ansible-idm.csr" |-
-|cockpit_idm_ca_cert_file |/etc/cockpit/ipa-ca.crt |verify leaf -> this CA -> root.
-|cockpit_idm_ca_cert_staging_path |"/tmp/{{ cockpit_enrolled_hostname }}-ca-cert.pem" |the export before it is shuttled to the Cockpit host.
-|cockpit_service_keytab_path |/etc/cockpit/https.keytab |the renewal timer can authenticate without an admin password.
+|cockpit_idm_ca_cert_file |/etc/cockpit/ipa-ca.crt |Certificate of the dedicated issuing CA (PEM), exported from IdM at converge and persisted on the Cockpit host: the chain half of the combined file, re-used by the renewal script to rebuild the same served chain. The realm root that sign...
+|cockpit_idm_ca_cert_staging_path |"/tmp/{{ cockpit_enrolled_hostname }}-ca-cert.pem" |Staging path on the IPA master where `ipa ca-show --certificate-out` writes the export before it is shuttled to the Cockpit host.
+|cockpit_service_keytab_path |/etc/cockpit/https.keytab |Keytab for the HTTPS service principal, installed on the Cockpit host so the renewal timer can authenticate without an admin password.
 |cockpit_idm_keytab_staging_path |"/tmp/{{ cockpit_enrolled_hostname }}-https.keytab" |Staging path on the IPA master where kadmin.local writes the export.
 |cockpit_cert_renewal_threshold_days |14 |Renew when the installed certificate has less than this much validity left.
 |cockpit_renewal_state_dir |/var/lib/cockpit-cert-renewal |systemd state directory for the renewal unit (unit-scoped ccache).
-|cockpit_firewalld_zone |public |tcharl.ansible_routing, which ensures firewalld is installed and active.
-|cockpit_proxy_virtual_hosts |(nested block) |reverse_proxy otherwise falls back to the upstream machine's default_ipv4.
+|cockpit_firewalld_zone |public |Firewalld zone in which the role opens Cockpit's TCP port, through firewalld's distro-provided `cockpit` service (9090/tcp — the port cockpit.socket listens on by package default). The role includes tcharl.ansible_routing, which ensure...
+|cockpit_proxy_virtual_hosts |- name: "{{ cockpit_public_hostname }}" redirect_on_group_machine_ip: "{{ cockpit_proxy_upstream_group }}" ... |Reverse-proxy endpoint (tasks/reverse-proxy.yml): the vhost that exposes the public hostname. nic_name is deliberately absent from this spec; it is merged in at include time from cockpit_proxy_upstream_nic when set, and reverse_proxy oth...
 |cockpit_proxy_upstream_group |cockpit |Inventory group of the cockpit host(s) serving the vhost upstream; also the cockpit-host discriminator in tasks/main.yml.
 |cockpit_proxy_upstream_nic |"" |Optional NIC override on the upstream machine; when empty, the upstream address is inferred from that host's default-route interface (reverse_proxy's default_ipv4 fallback).
+|cockpit_proxy_vhost_default_host |false |Opt-in: carry default_host: true on the contract entry above so the cockpit endpoint receives unmatched Host: requests (nginx-proxy DEFAULT_HOST). Default false — a cockpit endpoint is not a sensible catch-all, and the role's own cover...
+|cockpit_proxy_vhost_gen_certs |false |Opt-in: override the contract entry's gen_certs to true so the deployment's acme companion keeps managing the vhost's browser-facing certificate (LETSENCRYPT_HOST on the socat container; the companion itself is gated on any vhost request...
 
 |===
 // END AUTO-GENERATED
@@ -283,14 +323,22 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|company_domain |"osgiliath.test" # That server's hostname will be ipa."{{ company_domain }}" |Free IPA server
+|company_domain |"osgiliath.test" |That server's hostname will be ipa."{{ company_domain }}"
 |company_realm_password |'123ADMin' |-
 |company_ad_password |'123ADmPass' |-
 |idm_server_default_domain_prefix |'idm' |-
 |allow_dns_zone_overlap |False |-
 |standalone_role |True |-
+|freeipa_server_no_ntp |false |Preserve host time sync (e.g. systemd-timesyncd) instead of rolling back to chronyd
+|freeipa_server_manage_ntp |true |-
 |firewalld_zone |'internal' |-
-|freeipa_server_idm_dns_cidr |"{{ freeipa_server_exposed_ip \| ansible.utils.ipsubnet(24) }}" |The subnet should be aligned with nameserver_reverse_zone_prefix
+|freeipa_server_idm_dns_cidr |"{{ freeipa_server_exposed_ip \| ansible.utils.ipsubnet(24) }}" |Private network whose reverse zone must resolve via local bind instead of the public fallback. Defaults to this host's /24; override per scenario for other subnets (octet-aligned prefixes). The subnet should be aligned with nameserver_re...
+|freeipa_server_dns_fallback |- 8.8.8.8 |Public fallback resolver(s) contributed by /etc/systemd/resolved.conf.d/head.conf. The private namespaces are never routed here — they are bound to this host's bind on the NM link (dns.yml).
+|freeipa_server_dns_forwarders |"{{ freeipa_server_dns_fallback }}" |IPA-DNS forwarders for public namespaces, pinned to the canonical public fallback by default: ipaserver_prepare validates EVERY candidate forwarder with a root-SOA query and aborts the install hard on the first non-responding one, so let...
+|freeipa_server_auto_forwarders |false |Set true to let ipaserver auto-collect the platform DHCP resolvers instead of the pinned list above; the installer rejects both at once, so the explicit list is omitted when true.
+|freeipa_server_dns_per_link |true |Manage the per-link binding (ipv4.dns / route-only dns-search / ignore-auto-dns) on the NetworkManager connection. Set false only when the link is managed elsewhere (e.g. systemd-networkd); the fallback-only drop-in still converges.
+|freeipa_server_dns_connection |'' |NetworkManager connection profile holding the binding. Empty = auto: the connection attached to the exposed NIC. Override only for exotic setups (e.g. several profiles per device).
+|freeipa_server_dns_extra_domains |(nested block) |Additional private zones bound to the local bind on top of company_domain + the reverse zone derived from freeipa_server_idm_dns_cidr (bare zone names, "~" route-only scope is added). Needed when other IPA-served private namespaces must ...
 
 |===
 // END AUTO-GENERATED
@@ -301,8 +349,8 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |variable |default |description
 
 |kube_firewall_zone |'internal' |-
-|cert_manager_chart_version |'v1.20.3' |-
-|cmtcl_version |'v2.5.0' |-
+|cert_manager_chart_version |'v1.20.5' |-
+|cmtcl_version |'v2.6.2' |-
 |kube_certmanager_system_crt_bundle_location |'/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem' |-
 
 |===
@@ -313,7 +361,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|keytab_path |'/etc/krb5.keytab' |defaults file for lvm
+|keytab_path |'/etc/krb5.keytab' |-
 |standalone_role |True |-
 |secure_logs |Yes |-
 
@@ -325,7 +373,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|firewall_zone |'internal' # trusted would be preferable in most of the cases, but security first by default! |defaults file for lvm
+|firewall_zone |'internal' |trusted would be preferable in most of the cases, but security first by default!
 |keytab_path |'/etc/krb5.keytab' |-
 |standalone_role |True |-
 |secure_logs |Yes |-
@@ -340,7 +388,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|nfs_subdir_provisioner_chart_version |4.0.18 |hostpath_webhook_url: https://github.com/kubevirt/hostpath-provisioner-operator/releases/download/{{ hostpath_provisioner_operator_version }}/webhook.yaml
+|nfs_subdir_provisioner_chart_version |4.0.18 |-
 
 |===
 // END AUTO-GENERATED
@@ -350,7 +398,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|disable_vhost_configuration |false |Whether this module should use the "become" option for configuring firewalld
+|disable_vhost_configuration |false |-
 |reverse_proxy_firewall_zone |docker |-
 |docker_shared_data |/usr/share/dockerdata |Reverse proxy
 |docker_shared_data_nginx_proxy_path |"{{ docker_shared_data }}/nginx" |-
@@ -372,8 +420,8 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |variable |default |description
 
 |configure_mesh |Yes |defaults file for ansible-orchestration
-|calico_version |v3.33.0 |-
-|istio_version |1.28.1 |-
+|calico_version |v3.33.1 |-
+|istio_version |1.32.1 |-
 
 |===
 // END AUTO-GENERATED
@@ -383,8 +431,8 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
-|role_prerequisite_packages |[] |Host packages installed by tasks/prerequisites.yml.
-|role_prerequisite_pip_modules |[] |Pip modules installed by tasks/prerequisites.yml.
+|role_prerequisite_packages |(nested block) |Host packages installed by tasks/prerequisites.yml.
+|role_prerequisite_pip_modules |(nested block) |Pip modules installed by tasks/prerequisites.yml.
 
 |===
 // END AUTO-GENERATED

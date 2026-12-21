@@ -60,3 +60,4 @@ Need to accomplish a specific task right now? Pick a recipe by capability:
 == Explanation (Understand the big picture)
 
 * <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>> — sanitized `provision-vms` / `configure-vms` inventories, the complete **"what does what"** capability index, and the concrete added value of all **25 `tcharl.*` roles**.
+* <<explanation-idm-as-dns.adoc#main-title,Internal DNS: how `idm` serves the realm and clients stay scoped>> — FreeIPA DNS as the single authority for the realm zone, route-only per-NIC bindings on every client, a fallback-only global pool, and the reapply-based activation that keeps the live resolver equal to the stored profile.

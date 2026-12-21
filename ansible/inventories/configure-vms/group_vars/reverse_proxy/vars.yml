@@ -8,7 +8,10 @@ firewalld_zones:
         from_port: 6443
         protocol: "tcp"
         to_host: "master.internal.osgiliath.net"
-#        to_ansible_host: "master.internal.osgiliath.net"
+        # delegate target must be the inventory hostname: the internal FQDN is not
+        # resolvable from the control node (only the `Host master` ssh entry has the
+        # ProxyJump chain, see ~/.ssh/config); to_host stays for the rule condition
+        to_ansible_host: master
         to_port: 443
     nics:
       - end0

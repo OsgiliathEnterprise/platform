@@ -1,0 +1,93 @@
+= Internal DNS: how `idm` serves the realm and clients stay scoped
+[[main-title]]
+:description: How Osgiliath resolves names: FreeIPA DNS owns the realm zone, each client NIC binds route-only to idm, and public lookups use a global fallback resolver.
+:keywords: freeipa dns, systemd-resolved per-link, route-only domains, networkmanager ignore-auto-dns, internal realm zone, kerberos realm discovery
+
+[.lead]
+Every machine on the platform resolves internal names through one authoritative server — `idm` — and public names through a single global fallback. The private realm zone is *routed*, not globally preferred: a client asks `idm` only for the names `idm` actually owns, so a DHCP-provided resolver can never hijack realm discovery, Kerberos lookups, or service FQDNs.
+
+== Who resolves what
+
+[cols="2,2,3",options="header"]
+|===
+|Lookup |Answered by |Why it lands there
+
+|`*.<internal realm zone>` (e.g. `idm.internal.osgiliath.net`), plus its reverse zone
+|`idm` (IPA DNS / BIND instance)
+|The zone is authoritative on `idm`; clients bind it *route-only* to their NIC, so only these names are sent to `idm`.
+
+|Public internet names (`example.com`, …)
+|Global fallback resolver (default `8.8.8.8`)
+|Contributed by the `head.conf` drop-in to the global pool — never to the bound link, so the public resolver can never see internal names.
+
+|Host A / PTR records inside the realm
+|`idm`, kept current by `tcharl.ansible_nameserver`
+|Every host registers its forward (A) and reverse (PTR) record at converge time — no manual `/etc/hosts` maintenance.
+|===
+
+== On `idm` itself
+
+`tcharl.freeipa_server` installs the IPA DNS master for the internal realm zone and pins how the server itself resolves:
+
+* **Public forwarders are pinned, not auto-collected.** `freeipa_server_dns_forwarders` defaults to `freeipa_server_dns_fallback` (`8.8.8.8`). The IPA installer validates *every* candidate forwarder with a root-SOA query and aborts the installation on the first non-responding one — hypervisor-provided DHCP resolvers (observed: Parallels' shared network gateway) can reply `NOERROR`/empty to the root query and silently kill the install.
+* Set `freeipa_server_auto_forwarders: true` only when your platform's DHCP resolvers are trustworthy; the installer rejects explicit forwarders and auto-collection together, so the pinned list is omitted automatically in that mode.
+* A `systemd-resolved` drop-in (`/etc/systemd/resolved.conf.d/head.conf`, written by the role *before* the installer runs) keeps the host's global pool on the public fallback, and the NIC's NetworkManager profile carries the private binding (`freeipa_server_dns_per_link: true`).
+
+== On every client
+
+`tcharl.ansible_securehost` owns the client-side contract. One implementation, convergent and idempotent:
+
+1. **Profile** — the NetworkManager connection attached to the exposed NIC gets `ipv4.dns` = the `idm` address, `ipv4.ignore-auto-dns` = `yes`, and a route-only `dns-search` (`~<realm zone> ~<reverse zone>`, extended with `securehost_dns_extra_domains`). DHCP can no longer inject a competing resolver on that link.
+2. **Global drop-in** — `head.conf` contributes only `DNS=<fallback>` to the global pool, with *no* `Domains=` line: the private zones stay exclusively on the bound link.
+3. **Activation** — when the binding changes, the handler pushes the stored profile onto the active device with `nmcli device reapply` (falling back to a full connection up). This matters: a plain re-up on an already-active connection is a no-op, which would leave the *running* resolver disagreeing with the stored profile. Reapply avoids any disconnect, so the SSH control path survives.
+
+[NOTE]
+====
+Nothing here needs hardware-specific input. The NIC and connection name are discovered at converge time, so the same inventory runs on different NIC names (`enp0s5`, `ens3`, …), subnets, and providers without operator-provided DNS facts.
+====
+
+== Tuning and escape hatches
+
+[cols="2,3",options="header"]
+|===
+|Variable (on clients) |Effect
+
+|`securehost_dns_per_link: false`
+|Skip the NIC binding entirely (e.g. links managed by `systemd-networkd`); the fallback-only global drop-in still converges.
+
+|`securehost_dns_connection`
+|Pin a specific NetworkManager connection name instead of the auto-detected one.
+
+|`securehost_dns_extra_domains`
+|Extra private zones bound route-only to the link, on top of the realm and reverse zones.
+
+|`securehost_dns_fallback`
+|Override the public fallback resolvers contributed to the global pool.
+
+|`securehost_idm_dns_cidr`
+|Reverse zone prefix used for the `~` routing (defaults to the `idm` host's /24).
+|===
+
+== Verifying with your own eyes
+
+From any converged client:
+
+[source,bash]
+----
+resolvectl status          # the link section: DNS shows the idm address,
+                           # Domains shows the ~realm ~reverse route-only set
+resolvectl dns             # global pool: only the public fallback, no idm
+resolvectl domain          # global: no route-only private domains here
+dig +short idm.<internal realm zone>   # answered by idm, not the fallback
+----
+
+[TIP]
+====
+If the link section still shows a DHCP-provided resolver, re-converge `tcharl.ansible_securehost` — the binding is content-gated, and the activation handler fires only when the stored profile actually changed.
+====
+
+== Where to go next
+
+* <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>> — which role runs on which machine.
+* <<howto-authenticate-freeipa.adoc#main-title,Authenticate with FreeIPA>> — Kerberos and SSSD ride on these realm lookups.
+* <<../admin/reference-variables.adoc#main-title,Role configuration variables>> — full `securehost_dns_*` and `freeipa_server_dns_*` tables.

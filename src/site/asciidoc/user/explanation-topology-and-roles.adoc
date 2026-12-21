@@ -210,7 +210,7 @@ Every role in the playbooks targets a specific inventory group so each machine r
 
 |`ipaclients`, `ipaservers` (all fleet hosts)
 |`tcharl.ansible_securehost`
-|Enrolls every machine into the FreeIPA domain, trusts the FreeIPA CA in the OS trust store (`/etc/pki/ca-trust/source/anchors/ipa-ca.pem`), and points `systemd-resolved` at `idm` for internal DNS resolution.
+|Enrolls every machine into the FreeIPA domain, trusts the FreeIPA CA in the OS trust store (`/etc/pki/ca-trust/source/anchors/ipa-ca.pem`), and binds each host's `systemd-resolved` link route-only to `idm` (public lookups keep the fallback-only global pool). See <<explanation-idm-as-dns.adoc#main-title,Internal DNS>>.
 
 |`ipaclients`, `ipaservers` (all fleet hosts)
 |`tcharl.ansible_nameserver`
@@ -337,7 +337,7 @@ Use this index to jump directly from a platform capability to its role and user 
 
 |FreeIPA identity, DNS, `su`/`sudo`/`kinit`
 |`tcharl.freeipa_server`, `tcharl.ansible_users`, `tcharl.ansible_securehost`, `tcharl.ansible_nameserver`, `tcharl.ansible_hostname`, `tcharl.ansible_localuser`
-|<<howto-authenticate-freeipa.adoc#main-title,Authenticate and elevate privileges with FreeIPA>>
+|<<howto-authenticate-freeipa.adoc#main-title,Authenticate and elevate privileges with FreeIPA>>, <<explanation-idm-as-dns.adoc#main-title,Internal DNS: how `idm` serves the realm>>
 
 |Shared NFS mountpoints & CSI storage
 |`tcharl.nfs_server`, `tcharl.nfs_client`, `tcharl.orchestration_csi`

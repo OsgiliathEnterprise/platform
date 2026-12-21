@@ -1,5 +1,0 @@
----
-- name: Converge Ceph test environment
-  ansible.builtin.import_playbook: ../common/converge.yml
-  vars:
-    ceph_test_osd_disk: /dev/sdb

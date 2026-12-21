@@ -1,12 +1,20 @@
 company_domain: "internal.osgiliath.net" #
 letsencrypt_default_email: "cmordant1@gmail.com"
 secure_logs: True # Don't do that in production!
-reset_kube: False
+reset_kube: True
+# Keep Calico pods disjoint from the IDM/host /24 and the Kubernetes service CIDR.
+kube_cidr: "10.244.0.0/16"
 docker_yum_gpg_key: "{{ docker_repo_url }}/fedora/gpg"
 docker_repo_url: https://download.docker.com/linux
 hostname_reboot: False
 # kube_firewall_trusted_zone: 'public'
 ipa_client_force: true
+securehost_ipaclient_no_ntp: true
+securehost_manage_ntp: false
+# Preserve host time sync (e.g. systemd-timesyncd) instead of rolling back to chronyd
+freeipa_server_no_ntp: true
+freeipa_server_manage_ntp: false
+
 # Node-join readiness ceilings (role defaults: 40 x 5 s = 200 s per gate). Raised for the
 # 2026-11-29 production re-converge: master's PKI repair (certs/ipa-certs.yml) runs in the
 # same play as the node join, and its serving-cert re-issue + apiserver restart can exceed
@@ -14,6 +22,28 @@ ipa_client_force: true
 # ceiling for exactly this upstream-master dependency. Inventory-scoped: role defaults stay
 # untouched so molecule/CI budgets are unchanged.
 orchestration_readiness_retries: 120
+
+# --- Private DNS scoping (openspec: scope-private-dns-to-idm) ---------------------------------
+# Contract: the private namespace (company domain + private reverse zone) is served EXCLUSIVELY
+# by the FreeIPA DNS server, bound per-link on each host's NetworkManager connection
+# (ipv4.dns + route-only ~domains + ignore-auto-dns); /etc/systemd/resolved.conf.d/head.conf
+# carries only the public fallback (no Domains=, no IPA IP) so the public resolver's NXDOMAIN can
+# never shadow the internal zone. Everything is derived from facts (preferred_nic / default route,
+# exposed IP, /24 of the actual address) — this inventory needs NO DNS variables for the standard
+# topology. Escape hatches, only for topologies the defaults cannot serve:
+#   freeipa_server_dns_connection / securehost_dns_connection  # NM profile name override
+#   freeipa_server_idm_dns_cidr / securehost_idm_dns_cidr      # octet-aligned private network
+#   freeipa_server_dns_fallback / securehost_dns_fallback       # public resolver(s), default 8.8.8.8
+#   freeipa_server_dns_per_link / securehost_dns_per_link       # false when NM does not manage it
+#
+# Kubernetes extras: the service-CIDR reverse zone must ride the same link binding — FreeIPA's
+# ipacert flow (_validate_san_ips) walks its SOA/PTR through idm's system resolver, and an
+# unrouted query answered by the public fallback fails the API-server certificate request
+# ("IP address in subjectAltName ... does not have PTR record"). Derived from kube_service_cidr;
+# mirrors tcharl.ansible_orchestration defaults. Other service subnets: extend the list.
+freeipa_server_dns_extra_domains:
+  - "{{ (((kube_service_cidr | default('10.96.0.0/12')) | ansible.utils.next_nth_usable(1)).split('.')[:3] | reverse | join('.')) ~ '.in-addr.arpa' }}"
+securehost_dns_extra_domains: "{{ freeipa_server_dns_extra_domains }}"
 
 company_realm_password: !vault |
   $ANSIBLE_VAULT;1.1;AES256

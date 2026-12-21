@@ -8,3 +8,4 @@ roles/tcharl.test_role
 .opencode/node_modules
 .become-vars.yml
 osgiliath-configure-proxy-cockpit.yml
+

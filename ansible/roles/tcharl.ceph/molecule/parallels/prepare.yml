@@ -1,6 +1,0 @@
----
-- name: Prepare Ceph test environment
-  ansible.builtin.import_playbook: ../common/prepare.yml
-  vars:
-    preferred_nic: enp0s5
-    idm_preferred_nic: enp0s5

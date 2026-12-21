@@ -1,8 +1,0 @@
----
-# Role dependencies for tcharl.fedora_cockpit (monorepo delivery: external roles only; local roles resolve from the monorepo).
-roles:
-  - name: geerlingguy.ntp
-  - name: robertdebock.epel
-  - name: robertdebock.fail2ban
-  - name: geerlingguy.docker
-  - name: mrlesmithjr.manage_lvm

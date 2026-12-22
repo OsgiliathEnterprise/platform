@@ -8,7 +8,10 @@ docker_yum_gpg_key: "{{ docker_repo_url }}/fedora/gpg"
 docker_repo_url: https://download.docker.com/linux
 hostname_reboot: False
 # kube_firewall_trusted_zone: 'public'
-ipa_client_force: true
+# Disable force/repair on normal converges so healthy FreeIPA clients are skipped (idempotent).
+# Override via -e ipa_client_force=true -e ipa_client_allow_repair=true for an explicit repair run.
+ipa_client_force: false
+ipa_client_allow_repair: false
 securehost_ipaclient_no_ntp: true
 securehost_manage_ntp: false
 # Preserve host time sync (e.g. systemd-timesyncd) instead of rolling back to chronyd

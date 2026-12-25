@@ -11,4 +11,7 @@ orchestration_kube_port: 443
 # pattern as orchestration_readiness_retries in group_vars/all; role defaults untouched.
 calico_recovery_rollout_retries: 40
 # kube_firewall_trusted_zone: 'public'
+# The orchestration role is the sole writer of /etc/containerd/config.toml.
+# Disable the standalone role's writer to avoid a two-writer change/restart loop.
+containerd_config_default_write: false
 # containerd_config_cgroup_driver_systemd: False

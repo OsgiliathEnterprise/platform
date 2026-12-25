@@ -1,7 +1,8 @@
 company_domain: "internal.osgiliath.net" #
 letsencrypt_default_email: "cmordant1@gmail.com"
 secure_logs: True # Don't do that in production!
-reset_kube: True
+# Normal converges must be non-destructive. Use -e reset_kube=true only for an explicit rebuild.
+reset_kube: False
 # Keep Calico pods disjoint from the IDM/host /24 and the Kubernetes service CIDR.
 kube_cidr: "10.244.0.0/16"
 docker_yum_gpg_key: "{{ docker_repo_url }}/fedora/gpg"

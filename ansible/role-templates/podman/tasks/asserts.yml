@@ -1,6 +1,0 @@
----
-# Asserts: validate final state (runs last).
-# Add one assert task per invariant, e.g.:
-# - name: Assert | service is running
-#   ansible.builtin.assert:
-#     that: host.services("example").is_running

@@ -1,3 +1,0 @@
----
-# Role dependencies for tcharl.postgresql (monorepo delivery: external roles only; local roles resolve from the monorepo).
-roles: []

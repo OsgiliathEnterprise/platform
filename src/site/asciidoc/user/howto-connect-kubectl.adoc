@@ -1,59 +1,51 @@
 = Connect kubectl to your cluster
 [[main-title]]
+:description: Connect kubectl through the public Kubernetes HTTPS vhost using the generated mTLS kubeconfig on port 443, without the legacy 6443 tunnel.
+:keywords: kubernetes kubectl, public apiserver, mtls, kubeconfig, reverse proxy, port 443
 
-This guide shows how to give your client `kubectl` access to the platform's Kubernetes API. Your kube API should be accessible from your `master`'s `host` via the 6443 port (routed via the ansible_routing nginx run on docker).
-
-Two methods are available: a hand-written kubeconfig context, or `kubectl config` commands combined with an ssh tunnel.
+[.lead]
+Use the generated `<public_hostname>.kubeconfig` to reach `https://platform.<domain>` through the reverse proxy. No SSH tunnel or `:6443` host forwarding is required.
 
 == Prerequisites
 
 * The platform is provisioned and configured (see <<howto-configure-vms.adoc#main-title,Configure the virtual machines>>).
-* You can ssh to your host (`host`) from your client.
+* Public DNS for `platform.<domain>` resolves to your router, and ports `80/tcp` and `443/tcp` reach the `reverse_proxy` host.
+* You have the generated `/home/kubecreds/<public_hostname>.kubeconfig` file from `kube_master` and permission to copy it.
+* `kubectl` is installed on your workstation.
 
-== Method 1: kubeconfig context
+== Steps
 
-Configure a context in your kube cli config file (`.kube/config`):
-
-```yaml
-clusters:
-- cluster:
-    certificate-authority: ~/.ssh/kubeCA_osgiliath.crt
-    # server: https://kubeadm.osgiliath.net:6443
-    server: https://127.0.0.1:12345
-    tls-server-name: kubeadm.osgiliath.net
-users:
-- name: kubeadmin.osgiliath
-  user:
-    client-certificate: ~/.ssh/kubeAdm_osgiliath.crt
-    client-key: ~/.ssh/kubeAdm_osgiliath.pem
-```
-
-== Method 2: kubectl config commands and ssh tunnel
-
-. Download `kubectl` on your laptop, e.g. `brew install kubectl`.
-. Copy the content of the following files that are present on your master node to your laptop:
-
-```
-/etc/kubernetes/pki/ca.crt
-/home/kubecreds/kubeadm.crt
-/home/kubecreds/kubeadm.pem (with care, ideally chmod 600)
-```
-
-. Open an ssh tunnel and configure `kubectl`:
-
+. Create a local kubeconfig directory and copy the generated file from the master:
++
 ```bash
-ssh -fNT -L 12345:<hostname of your master node>:6443 <ssh name of your client ssh configuration>
+mkdir -p ~/.kube
+scp <kube-user>@<master-host>:/home/kubecreds/<public_hostname>.kubeconfig \
+  ~/.kube/<public_hostname>.kubeconfig
+chmod 600 ~/.kube/<public_hostname>.kubeconfig
+export KUBECONFIG="$HOME/.kube/<public_hostname>.kubeconfig"
+```
++
+The file contains the API endpoint and client credentials. Keep it private; do not paste its certificate or key data into tickets or documentation.
 
-kubectl config set-cluster osgiliath --server=https://127.0.0.1:12345 --certificate-authority=~/.ssh/ca.crt --tls-server-name=kubeadm.osgiliath.net
-kubectl config set-credentials kubeadmin.osgiliath --client-certificate=~/.ssh/kubeadm.crt --client-key=~/.ssh/kubeadm.pem
-kubectl config set-context osgiliath --cluster=osgiliath --user=kubeadmin.osgiliath
-kubectl config use-context osgiliath
+. Confirm the public endpoint and the expected unauthenticated response:
++
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  https://platform.<domain>/version
+kubectl config get-clusters
+kubectl config get-contexts
+```
++
+An unauthenticated `curl` returns `401` at the reverse-proxy edge. This is expected; authenticated `kubectl` requests use the client mTLS identity or Bearer-token fallback from the kubeconfig.
+
+. Verify cluster access and representative API operations:
++
+```bash
+kubectl get nodes
+kubectl logs <pod> -n <namespace>
+kubectl exec <pod> -n <namespace> -- <command>
 ```
 
 == Verification
 
-```bash
-kubectl get nodes
-```
-
-Your master and worker nodes should be listed.
+Your control-plane and worker nodes should be listed as `Ready`, and the `logs` and `exec` commands should succeed over HTTPS port `443`. Do not use the legacy `:6443` forwarding rule or an SSH tunnel for this endpoint.

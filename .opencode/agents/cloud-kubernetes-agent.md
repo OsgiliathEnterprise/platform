@@ -1,0 +1,1 @@
+/Users/charliemordant/Code/Sources/Hermes-AI/agents/cloud-kubernetes-agent/cloud-kubernetes-agent.md

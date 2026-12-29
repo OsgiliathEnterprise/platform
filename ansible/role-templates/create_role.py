@@ -30,6 +30,7 @@ ROLES_DIR = TEMPLATES_DIR.parent / "roles"
 
 AUTHOR_RE = re.compile(r"^(?P<name>.+?)\s*<(?P<email>[^>]+)>$")
 ROLE_NAME_RE = re.compile(r"^[a-z][a-z0-9_]*$")
+ROLE_SLUG_RE = re.compile(r"^[a-z][a-z0-9]*$")
 PLATFORM_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9.-]*$")
 
 NOOP_PREPARE_PLAY = """\
@@ -109,8 +110,14 @@ def parse_args(argv: list[str] | None) -> argparse.Namespace:
         help="Comma-separated galaxy tags (default: linux)",
     )
     # vm-specific
+    parser.add_argument(
+        "--role-slug",
+        default=None,
+        help="Short lowercase DNS slug for MOLECULE_DOMAIN "
+             "(default: derived from --name)",
+    )
     parser.add_argument("--platform-name", default=None,
-                        help="Default: <name>.osgiliath.test")
+                        help="Default: <name>.${MOLECULE_DOMAIN:-<slug>.test}")
     parser.add_argument("--groups", default="",
                         help="Comma-separated ansible groups for the platform")
     parser.add_argument("--cpus", type=int, default=VM_DEFAULTS["cpus"])
@@ -174,19 +181,30 @@ def build_context(args: argparse.Namespace, template: str) -> dict:
         "tags": split_csv(args.tags),
     }
     if template == "vm":
+        role_slug = (
+            args.role_slug
+            or re.sub(r"[^a-z0-9]", "", args.name.lower())[:12]
+        )
+        if not ROLE_SLUG_RE.match(role_slug):
+            fail(
+                f"--role-slug {role_slug!r} must match ^[a-z][a-z0-9]*$"
+            )
+        ctx["role_slug"] = role_slug
         # Vagrant rejects hostnames containing underscores; role names may
         # contain them, so the derived default sanitizes them to hyphens.
-        platform_name = (
-            args.platform_name
-            or f"{args.name.replace('_', '-')}.osgiliath.test"
-        )
-        if not PLATFORM_NAME_RE.match(platform_name):
-            fail(
-                f"--platform-name {platform_name!r} is not a valid vagrant "
-                "hostname: letters, numbers, hyphens or dots only, and it "
-                "must not start with a hyphen or dot"
+        if args.platform_name:
+            if not PLATFORM_NAME_RE.match(args.platform_name):
+                fail(
+                    f"--platform-name {args.platform_name!r} is not a valid "
+                    "vagrant hostname: letters, numbers, hyphens or dots "
+                    "only, and it must not start with a hyphen or dot"
+                )
+            ctx["platform_name"] = args.platform_name
+        else:
+            host_label = args.name.replace("_", "-")
+            ctx["platform_name"] = (
+                f"{host_label}.${{MOLECULE_DOMAIN:-{role_slug}.test}}"
             )
-        ctx["platform_name"] = platform_name
     else:
         # Podman container names tolerate underscores; no sanitization.
         ctx["platform_name"] = (
@@ -274,7 +292,11 @@ def render(template_dir: Path, out_dir: Path, ctx: dict) -> list[Path]:
 
     written: list[Path] = []
     for rel, content in contents.items():
-        dst = out_dir / rel
+        rendered_parts = [
+            env.from_string(part).render(**ctx) if "{{" in part else part
+            for part in rel.parts
+        ]
+        dst = out_dir / Path(*rendered_parts)
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(content, encoding="utf-8")
         written.append(dst)

@@ -1,4 +1,10 @@
-.idea
+.idea/*
+!.idea/.gitignore
+!.idea/misc.xml
+!.idea/modules.xml
+!.idea/*.iml
+!.idea/pyProjectModel.xml
+!.idea/vcs.xml
 .cache
 .poetry
 .tox

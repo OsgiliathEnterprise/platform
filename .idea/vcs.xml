@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/ansible/roles/oss/tcharl.kubernetes" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/docker-compose/mailcow-dockerized" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/kubernetes/system-configuration" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/packer/bento" vcs="Git" />
+  </component>
+</project>

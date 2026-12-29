@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/.idea/platform-2020.iml" filepath="$PROJECT_DIR$/.idea/platform-2020.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_containerization.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_containerization.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_hostname.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_hostname.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_libvirt_vm.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_libvirt_vm.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_localuser.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_localuser.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_nameserver.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_nameserver.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_orchestration.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_orchestration.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_orchestration_cli.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_orchestration_cli.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_role_libvirt_host.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_role_libvirt_host.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_routing.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_routing.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_securehost.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_securehost.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_users.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_users.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_virtualization.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_virtualization.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_virtualization_guest.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_virtualization_guest.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ansible_volumes.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ansible_volumes.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.ceph.iml" filepath="$PROJECT_DIR$/.idea/tcharl.ceph.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.etchost_append.iml" filepath="$PROJECT_DIR$/.idea/tcharl.etchost_append.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.fail2ban.iml" filepath="$PROJECT_DIR$/.idea/tcharl.fail2ban.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.fedora_cockpit.iml" filepath="$PROJECT_DIR$/.idea/tcharl.fedora_cockpit.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.freeipa_server.iml" filepath="$PROJECT_DIR$/.idea/tcharl.freeipa_server.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.kube_certmanager.iml" filepath="$PROJECT_DIR$/.idea/tcharl.kube_certmanager.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.nfs_client.iml" filepath="$PROJECT_DIR$/.idea/tcharl.nfs_client.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.nfs_server.iml" filepath="$PROJECT_DIR$/.idea/tcharl.nfs_server.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.orchestration_csi.iml" filepath="$PROJECT_DIR$/.idea/tcharl.orchestration_csi.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.postgresql.iml" filepath="$PROJECT_DIR$/.idea/tcharl.postgresql.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.reverse_proxy.iml" filepath="$PROJECT_DIR$/.idea/tcharl.reverse_proxy.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/tcharl.servicemesh.iml" filepath="$PROJECT_DIR$/.idea/tcharl.servicemesh.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/test_role.iml" filepath="$PROJECT_DIR$/.idea/test_role.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/{{ namespace }}.{{ name }}.iml" filepath="$PROJECT_DIR$/.idea/{{ namespace }}.{{ name }}.iml" />
+      <module fileurl="file://$PROJECT_DIR$/.idea/{{ namespace }}.{{ name }}@1.iml" filepath="$PROJECT_DIR$/.idea/{{ namespace }}.{{ name }}@1.iml" />
+    </modules>
+  </component>
+</project>

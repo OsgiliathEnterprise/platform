@@ -217,6 +217,8 @@ Apply the reverse-proxy configuration:
 ansible-playbook -i inventories/configure-vms osgiliath-configure-proxy-cockpit.yml --vault-password-file .vault_pass.txt -K
 ```
 
+For cluster API access itself, use `https://platform.<domain>` with the generated `<public_hostname>.kubeconfig`; application ingress does not use the legacy `:6443` forward. See <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
+
 Verify end-to-end HTTPS access from your workstation:
 
 ```bash
@@ -227,5 +229,5 @@ curl -I https://demo.osgiliath.net
 
 * <<howto-issue-certificates-certmanager.adoc#main-title,Issue internal TLS certificates with cert-manager>> — `ClusterIssuer` `ipa`, `cmctl`, and DNS-01 troubleshooting.
 * <<howto-use-service-mesh.adoc#main-title,Route and secure workloads with the Istio service mesh>> — sidecar injection, strict mTLS, and Calico Dikastes.
-* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — all `tcharl.reverse_proxy` and `tcharl.ansible_routing` exposure patterns.
+* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — web-service and Kubernetes API vhosts, upstream TLS, and mTLS patterns.
 * <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>> — full map of what every role does on each machine.

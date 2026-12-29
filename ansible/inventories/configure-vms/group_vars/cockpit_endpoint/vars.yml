@@ -16,3 +16,24 @@ cockpit_proxy_vhost_default_host: true
 # vhost (as it does for idm.osgiliath.net); keep LETSENCRYPT_HOST on the
 # vhost's socat container.
 cockpit_proxy_vhost_gen_certs: true
+
+# Keep Cockpit's upstream trust bundle out of reverse-proxy's global
+# client-CA fallback. The role still composes and applies this list; this
+# inventory overrides only the role-default vhost contract.
+cockpit_proxy_virtual_hosts:
+  - name: "{{ cockpit_public_hostname }}"
+    redirect_on_group_machine_ip: "{{ cockpit_proxy_upstream_group }}"
+    upstream_port: 9090
+    proto: https
+    gen_certs: false
+    verify_upstream_tls: true
+    proxy_ssl_trusted_certificate: /etc/ipa/ca.crt
+    proxy_ssl_trusted_certificate_name: >-
+      {{ cockpit_public_hostname }}-upstream-ca.crt
+    upstream_hostname: "{{ cockpit_public_hostname }}"
+    additional_nginx_headers:
+      - "proxy_http_version 1.1"
+      - "proxy_buffering off"
+      - "proxy_set_header Upgrade $http_upgrade"
+      - 'proxy_set_header Connection "upgrade"'
+      - "gzip off"

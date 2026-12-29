@@ -30,16 +30,10 @@
 	url = git@github.com:OsgiliathEnterprise/ansible-virtualization-guest.git
 [submodule "ansible/roles/tcharl.ansible_routing"]
 	path = ansible/roles/tcharl.ansible_routing
-	url = git@github.com:OsgiliathEnterprise/ansible-routing.git
-[submodule "ansible/roles/tcharl.ansible_directory"]
-	path = ansible/roles/tcharl.ansible_directory
-	url = git@github.com:OsgiliathEnterprise/ansible-directory.git
+	url = git@github.com:OsgiliathEnterprise/ansible_routing.git
 [submodule "ansible/roles/tcharl.ansible_orchestration"]
 	path = ansible/roles/tcharl.ansible_orchestration
 	url = git@github.com:OsgiliathEnterprise/ansible-orchestration.git
-[submodule "ansible/roles/tcharl.orchestration_csi"]
-	path = ansible/roles/tcharl.orchestration_csi
-	url = git@github.com:OsgiliathEnterprise/orchestration_csi.git
 [submodule "ansible/roles/tcharl.kube_certmanager"]
 	path = ansible/roles/tcharl.kube_certmanager
 	url = git@github.com:OsgiliathEnterprise/kube_certmanager.git
@@ -70,6 +64,9 @@
 [submodule "ansible/roles/tcharl.ansible_hostname"]
 	path = ansible/roles/tcharl.ansible_hostname
 	url = git@github.com:OsgiliathEnterprise/ansible_hostname.git
+[submodule "ansible/roles/tcharl.posgresql"]
+	path = ansible/roles/tcharl.postgresql
+	url = git@github.com:OsgiliathEnterprise/ansible-postgres.git
 [submodule "ansible/roles/oss/tcharl.ansible_libvirt_vm"]
 	path = ansible/roles/oss/tcharl.ansible_libvirt_vm
 	url = git@github.com:OsgiliathEnterprise/ansible-role-libvirt-vm.git
@@ -79,9 +76,3 @@
 [submodule "ansible/roles/oss/tcharl.kubernetes"]
 	path = ansible/roles/oss/tcharl.kubernetes
 	url = git@github.com:OsgiliathEnterprise/ansible-role-kubernetes.git
-[submodule "docker-compose/mailcow-dockerized"]
-	path = docker-compose/mailcow-dockerized
-	url = git@github.com:OsgiliathEnterprise/mailcow-dockerized.git
-[submodule "ansible/vagrant/vagrant-cachier"]
-	path = ansible/vagrant/vagrant-cachier
-	url = git@github.com:fgrehm/vagrant-cachier.git

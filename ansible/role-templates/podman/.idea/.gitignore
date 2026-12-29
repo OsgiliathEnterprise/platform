@@ -1,0 +1,13 @@
+# Default ignored files
+/shelf/
+/workspace.xml
+/tasks.xml
+/usage.statistics.xml
+/dictionaries/
+/httpRequests/
+/dataSources/
+/dataSources.local.xml
+/ZeppelinRemoteNotebooks/
+/sonarlint/
+/copilot/
+/copilot.*

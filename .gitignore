@@ -1,4 +1,14 @@
-.idea
+.idea/*
+!.idea/.gitignore
+!.idea/misc.xml
+!.idea/modules.xml
+!.idea/platform-2020.iml
+!.idea/ansible.iml
+!.idea/ansible-roles.iml
+!.idea/pyProjectModel.xml
+!.idea/vcs.xml
+!ansible/roles/tcharl.postgresql/.idea/*.iml
+!ansible/role-templates/*/.idea/*.iml
 target/
 venv
 pom.xml.releaseBackup

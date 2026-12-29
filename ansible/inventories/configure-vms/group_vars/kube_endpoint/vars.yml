@@ -1,0 +1,3 @@
+---
+kube_public_hostname: platform.osgiliath.net
+kube_public_tls_externally_managed: true

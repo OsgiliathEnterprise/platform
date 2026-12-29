@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="$PROJECT_DIR$/../.." vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/oss/tcharl.ansible_libvirt_vm" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/oss/tcharl.ansible_role_libvirt_host" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/oss/tcharl.kubernetes" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_containerization" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_hostname" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_localuser" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_nameserver" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_orchestration" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_orchestration_cli" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_routing" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_securehost" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_users" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_virtualization" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_virtualization_guest" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ansible_volumes" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.ceph" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.etchost_append" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.fail2ban" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.fedora_cockpit" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.freeipa_server" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.kube_certmanager" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.nfs_client" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.nfs_server" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.orchestration_csi" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.reverse_proxy" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/tcharl.servicemesh" vcs="Git" />
+  </component>
+</project>

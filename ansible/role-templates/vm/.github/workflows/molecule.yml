@@ -29,7 +29,7 @@ jobs:
         run: |
           cd {{ namespace }}.{{ name }}
           uv tool run --python 3.13 --from ansible-core ansible-galaxy role install -r requirements-standalone.yml
-          uv tool run --python 3.13 --from ansible-core ansible-galaxy collection install -r requirements-collections.yml
+          uv tool run --python 3.13 --from ansible-core ansible-galaxy collection install --no-deps -r requirements-collections.yml
   lint:
     runs-on: ubuntu-latest
     steps:

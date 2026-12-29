@@ -28,8 +28,8 @@ Osgiliath is designed to run a complete, self-hosted information system on a com
 
 |`rpi3` (`rpi3.internal.osgiliath.net`)
 |Edge SBC / ingress
-|`reverse_proxy`, `cockpit_endpoint`, `ipaclients`
-|Public HTTPS reverse proxy (`nginx-proxy` + `acme-companion` + `socat`) and TCP port-forwarder (port 6443 to Kubernetes API).
+|`reverse_proxy`, `cockpit_endpoint`, `kube_endpoint`, `ipaclients`
+|Public HTTPS reverse proxy (`nginx-proxy` + `acme-companion` + `socat`) serving the Kubernetes API on `:443`; no legacy `:6443` port-forwarder.
 
 |`idm` (`idm.internal.osgiliath.net`)
 |VM on `host`
@@ -38,8 +38,8 @@ Osgiliath is designed to run a complete, self-hosted information system on a com
 
 |`master` (`master.internal.osgiliath.net`)
 |VM on `host`
-|`kube_master`, `ipaclients`
-|Kubernetes control plane (`kubeadm`), Helm CLI, `cert-manager` (backed by FreeIPA CA), and Istio service mesh.
+|`kube_master`, `kube_endpoint`, `ipaclients`
+|Kubernetes control plane (`kubeadm`), Helm CLI, `cert-manager` (backed by FreeIPA CA), and Istio service mesh; shares the public `platform.<domain>` endpoint identity with the proxy.
 
 |`node1`, `node2` (`node*.internal.osgiliath.net`) + `rpi1`
 |VMs on `host` + SBC
@@ -57,7 +57,7 @@ Osgiliath is designed to run a complete, self-hosted information system on a com
 The two inventories mirror the lifecycle of the platform:
 
 1. `ansible/inventories/provision-vms/hosts` targets only the bare-metal `host` before VMs exist:
-
++
 ```ini
 [datastore:children]
 osgiliath
@@ -99,6 +99,10 @@ osgiliath
 
 [cockpit_endpoint:children]
 cockpit
+reverse_proxy
+
+[kube_endpoint:children]
+kube_master
 reverse_proxy
 
 [kube_master]
@@ -248,7 +252,7 @@ Every role in the playbooks targets a specific inventory group so each machine r
 
 |`kube_master`, `kube_node`
 |`tcharl.ansible_orchestration`
-|Bootstraps the `kubeadm` cluster on `master`, joins `kube_node` workers, configures Calico CNI networking, restricts `kube-firewall` to `kube_cluster_subnet`, and issues FreeIPA-backed API certificates.
+|Bootstraps the `kubeadm` cluster on `master`, joins `kube_node` workers, configures Calico CNI networking, restricts `kube-firewall` to `kube_cluster_subnet`, and issues FreeIPA-backed API certificates for the public `platform.<domain>` endpoint.
 
 |`kube_master` (`master`)
 |`tcharl.ansible_orchestration_cli`
@@ -275,7 +279,7 @@ Every role in the playbooks targets a specific inventory group so each machine r
 
 |`reverse_proxy` (`rpi3`)
 |`tcharl.reverse_proxy`
-|Runs `nginx-proxy` (ports 80/443), `nginxproxy/acme-companion` (automatic Let's Encrypt TLS certificates), and per-vhost `alpine/socat` forwarders for every declared `virtual_hosts` entry (e.g. `idm.osgiliath.net`). Supports upstream HTTPS verification against the FreeIPA CA.
+|Runs `nginx-proxy` (ports 80/443), `nginxproxy/acme-companion` (automatic Let's Encrypt TLS certificates), and per-vhost `alpine/socat` forwarders for every declared `virtual_hosts` entry. Serves `platform.<domain>` with client mTLS/Bearer authentication and supports upstream HTTPS verification against the FreeIPA CA; vhost-specific upstream CA filenames prevent client-CA fallback collisions.
 
 |`reverse_proxy`, `cockpit` (`rpi3`, `host`)
 |`tcharl.fedora_cockpit`
@@ -300,7 +304,7 @@ Beyond the core plays enabled by default in `osgiliath-provision.yml` and `osgil
 
 |Database hosts
 |`tcharl.postgresql`
-|Declaratively provisions PostgreSQL databases, schemas, datasource roles, and granular permissions.
+|Declaratively provisions PostgreSQL databases, schemas, datasource roles, isolated `PUBLIC` access, authoritative schema/object/default privileges, stable generated passwords, and optional FreeIPA database administration.
 
 |Any host (internal helper)
 |`tcharl.etchost_append`
@@ -343,9 +347,17 @@ Use this index to jump directly from a platform capability to its role and user 
 |`tcharl.nfs_server`, `tcharl.nfs_client`, `tcharl.orchestration_csi`
 |<<howto-configure-mountpoint.adoc#main-title,Configure an NFS mountpoint>>
 
+|PostgreSQL datasources & credentials
+|`tcharl.postgresql`
+|<<howto-configure-postgresql-datasources.adoc#main-title,Configure PostgreSQL datasources>>
+
 |Kubernetes cluster & Helm
 |`tcharl.ansible_orchestration`, `tcharl.ansible_orchestration_cli`
 |<<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>, <<tutorial-deploy-kubernetes-workload.adoc#main-title,Deploy a workload on Kubernetes>>
+
+|Kubernetes API public HTTPS endpoint
+|`tcharl.reverse_proxy`, `tcharl.ansible_orchestration`
+|<<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>, <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>>
 
 |Automated internal TLS certificates
 |`tcharl.kube_certmanager`

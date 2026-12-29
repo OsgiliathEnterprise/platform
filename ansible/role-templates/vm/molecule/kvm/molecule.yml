@@ -5,6 +5,7 @@ dependency:
   options:
     role-file: ${REQUIREMENTS_PATH:-requirements-standalone.yml}
     requirements-file: requirements-collections.yml
+    no-deps: true
 driver:
   name: vagrant
   # Molecule does not merge lists: override with the full option set.

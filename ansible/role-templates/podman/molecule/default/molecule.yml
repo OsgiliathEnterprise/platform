@@ -5,6 +5,7 @@ dependency:
   options:
     role-file: ${REQUIREMENTS_PATH:-requirements.yml}
     requirements-file: requirements-collections.yml
+    no-deps: true
 driver:
   name: podman
 platforms:

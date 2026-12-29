@@ -1,8 +1,15 @@
-.idea
+.idea/*
+!.idea/.gitignore
+!.idea/misc.xml
+!.idea/modules.xml
+!.idea/*.iml
+!.idea/pyProjectModel.xml
+!.idea/vcs.xml
 .cache
 .poetry
 .tox
 .ansible
+.molecule-domain.*
 build
 dist
 **/__pycache__

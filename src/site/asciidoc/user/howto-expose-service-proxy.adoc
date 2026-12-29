@@ -1,10 +1,10 @@
 = Expose a service through the reverse proxy
 [[main-title]]
-:description: How to expose an internal HTTPS or TCP service via nginx-proxy, Let's Encrypt acme-companion, upstream FreeIPA CA verification, and Cockpit vhost contracts on Osgiliath.
-:keywords: nginx-proxy letsencrypt ansible, reverse proxy virtual_hosts, freeipa ca upstream tls, fedora cockpit proxy, firewalld port forwarding
+:description: Expose web services and the Kubernetes API via nginx-proxy with Let's Encrypt, FreeIPA upstream TLS, unique CA filenames, and Cockpit contracts.
+:keywords: nginx-proxy letsencrypt ansible, reverse proxy virtual_hosts, kubernetes apiserver mtls, freeipa ca upstream tls, fedora cockpit proxy
 
 [.lead]
-This guide shows how to publish an internal web service or TCP endpoint through the platform's edge reverse proxy (`rpi3`, managed by `tcharl.reverse_proxy` and `tcharl.ansible_routing`) with automatic Let's Encrypt HTTPS certificates and optional upstream TLS verification against the FreeIPA CA.
+This guide shows how to publish an internal web service or the Kubernetes API through the platform's edge reverse proxy (`rpi3`, managed by `tcharl.reverse_proxy` and `tcharl.ansible_routing`) with automatic Let's Encrypt HTTPS certificates, upstream TLS verification, and client mTLS where required.
 
 For how the reverse proxy fits into the reference topology, see <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>>.
 
@@ -57,6 +57,8 @@ What `tcharl.reverse_proxy` does for each entry:
 . Launches a dedicated `alpine/socat` forwarding container with `VIRTUAL_HOST`, `VIRTUAL_PROTO`, and `LETSENCRYPT_HOST` labels.
 . Starts/updates `nginx-proxy` (ports 80/443) and `letsencrypt-companion` (`nginxproxy/acme-companion`) to obtain and renew Let's Encrypt certificates automatically.
 
+When several vhosts trust the same FreeIPA CA, set `proxy_ssl_trusted_certificate_name` to a unique per-vhost filename (for example `<public_hostname>-upstream-ca.crt`). This prevents an upstream trust bundle from becoming the global client-CA fallback and requiring client certificates on sibling vhosts.
+
 == Pattern 2: Role-owned vhost contracts (e.g. Cockpit)
 
 Some platform roles own their own reverse-proxy vhost contract rather than requiring a manual entry in `group_vars/reverse_proxy/vars.yml`.
@@ -70,26 +72,40 @@ cockpit_proxy_vhost_default_host: true
 cockpit_proxy_vhost_gen_certs: true
 ```
 
-When the `tcharl.fedora_cockpit` play runs, it unions its role-owned vhost with the inventory's `virtual_hosts` so sibling endpoints (such as `idm.osgiliath.net` and its `/etc/ipa` mount) are preserved. Do **not** duplicate a role-owned hostname in `group_vars/reverse_proxy/vars.yml` — the role supersedes duplicate caller entries.
+When the `tcharl.fedora_cockpit` play runs, it unions its role-owned vhost with the inventory's `virtual_hosts` so sibling endpoints (such as `idm.osgiliath.net` and its `/etc/ipa` mount) are preserved. Do **not** duplicate a role-owned hostname in `group_vars/reverse_proxy/vars.yml` — the role supersedes duplicate caller entries. The production inventory overrides `cockpit_proxy_virtual_hosts` with the same contract plus a vhost-specific upstream CA filename; the role still composes and applies that list.
 
-== Pattern 3: Forward a raw TCP port (e.g. Kubernetes API)
+== Pattern 3: Expose the Kubernetes API through the reverse proxy
 
-For non-HTTP services such as the Kubernetes API (`6443/tcp`), configure `firewalld_zones[].port_forward_rules` in `ansible/inventories/configure-vms/group_vars/reverse_proxy/vars.yml` (applied by `tcharl.ansible_routing`):
+The Kubernetes API is an HTTPS vhost, not a raw TCP forward. Add `[kube_endpoint:children]` with `kube_master` and `reverse_proxy`, then declare the `{{ kube_public_hostname }}` entry in `ansible/inventories/configure-vms/group_vars/reverse_proxy/vars.yml`:
 
 ```yaml
-firewalld_zones:
-  - name: public
-    masquerade: true
-    port_forward_rules:
-      - port_forward_rule: forwarding-to-kubernetes
-        family: "ipv4"
-        from_port: 6443
-        protocol: "tcp"
-        to_host: "master.internal.osgiliath.net"
-        to_port: 443
-    nics:
-      - end0
+virtual_hosts:
+  - name: platform.<domain>
+    redirect_on_group_machine_ip: kube_master
+    proto: https
+    gen_certs: true
+    verify_upstream_tls: true
+    proxy_ssl_trusted_certificate: /etc/ipa/ca.crt
+    proxy_ssl_trusted_certificate_name: >-
+      platform.<domain>-upstream-ca.crt
+    upstream_hostname: platform.<domain>
+    verify_client_tls: true
+    ssl_client_certificate: /etc/ipa/ca.crt
+    expected_client_issuer_cn: kubeclusteradm
+    authenticating_proxy_headers: true
+    ipa_upstream_client_cert:
+      ca: kubernetes-front-proxy-ca
+      principal: "HTTPS/platform.<domain>"
+      profile_id: caIPAserviceCert
+    client_max_body_size: 0
+    proxy_read_timeout: 3600
+    proxy_send_timeout: 3600
+    proxy_streaming: true
+    additional_nginx_headers:
+      - "proxy_http_version 1.1"
 ```
+
+Do not add `forwarding-to-kubernetes` or open `:6443`. For workstation access and verification, use <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
 
 == Apply the change
 
@@ -111,6 +127,13 @@ sudo docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
 +
 ```bash
 curl -I https://app.osgiliath.net
+```
++
+. For the Kubernetes API, expect `401` without credentials and use the generated kubeconfig for authenticated checks:
++
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' https://platform.<domain>/version
+kubectl --kubeconfig ~/.kube/<public_hostname>.kubeconfig get nodes
 ```
 +
 . If a certificate is not yet issued, inspect the ACME companion logs on `rpi3`:

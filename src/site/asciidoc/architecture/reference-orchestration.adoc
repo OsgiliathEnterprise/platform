@@ -1,11 +1,16 @@
 = Orchestration
 [[main-title]]
+:description: Reference for Kubernetes orchestration, public reverse-proxy API access, generated kubeconfig files, and cluster administration permissions.
+:keywords: kubernetes orchestration, reverse proxy, kubeconfig, cluster administration
 
-The platform orchestrates its workloads with a Kubernetes cluster running on the libvirt VMs (master and worker nodes), configured by the `tcharl.ansible_orchestration` role.
+[.lead]
+Kubernetes is orchestrated by `tcharl.ansible_orchestration`; the public API is exposed through the reverse proxy on standard HTTPS port `443`.
+
+The platform runs Kubernetes on libvirt VMs (master and worker nodes), configured by the `tcharl.ansible_orchestration` role.
 
 == Accessing the API
 
-Your kube API should be accessible from your `master`'s `host` via the 6443 port, routed via the ansible_routing nginx run on docker. Client-side access is documented in <<../user/howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
+The public Kubernetes API is served at `https://platform.<domain>` through `tcharl.reverse_proxy` on TCP port `443`; the legacy `:6443` host forward is retired. Client access uses the generated `<public_hostname>.kubeconfig`; see <<../user/howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
 
 On the master, the role keeps `admin.conf`, `controller-manager.conf`, and `scheduler.conf` under `/etc/kubernetes` owned by `root:root` with mode `0600`. The root kubeconfig at `/root/.kube/config` links to `admin.conf` for privileged cluster management.
 

@@ -1,0 +1,90 @@
+= Configure PostgreSQL datasources
+[[main-title]]
+:description: How to declare isolated PostgreSQL datasources, reconcile privileges and generated credentials, and optionally use a FreeIPA admin group with tcharl.postgresql.
+:keywords: postgresql datasources ansible, postgresql privileges, generated passwords, freeipa database admin, datasource isolation
+
+[.lead]
+Use `tcharl.postgresql` to declare databases, schemas, login roles, and least-privilege access without setting the upstream `geerlingguy.postgresql` list variables.
+
+== Prerequisites
+
+* The target host can run the role and its declared dependencies.
+* You can edit the host variables for a playbook that includes `tcharl.postgresql`.
+* FreeIPA declarations are required only when you enable `postgresql_freeipa_admin_group`; password-based datasource provisioning does not require FreeIPA.
+
+== 1. Declare datasources and roles
+
+Set `postgresql_datasources` on the target host. Each datasource contains `schemas` and `roles` mappings:
+
+```yaml
+postgresql_datasources:
+  app:
+    schemas:
+      app: {}
+      reporting: {}
+    roles:
+      app_admin:
+        username: app_admin
+        generate_password: true
+        permissions: datasource_admin
+      app_reader:
+        username: app_reader
+        generate_password: true
+        permissions:
+          reporting: read
+      app_writer:
+        username: app_writer
+        generate_password: true
+        permissions:
+          app: write
+```
+
+Use `datasource_admin` for full datasource administration, or map each schema to `read`, `write`, `schema_admin`, or a custom `{schema, tables, sequences}` mapping. A custom mapping can also declare `database` beside `permissions`; it defaults to `[CONNECT]`.
+
+== 2. Preserve generated credentials
+
+Each role needs exactly one of `password` or `generate_password: true`. After the first run, save `postgresql_generated_passwords` in your secret manager and supply that map on subsequent runs. The output is keyed by datasource and role entry, and static-password entries are omitted.
+
+Do not put generated values directly in inventory or documentation.
+
+== 3. Apply and, if needed, enable FreeIPA administration
+
+Run your playbook with the role included:
+
+```bash
+ansible-playbook -i <inventory> <playbook>.yml --vault-password-file .vault_pass.txt -K
+```
+
+To opt in to FreeIPA database administration, declare the group and its users through `tcharl.ansible_users` (`ipa_users_group_list` and `ipa_users_user_list`), then set:
+
+```yaml
+postgresql_freeipa_admin_group: <ipa-group>
+postgresql_freeipa_auth_method: gssapi
+```
+
+Use `gssapi` for realm-pinned Kerberos authentication on an enrolled FreeIPA client, or `peer` for same-name local/SSSD OS accounts. The authentication mode must be empty when the admin group is disabled. GSSAPI provisioning manages a dedicated `postgres/<database-FQDN>` service keytab without replacing the host keytab or ambient ticket caches. The group and member roles are administrative identities, not superuser roles; authentication does not replace PostgreSQL privilege authorization.
+
+== Verification
+
+. Create a verification table (or use an existing table in `app`) to check privileges on objects created after convergence:
++
+```bash
+sudo -u postgres psql -d app -c "CREATE TABLE IF NOT EXISTS app.records (id SERIAL PRIMARY KEY);"
+```
++
+. Confirm that the managed databases, schemas, and roles exist:
++
+```bash
+sudo -u postgres psql -Atc "SELECT datname FROM pg_database WHERE datname = 'app';"
+sudo -u postgres psql -d app -Atc "SELECT nspname FROM pg_namespace WHERE nspname IN ('app', 'reporting');"
+```
++
+. Check representative privileges and the `PUBLIC` isolation:
++
+```bash
+sudo -u postgres psql -d app -Atc "SELECT has_schema_privilege('app_reader', 'reporting', 'USAGE'), has_table_privilege('app_writer', 'app.records', 'INSERT');"
+```
++
+. Re-run the same playbook and confirm that the Ansible recap reports no privilege or credential drift. Cross-datasource connections and excess privileges should be rejected.
+
+For the complete variable reference, see <<../admin/reference-variables.adoc#main-title,Role configuration variables>>. For the role's lifecycle and authentication boundaries, see <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>>.

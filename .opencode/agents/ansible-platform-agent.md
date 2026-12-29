@@ -1,0 +1,1 @@
+/Users/charliemordant/Code/Sources/Hermes-AI/agents/ansible-platform-agent/ansible-platform-agent.md

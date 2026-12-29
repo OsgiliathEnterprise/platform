@@ -42,6 +42,10 @@ Need to accomplish a specific task right now? Pick a recipe by capability:
 * <<howto-configure-mountpoint.adoc#main-title,Configure an NFS mountpoint>> — expose LVM volumes via `tcharl.nfs_server` and mount them via `tcharl.nfs_client` (FreeIPA `autofs` or Kubernetes CSI).
 * <<howto-configure-routing-firewall.adoc#main-title,Configure firewall zones and port forwarding (`tcharl.ansible_routing`)>> — declare `firewalld` zones, masquerading, allowed services/ports/sources, and TCP port forwarding.
 
+=== Databases
+
+* <<howto-configure-postgresql-datasources.adoc#main-title,Configure PostgreSQL datasources>> — declare isolated databases, schemas, roles, permission profiles, generated credentials, and optional FreeIPA administration.
+
 === Identity & Security
 
 * <<howto-authenticate-freeipa.adoc#main-title,Authenticate and elevate privileges with FreeIPA>> — switch users with `su -`, obtain Kerberos tickets (`kinit`), elevate with `sudo` via `wheel`, and attach SSH keys in FreeIPA.
@@ -49,13 +53,13 @@ Need to accomplish a specific task right now? Pick a recipe by capability:
 
 === Kubernetes, Certificates & Service Mesh
 
-* <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>> — configure your workstation kubeconfig context or SSH tunnel to port 6443.
+* <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>> — copy the generated kubeconfig and use authenticated HTTPS access on port `443`.
 * <<howto-issue-certificates-certmanager.adoc#main-title,Issue internal TLS certificates with cert-manager>> — request and troubleshoot automated FreeIPA ACME certificates using `ClusterIssuer` `ipa` (`tcharl.kube_certmanager`).
 * <<howto-use-service-mesh.adoc#main-title,Route and secure workloads with the Istio service mesh>> — enable sidecar injection, verify `STRICT` mTLS and Calico Dikastes, and route traffic via `istio-ingressgateway` (`tcharl.servicemesh`).
 
 === Edge Ingress & Web Services
 
-* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — publish HTTPS virtual hosts (`tcharl.reverse_proxy`) with Let's Encrypt and upstream FreeIPA CA verification, use role-owned vhost contracts (`tcharl.fedora_cockpit`), and forward raw TCP ports.
+* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — publish HTTPS virtual hosts (`tcharl.reverse_proxy`) with Let's Encrypt and upstream FreeIPA CA verification, expose the Kubernetes API with mTLS, and use role-owned vhost contracts (`tcharl.fedora_cockpit`).
 
 == Explanation (Understand the big picture)
 

@@ -26,7 +26,7 @@ The platform uses a two-phase inventory (`ansible/inventories/provision-vms` the
 
 |`rpi3` (`rpi3.internal.osgiliath.net`)
 |Edge reverse proxy (`reverse_proxy`)
-|`tcharl.ansible_containerization` + `tcharl.reverse_proxy` (`nginx-proxy`, Let's Encrypt `acme-companion`, per-vhost `socat` forwarders) + `tcharl.ansible_routing` (port 6443 forwarding to Kubernetes API).
+|`tcharl.ansible_containerization` + `tcharl.reverse_proxy` (`nginx-proxy`, Let's Encrypt `acme-companion`, per-vhost `socat` forwarders) + `tcharl.ansible_routing` (firewalld zones and masquerading; Kubernetes API is served by `reverse_proxy` on `:443`).
 
 |`idm` (`idm.internal.osgiliath.net`)
 |Identity Manager VM (`ipaservers`)
@@ -100,7 +100,7 @@ Host idm master node1 node2
 
 Phase 2 enrolls all machines in FreeIPA, creates internal DNS records, configures NFS exports and automounts, bootstraps Kubernetes + Helm + `cert-manager` + Istio, and deploys the reverse proxy and Cockpit.
 
-. Adapt `ansible/inventories/configure-vms/hosts` and `group_vars/` (`all`, `ipaservers`, `datastore`, `kube_master`, `kube_node`, `reverse_proxy`, `cockpit_endpoint`).
+. Adapt `ansible/inventories/configure-vms/hosts` and `group_vars/` (`all`, `ipaservers`, `datastore`, `kube_master`, `kube_node`, `kube_endpoint`, `reverse_proxy`, `cockpit_endpoint`).
 . Run the configuration playbook from `ansible/`:
 +
 ```bash
@@ -145,20 +145,17 @@ To add a new shared NFS export or configure a Kerberos-protected `autofs` mountp
 
 == Step 7: Connect `kubectl` to your cluster
 
-Configure a context in `~/.kube/config` on your workstation using the certificates from `master`:
+The configuration playbook generates `/home/kubecreds/<public_hostname>.kubeconfig` on `kube_master`, where `<public_hostname>` is `platform.<domain>`. Copy that file to your workstation:
 
-```yaml
-clusters:
-- cluster:
-    certificate-authority: ~/.ssh/kubeCA_osgiliath.crt
-    server: https://127.0.0.1:12345
-    tls-server-name: kubeadm.osgiliath.net
-users:
-- name: kubeadmin.osgiliath
-  user:
-    client-certificate: ~/.ssh/kubeAdm_osgiliath.crt
-    client-key: ~/.ssh/kubeAdm_osgiliath.pem
+```bash
+mkdir -p ~/.kube
+scp <kube-user>@<master-host>:/home/kubecreds/<public_hostname>.kubeconfig \
+  ~/.kube/<public_hostname>.kubeconfig
+chmod 600 ~/.kube/<public_hostname>.kubeconfig
+export KUBECONFIG="$HOME/.kube/<public_hostname>.kubeconfig"
 ```
+
+The API is served at `https://platform.<domain>` on port `443`. An unauthenticated request returns `401`; `kubectl` uses the kubeconfig's client mTLS identity or Bearer-token fallback.
 
 Verify that your control plane and worker nodes are `Ready`:
 
@@ -166,28 +163,33 @@ Verify that your control plane and worker nodes are `Ready`:
 kubectl get nodes
 ```
 
-For the full `kubectl config` + SSH tunnel procedure, see <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
+For logs, exec, and the complete procedure, see <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>>.
 
 == Step 8: Access and expose services through the reverse proxy
 
-With `osgiliath-configure.yml` complete, `rpi3` already exposes two platform services over HTTPS with Let's Encrypt certificates:
+With `osgiliath-configure.yml` complete, `rpi3` already exposes three platform endpoints over HTTPS with Let's Encrypt certificates:
 
 * **FreeIPA Web UI** (`https://idm.osgiliath.net`) — declared in `group_vars/reverse_proxy/vars.yml`.
 * **Cockpit Host Admin UI** (`https://infra.osgiliath.net`) — owned automatically by `tcharl.fedora_cockpit` via `group_vars/cockpit_endpoint/vars.yml`.
+* **Kubernetes API** (`https://platform.<domain>`) — declared through `kube_endpoint` and `group_vars/reverse_proxy/vars.yml`, with client mTLS and Bearer-token authentication.
 
-Check both containers and vhosts on `rpi3`:
+Check the containers and vhosts on `rpi3`, then verify the public endpoints:
 
 ```bash
 ssh rpi3 "sudo docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}'"
 curl -I https://idm.osgiliath.net
 curl -I https://infra.osgiliath.net
+curl -sS -o /dev/null -w '%{http_code}\n' https://platform.<domain>/version
 ```
+
+The Kubernetes probe returns `401` without credentials, as expected. Use the generated kubeconfig from Step 7 for authenticated API requests; no `:6443` forward is used.
 
 To publish your own application through `rpi3` (with Let's Encrypt TLS and optional FreeIPA CA upstream verification), follow <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>>.
 
 == Where to go next
 
 * <<tutorial-deploy-kubernetes-workload.adoc#main-title,Deploy a workload on Kubernetes>> — next tutorial: deploy an application with `cert-manager`, Istio mTLS, storage, and reverse-proxy exposure.
+* <<howto-configure-postgresql-datasources.adoc#main-title,Configure PostgreSQL datasources>> — optional isolated database schemas, roles, privileges, generated credentials, and FreeIPA administration.
 * <<explanation-topology-and-roles.adoc#main-title,Platform topology and role value map>> — deep dive into the example inventory and what every role does on each machine.
 * <<howto-manage-volumes.adoc#main-title,Create and manage LVM volumes and thin pools>> — configuring disks, LVs, and thin pools (`tcharl.ansible_volumes`).
 * <<howto-configure-routing-firewall.adoc#main-title,Configure firewall zones and port forwarding>> — managing `firewalld` zones and port forwarding (`tcharl.ansible_routing`).
@@ -195,7 +197,7 @@ To publish your own application through `rpi3` (with Let's Encrypt TLS and optio
 * <<howto-configure-mountpoint.adoc#main-title,Configure an NFS mountpoint>> — adding LVM + NFS exports and client automounts.
 * <<howto-issue-certificates-certmanager.adoc#main-title,Issue internal TLS certificates with cert-manager>> — automated internal TLS via FreeIPA ACME (`ClusterIssuer` `ipa`).
 * <<howto-use-service-mesh.adoc#main-title,Route and secure workloads with the Istio service mesh>> — sidecar injection, strict mTLS, and Calico Dikastes.
-* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — publishing web and TCP services via `rpi3`.
-* <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>> — kubeconfig and SSH tunnel methods.
+* <<howto-expose-service-proxy.adoc#main-title,Expose a service through the reverse proxy>> — publishing web services and the Kubernetes API via `rpi3`.
+* <<howto-connect-kubectl.adoc#main-title,Connect kubectl to your cluster>> — generated kubeconfig and authenticated access over HTTPS port `443`.
 * <<../admin/howto-fail2ban.adoc#main-title,Mitigate brute force attacks with fail2ban>> — inspecting jails, unbanning IPs, and SSH hardening.
 * <<../architecture/explanation-platform-concepts.adoc#main-title,Platform concepts>> — C4 diagrams and building blocks.

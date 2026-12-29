@@ -1,0 +1,22 @@
+# Tasks
+
+## 1. Prerequisites and Inventory Endpoint Wiring
+
+- [x] 1.1 Confirm `tcharl.ansible_orchestration` change `complete-front-proxy-ca-and-public-endpoint`, `roles` change `reverse-proxy-mtls-identity-translation`, and archived `roles` change `default-proxy-streaming` are applied and Molecule-verified before rolling out inventory updates.
+- [x] 1.2 Add `[kube_endpoint:children]` (`kube_master` + `reverse_proxy`) to `inventories/configure-vms/hosts` and create `inventories/configure-vms/group_vars/kube_endpoint/vars.yml` declaring `kube_public_hostname: platform.osgiliath.net` and `kube_public_tls_externally_managed: true`; verify with `ansible-inventory -i inventories/configure-vms/hosts --host master` and `--host rpi3` that both resolve `kube_public_hostname` with zero internal machine hostnames in endpoint vars.
+- [x] 1.3 Update `inventories/configure-vms/group_vars/reverse_proxy/vars.yml` to remove `port_forward_rules` (`forwarding-to-kubernetes`) and add the `{{ kube_public_hostname }}` mTLS Authenticating-Proxy `virtual_hosts` entry (`redirect_on_group_machine_ip: kube_master`, `proto: https`, `gen_certs: true`, `verify_upstream_tls: true`, `proxy_ssl_trusted_certificate: /etc/ipa/ca.crt`, `proxy_ssl_trusted_certificate_name: "{{ kube_public_hostname }}-upstream-ca.crt"`, `upstream_hostname: "{{ kube_public_hostname }}"`, `verify_client_tls: true`, `ssl_client_certificate: /etc/ipa/ca.crt`, `expected_client_issuer_cn: kubeclusteradm`, `authenticating_proxy_headers: true`, `ipa_upstream_client_cert` for `HTTPS/{{ kube_public_hostname }}` on `kubernetes-front-proxy-ca` with `caIPAserviceCert`, `client_max_body_size: 0`, `proxy_read_timeout: 3600`, `proxy_send_timeout: 3600`, `proxy_streaming: true`, and HTTP/1.1 streaming through `Upgrade $http_upgrade` and `Connection $proxy_connection`); Also override `cockpit_proxy_virtual_hosts` in `inventories/configure-vms/group_vars/cockpit_endpoint/vars.yml` with the existing Cockpit contract plus `proxy_ssl_trusted_certificate_name: "{{ cockpit_public_hostname }}-upstream-ca.crt"`, without editing either role; verify `yamllint` passes on all modified inventory files.
+
+## 2. Production Rollout and Legacy Port-6443 Retirement
+
+- [x] 2.1 Verify public DNS CNAME propagation (`dig platform.osgiliath.net`) and run the `configure kubernetes` play against `kube_master` (`reset_kube: false`); verify `/etc/kubernetes/pki/apiserver.crt` carries `DNS:platform.osgiliath.net` and 2-cert fullchain, `HTTPS/platform.osgiliath.net` is granted on `kubernetes-front-proxy-ca-acl`, and `/home/kubecreds/platform.osgiliath.net.kubeconfig` exists (`0600`).
+- [x] 2.2 Converge `osgiliath-configure-proxy-cockpit.yml` against `reverse_proxy,cockpit`; after confirming no rendered vhost references the generic `ca.crt`, remove it, regenerate docker-gen, run `nginx -t`, and reload; verify `https://idm.osgiliath.net` and `https://infra.osgiliath.net` remain healthy, `curl -s -o /dev/null -w '%{http_code}' https://platform.osgiliath.net/version` returns `401`, and `kubectl --kubeconfig <copied platform.osgiliath.net.kubeconfig> get nodes`, `kubectl logs`, and `kubectl exec` succeed over `:443`.
+- [x] 2.3 Remove the legacy permanent `forwarding-to-kubernetes` rich rule on `rpi3` (`firewall-cmd --zone=public --list-rich-rules`, `firewall-cmd --zone=public --remove-rich-rule='<rule>' --permanent && firewall-cmd --reload`) and remove any WAN `:6443` port-forward rule on the internet router; verify `firewall-cmd --zone=public --list-rich-rules` is clean and `:6443` is closed externally.
+
+## 3. Diataxis User-Journey Documentation
+
+- [x] 3.1 Update `../src/site/asciidoc/user/explanation-topology-and-roles.adoc`, `../src/site/asciidoc/user/tutorial-first-deployment.adoc`, and the cluster-access / reverse-proxy `../src/site/asciidoc/user/howto-*.adoc` pages (plus `toc.adoc` if any new how-to page is added) to document `[kube_endpoint]`, `https://platform.<domain>` mTLS/Bearer access, and `<public_hostname>.kubeconfig` in place of `:6443` host forwarding, using sanitized placeholders (`<ipa-user>`, `~/.ssh/id_osgiliath`).
+- [x] 3.2 Run `/update-platform-docs`, verify balanced `// BEGIN/END AUTO-GENERATED` markers, zero personal usernames or `/Users/...` paths under `../src/site/asciidoc/`, valid cross-references, and confirm `./mvnw site` exits `0`.
+
+## Workflow follow-up
+
+- Archive the change once production verification and `./mvnw site` are green.

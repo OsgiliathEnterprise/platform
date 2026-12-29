@@ -23,6 +23,12 @@ fi
 
 # --- helpers -----------------------------------------------------------------
 
+# Keep generated documentation free of personal email addresses while preserving
+# non-email values such as container image digest references.
+sanitize_emails() {
+  sed -E 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/<contact-email>/g'
+}
+
 # Extract a top-level scalar field from a simple YAML file, stripping quotes.
 yaml_field() { # <file> <field>
   local v
@@ -107,7 +113,7 @@ for defaults in "$ROLES_DIR"/tcharl.*/defaults/main.yml; do
     }
     { flush(); pend = "" }
     END { flush() }
-  ' "$defaults"
+  ' "$defaults" | sanitize_emails
 done
 
 # --- playbook list -------------------------------------------------------------

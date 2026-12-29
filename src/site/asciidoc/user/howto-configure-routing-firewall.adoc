@@ -34,14 +34,14 @@ firewalld_zones:
       - service: https
       - service: http
     enabled_ports:
-      - port: 6443
+      - port: 9443
         protocol: tcp
     port_forward_rules:
-      - port_forward_rule: forwarding-to-kubernetes
+      - port_forward_rule: forwarding-to-backend
         family: "ipv4"
-        from_port: 6443
+        from_port: 9443
         protocol: "tcp"
-        to_host: "master.internal.osgiliath.net"
+        to_host: "backend.<domain>"
         to_port: 443
 ```
 

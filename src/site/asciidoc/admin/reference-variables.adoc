@@ -77,13 +77,16 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_firewall_zone |'internal' |-
 |kube_firewall_trusted_zone |"trusted" |-
 |kube_credential_country_name |"FR" |-
-|kube_credential_email_address |"root@osgiliath.net" |-
+|kube_credential_email_address |"<contact-email>" |-
 |kube_credential_key_bits |4096 |RSA key size for the cluster-admin client key (4096: the key is long-lived, renewed annually by the ipa-cert-renewal timer)
 |ipa_kube_admin_principal |"kubeclusteradm" |IPA principal for the cluster-admin user (keytab + cert enrollment)
-|ipa_kube_admin_email |"clusteradmin.kubeclusteradm@osgiliath.test" |Contact address for the managed account (surname.username@domain). The CSR deliberately carries no email DN component: the kubeAdministrators profile builds the issued certificate DN from the CSR's CN only.
-|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |Second FreeIPA CA that signs all K8s *client* certificates (front-proxy, kubelet, node, admin). CA #1 (kubernetes-ca) signs the API server *serving* cert and the kubeadm-generated controller-manager/scheduler client certs; CA #2 is the k...
+|ipa_kube_admin_email |"<contact-email>" |Contact address for the managed account (surname.username@domain). The CSR deliberately carries no email DN component: the kubeAdministrators profile builds the issued certificate DN from the CSR's CN only.
+|ipa_kubeclusteradm_ca_name |"kubeclusteradm" |Second FreeIPA CA that signs K8s client certificates (kubelet, node, admin). CA #1 (kubernetes-ca) signs the API server *serving* cert and the kubeadm-generated controller-manager/scheduler client certs; CA #2 is the kubeclusteradm CA. S...
 |ipa_kubernetes_ca_name |"kubernetes-ca" |CA #1 name (serving cert / trust anchor). Matches the literal ipa_ca_ensure_name used by tasks/certs/ipa-kubernetes-ca.yml; used as the expected issuer by the apiserver serving-cert idempotence gate in tasks/certs/ipa-certs.yml.
-|kube_cidr |"192.168.0.0/16" |Matches with coredns spec.clusterIPs
+|ipa_front_proxy_ca_name |"kubernetes-front-proxy-ca" |CA #3 signs only the authenticating front-proxy client certificate.
+|kube_public_hostname |"" |Optional consumer-facing API endpoint. When set, its DNS name is added to the serving certificate and a portable consumer kubeconfig is generated.
+|kube_public_tls_externally_managed |true |When true, the external endpoint uses public/system roots and the consumer kubeconfig omits the internal FreeIPA certificate-authority data.
+|kube_cidr |"192.168.0.0/16" |Pod network/Calico IP pool CIDR. Keep it disjoint from kube_service_cidr and host networks; CoreDNS's ClusterIP is derived from kube_service_cidr (orchestration_kube_dns_ip below).
 |kube_service_cidr |"10.96.0.0/12" |-
 |kube_dns_service_reverse_zone |>- |Bind the Kubernetes service-CIDR reverse zone to the IDM DNS server on every host's NetworkManager link, alongside the private zones the DNS roles already bind. FreeIPA's ipacert flow (_validate_san_ips) walks the SOA/PTR of this reverse...
 |orchestration_kube_dns_ip |>- |CoreDNS ClusterIP convention (kubeadm): the 10th usable address of the service CIDR. Evaluates to 10.96.0.10 for the default /12 and follows kube_service_cidr overrides instead of silently drifting from them (sole consumer: clusterDNS in...
@@ -112,6 +115,7 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |calico_recovery_rollout_retries |18 |Per-phase budget for the decoupled calico-node rollout wait (tasks/certs/calico-ca-recovery.yml): phase 1 polls pod readiness after the trigger patch; on timeout it escalates by restarting the Calico control plane (see calico_recovery_re...
 |calico_recovery_rollout_delay |10 |-
 |calico_recovery_restart_typha |true |Escalation toggle (tasks/certs/calico-ca-recovery.yml): when phase 1 times out with calico-node pods still stuck, the escalation also deletes the calico-typha and calico-kube-controllers pods (by label discovery, no-op when absent) BEFOR...
+|calico_recovery_verbose_logs |false |Emit raw k8s_info Pod/Node/DaemonSet/Event JSON during calico-ca-recovery failure evidence collection (sets no_log: false). Disabled by default (and on kvm CI to stay under Travis CI's 4 MB log limit); enabled on local parallels scenario...
 |kubernetes_ignore_preflight_errors |"Firewalld,SystemVerification,UnableRemovePodCIDR" |-
 |vault_kube_admin_password |"KubeClusterAdm2026" |-
 |orchestration_kube_port |6443 |-
@@ -120,7 +124,6 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |kube_cert_renewal_threshold_days |30 |Single source for the certificate renewal threshold (days). The converge-time issuer/validity gates (_cert_swap_decision.yml and the *_swap_needed shell reads) and the systemd kube-cert-renew timer both read this variable, so the converg...
 |kube_unit_state_dir |/var/lib/kube-cert-renew |systemd StateDirectory of the kube-cert-renew unit: the unit-scoped ticket cache (Environment=KRB5CCNAME=FILE:<dir>/ccache) and the master-side copy of the kubeclusteradm renewal keytab live here — the timer never touches /tmp.
 |kube_idm_keytab_path |"{{ kube_unit_state_dir }}/kubeclusteradm.keytab" |Canonical location of the kubeclusteradm renewal keytab on the IPA server (0600 root, exported by ipa-cert-renewal.yml with kadmin.local ktadd there); the master's copy under kube_credential_folder is slurp+copy from this file.
-
 |===
 // END AUTO-GENERATED
 == tcharl.ansible_orchestration_cli
@@ -403,14 +406,31 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |docker_shared_data |/usr/share/dockerdata |Reverse proxy
 |docker_shared_data_nginx_proxy_path |"{{ docker_shared_data }}/nginx" |-
 |docker_shared_data_nginx_proxy_certs_path |"{{ docker_shared_data_nginx_proxy_path }}/pki" |-
+|docker_shared_data_nginx_proxy_confd_path |"{{ docker_shared_data_nginx_proxy_path }}/conf.d" |-
+|docker_shared_data_nginx_proxy_template_path |"{{ docker_shared_data_nginx_proxy_path }}/docker-gen" |-
+|docker_shared_data_nginx_proxy_meta_path |"{{ docker_shared_data_nginx_proxy_path }}/vhosts.meta.d" |-
 |docker_shared_data_letsencrypt_path |"{{ docker_shared_data_nginx_proxy_path }}/letsencrypt" |-
 |docker_shared_data_nginx_proxy_auth_path |"{{ docker_shared_data_nginx_proxy_path }}/auth" |-
 |docker_shared_data_nginx_proxy_vhosts_path |"{{ docker_shared_data_nginx_proxy_path }}/vhost.d" |-
 |docker_shared_data_nginx_proxy_html_path |"{{ docker_shared_data_nginx_proxy_path }}/html" |-
+|docker_shared_data_nginx_proxy_log_path |"{{ docker_shared_data_nginx_proxy_path }}/logs" |-
 |ansible_containerization_docker_network_interface |docker0 |-
-|letsencrypt_default_email |toto@dummymail.com |-
+|reverse_proxy_resolvers |"8.8.8.8" |-
+|reverse_proxy_idm_group |ipaservers |-
+|reverse_proxy_cert_renewal_threshold_days |14 |-
+|reverse_proxy_pki_path |/etc/reverse-proxy/pki |-
+|reverse_proxy_renewal_state_dir |/var/lib/reverse-proxy-cert-renew |-
+|reverse_proxy_idm_domain |"{{ company_domain \| default('osgiliath.test') }}" |-
+|reverse_proxy_ipa_ca_name |ipa |-
+|reverse_proxy_ipa_default_ca_issuer_cn |Certificate Authority |-
+|reverse_proxy_ipa_certificate_profile |caIPAserviceCert |-
+|reverse_proxy_ipa_admin_password |"{{ company_realm_password \| default('') }}" |-
+|letsencrypt_default_email |<contact-email> |-
 |standalone_role |True |-
-
+|reverse_proxy_nginx_image |"openresty/openresty@sha256:761047d688bb91fe4eb42c42a05c794c54f274ee769ad54802b2c06247e8c38c" |-
+|reverse_proxy_docker_gen_image |"nginxproxy/docker-gen@sha256:425293075e60038cbfc4a0e9d12e6db56c19b35d314da9961cf94b98d6e8ca8f" |-
+|reverse_proxy_socat_image |"alpine/socat" |-
+|reverse_proxy_acme_companion_image |"nginxproxy/acme-companion" |-
 |===
 // END AUTO-GENERATED
 == tcharl.servicemesh
@@ -431,6 +451,10 @@ Per-role default variables (from `defaults/main.yml`), with defaults and descrip
 |===
 |variable |default |description
 
+|postgresql_datasources |(nested block) |Public datasource interface. Upstream geerlingguy.postgresql lists are derived internally.
+|postgresql_generated_passwords |(nested block) |Persisted generated credentials, keyed by datasource and role entry.
+|postgresql_freeipa_admin_group |"" |Optional FreeIPA group whose members administer every managed datasource.
+|postgresql_freeipa_auth_method |"" |Required when the admin group is set: gssapi or peer. Empty when disabled.
 |role_prerequisite_packages |(nested block) |Host packages installed by tasks/prerequisites.yml.
 |role_prerequisite_pip_modules |(nested block) |Pip modules installed by tasks/prerequisites.yml.
 

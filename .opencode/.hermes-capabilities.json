@@ -1,0 +1,70 @@
+{
+  "agents": {
+    "ansible-platform-agent.md": "/Users/charliemordant/Code/Sources/Hermes-AI/agents/ansible-platform-agent/ansible-platform-agent.md",
+    "cloud-kubernetes-agent.md": "/Users/charliemordant/Code/Sources/Hermes-AI/agents/cloud-kubernetes-agent/cloud-kubernetes-agent.md"
+  },
+  "directory": "/Users/charliemordant/Code/Sources/Platform/platform-2020",
+  "generated": "2026-12-26T16:54:25Z",
+  "kind": "project",
+  "planner": "capabilities-curator-agent",
+  "profile": {
+    "dominant": "ansible",
+    "files": 4000,
+    "projects": 0,
+    "stacks": {
+      "ansible": 0.0,
+      "cicd": 0.0,
+      "docker": 0.0,
+      "istio": 0.0,
+      "kubernetes": 0.0,
+      "security": 0.0
+    },
+    "tokens": {
+      "agentic-ai": 87.0,
+      "ansible": 469.0,
+      "ansible-core": 162.0,
+      "api": 70.0,
+      "attrs": 79.5,
+      "cffi": 129.0,
+      "click": 129.0,
+      "core": 162.0,
+      "cryptography": 129.0,
+      "docker": 102.0,
+      "extensions": 91.5,
+      "jinja2": 130.5,
+      "jmespath": 111.0,
+      "jsonschema": 127.5,
+      "markupsafe": 129.0,
+      "molecule": 151.5,
+      "molecule-plugins": 73.5,
+      "mypy": 67.5,
+      "netaddr": 102.0,
+      "packaging": 129.0,
+      "plugins": 73.5,
+      "py": 127.5,
+      "pycparser": 129.0,
+      "pytest": 129.0,
+      "python": 1401.5,
+      "pyyaml": 129.0,
+      "resolvelib": 129.0,
+      "ruamel": 129.0,
+      "security": 90.0,
+      "yaml": 129.0
+    }
+  },
+  "root": "/Users/charliemordant/Code/Sources/Platform/platform-2020",
+  "skills": {
+    "ansible-keyname-secret-scanning": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/devsecops/ansible-keyname-secret-scanning",
+    "ansible-playbook-docker-deployment": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud-infra/ansible-playbook-docker-deployment",
+    "dependency-pinning-dependabot-scorecard": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/devsecops/dependency-pinning-dependabot-scorecard",
+    "docker-compose-production-hardening": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud-infrastructure/docker/docker-compose-production-hardening",
+    "dockerfile-best-practices": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud-infra/dockerfile-best-practices",
+    "geo-aware-fail2ban-spraying-defense": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/security-privacy/email-security/geo-aware-fail2ban-spraying-defense",
+    "git-gpg-commit-signing": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/developer-tools-practices/git-gpg-commit-signing",
+    "istio-traffic-management": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud/istio-traffic-management",
+    "kubernetes-networking-fundamentals": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud-infra/kubernetes-networking-fundamentals",
+    "platform-engineering-principles": "/Users/charliemordant/Code/Sources/Hermes-AI/skills/cloud/platform-engineering-principles"
+  },
+  "tool": "mount_project_capabilities.py",
+  "version": 1
+}

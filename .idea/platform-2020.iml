@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="PYTHON_MODULE" version="4">
+  <component name="NewModuleRootManager">
+    <content url="file://$MODULE_DIR$">
+      <excludeFolder url="file://$MODULE_DIR$/packer/bento/builds/.vagrant" />
+      <excludeFolder url="file://$MODULE_DIR$/packer/bento/packer_templates/centos/packer_cache" />
+      <excludeFolder url="file://$MODULE_DIR$/packer/bento/packer_templates/fedora/packer_cache" />
+      <excludeFolder url="file://$MODULE_DIR$/target" />
+      <excludeFolder url="file://$MODULE_DIR$/venv" />
+      <excludeFolder url="file://$MODULE_DIR$/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/.vagrant" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/.tox" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/community" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/community-collections" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/vagrant/vagrant-cachier/pkg" />
+      <excludeFolder url="file://$MODULE_DIR$/.ai" />
+      <excludeFolder url="file://$MODULE_DIR$/.devcontainer" />
+      <excludeFolder url="file://$MODULE_DIR$/.junie" />
+      <excludeFolder url="file://$MODULE_DIR$/.mvn" />
+      <excludeFolder url="file://$MODULE_DIR$/.opencode" />
+      <excludeFolder url="file://$MODULE_DIR$/.run" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/.opencode" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/.run" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/oss/tcharl.kubernetes/.idea" />
+    </content>
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="sourceFolder" forTests="false" />
+  </component>
+  <component name="TestRunnerService">
+    <option name="PROJECT_TEST_RUNNER" value="pytest" />
+  </component>
+</module>

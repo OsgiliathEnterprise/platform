@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/how/how-to/use-service-mesh-user.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/how/reference/role-variables.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/index.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/toc.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/what/explanation/istio-dikastes-mesh-architecture.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/servicemesh/why/explanation/zero-trust-strict-mtls-and-alp.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+</urlset>

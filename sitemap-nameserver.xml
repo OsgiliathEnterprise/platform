@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/how/how-to/configure-dns-and-ptr-records-admin.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/how/how-to/verify-forward-reverse-dns-user.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/how/reference/role-variables.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/index.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/toc.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/what/explanation/reverse-zone-geometry-and-ptr-reconciliation.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/nameserver/why/explanation/automated-forward-and-reverse-dns.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+</urlset>

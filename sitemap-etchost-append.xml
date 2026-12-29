@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/how/how-to/configure-static-host-entries-admin.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/how/reference/role-variables.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/index.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/toc.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/what/explanation/idempotent-hosts-reconciliation.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/etchost-append/why/explanation/static-hosts-before-dns.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+</urlset>

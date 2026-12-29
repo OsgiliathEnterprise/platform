@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/how/how-to/expose-kubernetes-api-mtls-admin.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/how/how-to/expose-service-proxy-user.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/how/reference/role-variables.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/index.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/toc.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/what/explanation/openresty-socat-acme-architecture.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/reverse-proxy/why/explanation/single-edge-tls-and-mtls-gateway.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+</urlset>

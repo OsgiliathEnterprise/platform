@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 270" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="790" height="270" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.fedora_cockpit — FreeIPA Dual-SAN PKI Binding &amp; Additive Reverse-Proxy Union</text>
+
+  <rect x="24" y="60" width="215" height="182" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="131" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">FreeIPA (ipaservers)</text>
+  <text x="131" y="110" text-anchor="middle" font-size="10.5" fill="#334155">• Lightweight CA (&lt;REALM&gt;)</text>
+  <text x="131" y="128" text-anchor="middle" font-size="10.5" fill="#334155">• CA ACL (--servicecat=all)</text>
+  <text x="131" y="146" text-anchor="middle" font-size="10.5" fill="#334155">• HTTPS/&lt;enrolled_fqdn&gt;</text>
+  <text x="131" y="164" text-anchor="middle" font-size="10.5" fill="#334155">• HTTPS/infra.&lt;domain&gt;</text>
+  <text x="131" y="186" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#1d4ed8">kadmin.local ktadd</text>
+  <text x="131" y="202" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#1d4ed8">-norandkey (no rotation)</text>
+
+  <rect x="279" y="60" width="248" height="182" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="403" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Cockpit Host (cockpit :9090)</text>
+  <rect x="295" y="100" width="216" height="62" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="403" y="119" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">/etc/cockpit/ws-certs.d/</text>
+  <text x="403" y="136" text-anchor="middle" font-size="10" font-family="monospace" fill="#0f172a">50-ansible-idm.cert</text>
+  <text x="403" y="151" text-anchor="middle" font-size="9.5" fill="#334155">leaf + ipa-ca.crt + 0600 key</text>
+  <text x="403" y="182" text-anchor="middle" font-size="10.5" fill="#334155">• /etc/cockpit/https.keytab</text>
+  <text x="403" y="200" text-anchor="middle" font-size="10.5" fill="#334155">• cockpit-cert-renew.timer (14d)</text>
+  <text x="403" y="218" text-anchor="middle" font-size="10.5" fill="#334155">• cockpit.conf WebSocket Origins</text>
+
+  <rect x="567" y="60" width="199" height="182" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="666" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Edge Proxy (rpi3)</text>
+  <rect x="583" y="100" width="167" height="62" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="666" y="119" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">Additive Vhost Union</text>
+  <text x="666" y="136" text-anchor="middle" font-size="9.5" fill="#15803d">inventory virtual_hosts</text>
+  <text x="666" y="151" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#166534">∪ infra.&lt;domain&gt;</text>
+  <text x="666" y="182" text-anchor="middle" font-size="10" fill="#15803d">• verify_upstream_tls: true</text>
+  <text x="666" y="199" text-anchor="middle" font-size="10" fill="#15803d">• /etc/ipa/ca.crt + SNI</text>
+  <text x="666" y="216" text-anchor="middle" font-size="10" fill="#15803d">• /cockpit/socket Upgrade</text>
+
+  <path d="M239 148 H275" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M567 148 H531" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

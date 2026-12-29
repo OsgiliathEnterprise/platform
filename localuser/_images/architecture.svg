@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.ansible_localuser — Bootstrap Local Admin, Groups &amp; System Service Users</text>
+
+  <rect x="24" y="64" width="205" height="155" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="126" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Inventory Declarations</text>
+  <text x="126" y="118" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">local_users_group_list</text>
+  <text x="126" y="140" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">local_users_user_list</text>
+  <text x="126" y="162" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">local_systemusers_user_list</text>
+  <text x="126" y="188" text-anchor="middle" font-size="10" fill="#475569">json_query("[?!freeipa]") filter</text>
+  <text x="126" y="204" text-anchor="middle" font-size="10" fill="#475569">avoids FreeIPA IDM collisions</text>
+
+  <rect x="271" y="64" width="225" height="155" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="383" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Reconciliation Pipeline</text>
+  <rect x="287" y="106" width="193" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="383" y="124" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">robertdebock.users</text>
+  <text x="383" y="140" text-anchor="middle" font-size="9.5" fill="#334155">Groups + SSH authorized_keys</text>
+  <rect x="287" y="158" width="193" height="44" rx="6" fill="#ecfdf5" stroke="#059669"/>
+  <text x="383" y="176" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">ansible.builtin.user</text>
+  <text x="383" y="192" text-anchor="middle" font-size="9.5" fill="#334155">system: yes • /sbin/nologin</text>
+
+  <rect x="538" y="64" width="198" height="155" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="637" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Hardened Host Outcome</text>
+  <text x="637" y="118" text-anchor="middle" font-size="11" font-weight="600" fill="#15803d">&lt;local-user&gt; ready</text>
+  <text x="637" y="138" text-anchor="middle" font-size="10.5" fill="#334155">• wheel / docker / libvirt</text>
+  <text x="637" y="156" text-anchor="middle" font-size="10.5" fill="#334155">• ~/.ssh/authorized_keys</text>
+  <text x="637" y="178" text-anchor="middle" font-size="10.5" fill="#166534">Safe handoff to Step 1.3</text>
+  <text x="637" y="196" text-anchor="middle" font-size="10" font-family="monospace" fill="#15803d">tcharl.fail2ban lockdown</text>
+
+  <path d="M229 142 H267" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M496 142 H534" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

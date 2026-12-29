@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 265" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="790" height="265" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.postgresql — Authoritative Datasource Isolation &amp; Optional FreeIPA DBA Auth</text>
+
+  <rect x="24" y="60" width="215" height="175" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="131" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Declarative Contract</text>
+  <text x="131" y="108" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">postgresql_datasources</text>
+  <text x="131" y="128" text-anchor="middle" font-size="10.5" fill="#334155">• databases &amp; schemas</text>
+  <text x="131" y="146" text-anchor="middle" font-size="10.5" fill="#334155">• read / write / schema_admin</text>
+  <text x="131" y="164" text-anchor="middle" font-size="10.5" fill="#334155">• datasource_admin / custom</text>
+  <text x="131" y="182" text-anchor="middle" font-size="10.5" fill="#334155">• generate_password: true</text>
+  <text x="131" y="204" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#1e40af">Derives geerlingguy lists</text>
+
+  <rect x="279" y="60" width="252" height="175" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="405" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">PostgreSQL Reconciliation</text>
+  <rect x="295" y="100" width="220" height="52" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="405" y="119" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">Zero-Trust PUBLIC Revocation</text>
+  <text x="405" y="136" text-anchor="middle" font-size="9.5" fill="#334155">REVOKE CONNECT, TEMP, public CREATE</text>
+  <text x="405" y="172" text-anchor="middle" font-size="10.5" fill="#334155">• Tables, sequences &amp; DEFAULT PRIVILEGES</text>
+  <text x="405" y="190" text-anchor="middle" font-size="10.5" fill="#334155">• Prunes removed roles (reassigns owned)</text>
+  <text x="405" y="208" text-anchor="middle" font-size="10" font-family="monospace" fill="#0369a1">No SUPERUSER / CREATEROLE</text>
+
+  <rect x="571" y="60" width="195" height="175" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="668" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">FreeIPA Optional DBA</text>
+  <text x="668" y="110" text-anchor="middle" font-size="10.5" fill="#15803d">• Admin group from IdM</text>
+  <text x="668" y="130" text-anchor="middle" font-size="10.5" fill="#15803d">• gssapi: realm-pinned TCP</text>
+  <text x="668" y="146" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#166534">postgres/&lt;db-fqdn&gt; keytab</text>
+  <text x="668" y="168" text-anchor="middle" font-size="10.5" fill="#15803d">• peer: local/SSSD OS map</text>
+  <text x="668" y="190" text-anchor="middle" font-size="10" fill="#334155">Coexists with password</text>
+  <text x="668" y="206" text-anchor="middle" font-size="10" fill="#334155">application roles</text>
+
+  <path d="M239 148 H275" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M571 148 H535" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

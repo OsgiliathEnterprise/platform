@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.nfs_server — FreeIPA Kerberos Keytab Repair &amp; Dual-Mode NFSv4 Exports</text>
+
+  <rect x="24" y="64" width="195" height="158" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="121" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">datastore Inventory</text>
+  <text x="121" y="112" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4ed8">lvm_groups[].lvmetanames</text>
+  <text x="121" y="134" text-anchor="middle" font-size="10.5" fill="#334155">• expose_nfs: True</text>
+  <text x="121" y="152" text-anchor="middle" font-size="10.5" fill="#334155">• mntp: /var/shared</text>
+  <text x="121" y="170" text-anchor="middle" font-size="10.5" fill="#334155">• insecure: False | True</text>
+  <text x="121" y="188" text-anchor="middle" font-size="10.5" fill="#334155">• min_ip_to_share / /24</text>
+  <text x="121" y="206" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1e3a8a">configure_nfs: True</text>
+
+  <rect x="261" y="64" width="238" height="158" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="380" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">FreeIPA &amp; Keytab Engine</text>
+  <rect x="277" y="103" width="206" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="380" y="121" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">ipaservice: nfs/&lt;host&gt;</text>
+  <text x="380" y="137" text-anchor="middle" font-size="9.5" fill="#334155">kvno probe + atomic staging repair</text>
+  <text x="380" y="168" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">/etc/krb5.keytab (0600)</text>
+  <text x="380" y="186" text-anchor="middle" font-size="10.5" fill="#475569">Scratch ccache pre-cleared on mint</text>
+  <text x="380" y="204" text-anchor="middle" font-size="10.5" fill="#475569">firewalld: nfs + mountd opened</text>
+
+  <rect x="541" y="64" width="195" height="158" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="638" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">/etc/exports Modes</text>
+  <rect x="555" y="103" width="167" height="46" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="638" y="121" text-anchor="middle" font-size="10.5" font-weight="600" fill="#166534">Kerberos (default)</text>
+  <text x="638" y="138" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#14532d">*(rw,sec=krb5:krb5i:krb5p)</text>
+  <rect x="555" y="159" width="167" height="46" rx="6" fill="#fef9c3" stroke="#ca8a04"/>
+  <text x="638" y="177" text-anchor="middle" font-size="10.5" font-weight="600" fill="#854d0e">Subnet CSI (insecure)</text>
+  <text x="638" y="194" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#713f12">&lt;cidr&gt;/24(rw)</text>
+
+  <path d="M219 143 H257" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M499 143 H537" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

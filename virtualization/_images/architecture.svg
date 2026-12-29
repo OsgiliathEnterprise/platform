@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.ansible_virtualization — KVM/QEMU Hypervisor Tuning, Storage Pools &amp; Networks</text>
+
+  <rect x="24" y="64" width="205" height="162" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="126" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Kernel &amp; Host Prep</text>
+  <text x="126" y="114" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">vm.overcommit_memory = 1</text>
+  <text x="126" y="134" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">net.ipv4.ip_forward = 1</text>
+  <text x="126" y="154" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">rp_filter = 2 (loose)</text>
+  <text x="126" y="174" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">nf_conntrack_max = 1M</text>
+  <text x="126" y="196" text-anchor="middle" font-size="10" fill="#475569">Stop system dnsmasq • Add</text>
+  <text x="126" y="211" text-anchor="middle" font-size="10" fill="#475569">operator to libvirt group</text>
+
+  <rect x="271" y="64" width="230" height="162" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="386" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Elastic Resource Sharing</text>
+  <rect x="286" y="103" width="96" height="48" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="334" y="121" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">KSM + THP</text>
+  <text x="334" y="137" text-anchor="middle" font-size="9.5" fill="#334155">ksmtuned • madvise</text>
+  <rect x="390" y="103" width="96" height="48" rx="6" fill="#ecfdf5" stroke="#059669"/>
+  <text x="438" y="121" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">machine.slice</text>
+  <text x="438" y="137" text-anchor="middle" font-size="9.5" fill="#334155">CPU/IOWeight=50</text>
+  <text x="386" y="172" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">kvm.halt_poll_ns = 0</text>
+  <text x="386" y="191" text-anchor="middle" font-size="10" fill="#475569">Btrfs +C NoCOW on pool dirs</text>
+  <text x="386" y="208" text-anchor="middle" font-size="10" fill="#475569">for thin qcow2 fstrim unmap</text>
+
+  <rect x="543" y="64" width="193" height="162" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="639" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Libvirt Pools &amp; Nets</text>
+  <text x="639" y="116" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#15803d">/var/lib/libvirt/images</text>
+  <text x="639" y="136" text-anchor="middle" font-size="10.5" fill="#334155">• Additional storage pools</text>
+  <text x="639" y="158" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#15803d">virbr0 (zone: libvirt)</text>
+  <text x="639" y="178" text-anchor="middle" font-size="10.5" fill="#334155">• NAT + bridged host NICs</text>
+  <text x="639" y="202" text-anchor="middle" font-size="10" fill="#166534">Ready for Step 1.6 Guest VMs</text>
+
+  <path d="M229 145 H267" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M501 145 H539" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

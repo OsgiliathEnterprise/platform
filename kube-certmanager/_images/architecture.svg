@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 260" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="780" height="260" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.kube_certmanager — FreeIPA ACME DNS-01 (RFC2136 TSIG) Certificate Pipeline</text>
+
+  <rect x="24" y="62" width="215" height="168" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="131" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Workload Namespace</text>
+  <rect x="42" y="102" width="179" height="46" rx="6" fill="#dbeafe" stroke="#3b82f6"/>
+  <text x="131" y="121" text-anchor="middle" font-size="11" font-weight="600" fill="#1e40af">Certificate CR</text>
+  <text x="131" y="137" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#334155">issuerRef: ClusterIssuer/ipa</text>
+  <rect x="42" y="162" width="179" height="50" rx="6" fill="#ffffff" stroke="#60a5fa"/>
+  <text x="131" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="#1d4ed8">TLS Secret (auto-renewed)</text>
+  <text x="131" y="199" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#334155">tls.crt · tls.key · ca.crt</text>
+
+  <rect x="281" y="62" width="235" height="168" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="398" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">cert-manager (kube_master)</text>
+  <text x="398" y="112" text-anchor="middle" font-size="10.5" fill="#334155">• Helm chart jetstack/cert-manager</text>
+  <text x="398" y="130" text-anchor="middle" font-size="10.5" fill="#334155">• ConfigMap/ca-bundle (IPA trust)</text>
+  <text x="398" y="148" text-anchor="middle" font-size="10.5" fill="#334155">• Secret/ipa-tsig-secret</text>
+  <text x="398" y="166" text-anchor="middle" font-size="10.5" fill="#334155">• ClusterIssuer/ipa (RFC2136)</text>
+  <text x="398" y="188" text-anchor="middle" font-size="10" font-family="monospace" fill="#0369a1">cmctl check api → Ready</text>
+
+  <rect x="558" y="62" width="198" height="168" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="657" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">FreeIPA (ipaservers)</text>
+  <rect x="574" y="102" width="166" height="48" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="657" y="121" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">BIND DNS (/etc/named)</text>
+  <text x="657" y="137" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#15803d">TSIG key "acme-update"</text>
+  <rect x="574" y="162" width="166" height="50" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+  <text x="657" y="182" text-anchor="middle" font-size="11" font-weight="600" fill="#166534">Dogtag ACME Directory</text>
+  <text x="657" y="199" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#15803d">ipa-ca.&lt;domain&gt;/acme</text>
+
+  <path d="M239 125 H277" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M281 187 H243" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M516 125 H554" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M516 187 H554" stroke="#0284c7" stroke-width="2" marker-end="url(#arr)"/>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

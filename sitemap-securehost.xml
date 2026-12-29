@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/how/how-to/authenticate-and-elevate-privileges-user.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/how/how-to/enroll-and-reset-hosts-admin.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/how/how-to/verify-route-only-dns-user.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/how/reference/role-variables.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/index.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/toc.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/what/explanation/client-enrollment-ca-and-resolved-architecture.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+<url>
+<loc>https://osgiliathenterprise.github.io/platform/securehost/why/explanation/domain-enrollment-and-route-only-dns.html</loc>
+<lastmod>2026-12-29T18:21:17.368Z</lastmod>
+</url>
+</urlset>

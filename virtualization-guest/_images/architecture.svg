@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.ansible_virtualization_guest — Box Hydration, SSH Key Swap &amp; Live VM Reconciliation</text>
+
+  <rect x="24" y="64" width="205" height="162" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="126" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Box &amp; VM Spec</text>
+  <text x="126" y="114" text-anchor="middle" font-size="10" font-family="monospace" fill="#1d4ed8">virtualization_guest_boxes</text>
+  <text x="126" y="136" text-anchor="middle" font-size="10.5" fill="#334155">• Fedora Cloud .box URL</text>
+  <text x="126" y="155" text-anchor="middle" font-size="10.5" fill="#334155">• vcpus / memory_mb / size</text>
+  <text x="126" y="174" text-anchor="middle" font-size="10.5" fill="#334155">• bridge (enp5s0) or NAT</text>
+  <text x="126" y="196" text-anchor="middle" font-size="10" font-family="monospace" fill="#475569">recreate_machine: false</text>
+  <text x="126" y="212" text-anchor="middle" font-size="9.5" fill="#475569">guarded by /etc/ansible/facts.d</text>
+
+  <rect x="271" y="64" width="230" height="162" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="386" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Hydration &amp; Reconciliation</text>
+  <rect x="286" y="103" width="96" height="48" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="334" y="121" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">Unpack &amp; Boot</text>
+  <text x="334" y="137" text-anchor="middle" font-size="9.5" fill="#334155">qcow2 → virtio vda</text>
+  <rect x="390" y="103" width="96" height="48" rx="6" fill="#ecfdf5" stroke="#059669"/>
+  <text x="438" y="121" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">SSH Swap</text>
+  <text x="438" y="137" text-anchor="middle" font-size="9.5" fill="#334155">drop vagrant user</text>
+  <text x="386" y="172" text-anchor="middle" font-size="10.5" fill="#334155">ondemand RAM + freePageReporting</text>
+  <text x="386" y="191" text-anchor="middle" font-size="10" fill="#475569">In-place XML reconcile preserves</text>
+  <text x="386" y="208" text-anchor="middle" font-size="10" fill="#475569">UUID, MAC, PCI &amp; EFI NVRAM</text>
+
+  <rect x="543" y="64" width="193" height="162" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="639" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Ready Fleet VMs</text>
+  <text x="639" y="116" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#15803d">idm.internal.*</text>
+  <text x="639" y="136" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#15803d">master.internal.*</text>
+  <text x="639" y="156" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#15803d">node1/2.internal.*</text>
+  <text x="639" y="178" text-anchor="middle" font-size="10" fill="#334155">bridge-enp5s0 or firewalld DNAT</text>
+  <text x="639" y="202" text-anchor="middle" font-size="10" fill="#166534">Ready for Phase 2 Configure</text>
+
+  <path d="M229 145 H267" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M501 145 H539" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

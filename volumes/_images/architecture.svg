@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.ansible_volumes — LVM Volume Groups, XFS Mounts &amp; Auto-Extending Thin Pools</text>
+
+  <rect x="24" y="64" width="185" height="155" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="116" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Physical Disks (PVs)</text>
+  <text x="116" y="118" text-anchor="middle" font-size="11" font-family="monospace" fill="#1d4ed8">lvm_groups.disks</text>
+  <text x="116" y="142" text-anchor="middle" font-size="10.5" fill="#334155">• /dev/sda1, /dev/sdb1</text>
+  <text x="116" y="162" text-anchor="middle" font-size="10.5" fill="#334155">• Aggregated into VG</text>
+  <text x="116" y="182" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">vgname: noraid</text>
+  <text x="116" y="202" text-anchor="middle" font-size="10" fill="#475569">Gated by manage_lvm: true</text>
+
+  <rect x="255" y="64" width="245" height="155" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="377" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">LVM &amp; Thin-Pool Engine</text>
+  <rect x="270" y="106" width="102" height="50" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="321" y="125" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0369a1">Standard LV</text>
+  <text x="321" y="142" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#334155">kube-share</text>
+  <rect x="382" y="106" width="104" height="50" rx="6" fill="#ecfdf5" stroke="#059669"/>
+  <text x="434" y="125" text-anchor="middle" font-size="10.5" font-weight="600" fill="#047857">Thin Pool + Meta</text>
+  <text x="434" y="142" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#334155">lvconvert -c 512K</text>
+  <text x="377" y="178" text-anchor="middle" font-size="10.5" fill="#475569">/etc/lvm/profile/&lt;vg&gt;-&lt;lv&gt;.profile</text>
+  <text x="377" y="196" text-anchor="middle" font-size="10" font-family="monospace" fill="#475569">threshold=80% / extend=20%</text>
+
+  <rect x="546" y="64" width="190" height="155" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="641" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Mounted XFS Targets</text>
+  <text x="641" y="120" text-anchor="middle" font-size="11" font-family="monospace" fill="#15803d">/var/shared</text>
+  <text x="641" y="138" text-anchor="middle" font-size="10" fill="#334155">→ NFSv4 Kerberos export</text>
+  <text x="641" y="166" text-anchor="middle" font-size="11" font-family="monospace" fill="#15803d">/var/lib/docker</text>
+  <text x="641" y="184" text-anchor="middle" font-size="10" fill="#334155">→ XFS ftype=1 + quotas</text>
+  <text x="641" y="204" text-anchor="middle" font-size="10" fill="#166534">Isolated from root OS disk</text>
+
+  <path d="M209 142 H251" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M500 142 H542" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 250" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.fail2ban — SSHD Hardening &amp; Brute-Force Jail Pipeline</text>
+  <rect x="24" y="64" width="150" height="140" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="99" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">SSH Client / Bot</text>
+  <text x="99" y="120" text-anchor="middle" font-size="11" fill="#475569">TCP :22 Attempts</text>
+  <text x="99" y="144" text-anchor="middle" font-size="11" fill="#059669">✓ Key / Kerberos</text>
+  <text x="99" y="166" text-anchor="middle" font-size="11" fill="#dc2626">✗ Password Blocked</text>
+
+  <rect x="218" y="64" width="176" height="140" rx="10" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+  <text x="306" y="94" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">sshd_config</text>
+  <text x="306" y="118" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">PasswordAuth no</text>
+  <text x="306" y="138" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#334155">ChallengeResponse no</text>
+  <text x="306" y="166" text-anchor="middle" font-size="11" fill="#475569">Emits auth failures →</text>
+  <text x="306" y="184" text-anchor="middle" font-size="11" fill="#475569">systemd-journald</text>
+
+  <rect x="438" y="64" width="144" height="140" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="510" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">fail2ban-server</text>
+  <text x="510" y="122" text-anchor="middle" font-size="11" fill="#78350f">Jail: sshd</text>
+  <text x="510" y="144" text-anchor="middle" font-size="11" fill="#78350f">5 retries → Ban</text>
+  <text x="510" y="168" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#92400e">fail2ban-client</text>
+
+  <rect x="618" y="64" width="118" height="140" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="677" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="#991b1b">Kernel Filter</text>
+  <text x="677" y="124" text-anchor="middle" font-size="11" fill="#7f1d1d">nftables /</text>
+  <text x="677" y="142" text-anchor="middle" font-size="11" fill="#7f1d1d">firewalld drop</text>
+  <text x="677" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">IP Jailed</text>
+
+  <path d="M174 134 H214" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M394 134 H434" stroke="#d97706" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M582 134 H614" stroke="#dc2626" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

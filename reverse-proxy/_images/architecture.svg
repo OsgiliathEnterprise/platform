@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 790 270" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="790" height="270" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.reverse_proxy — Edge OpenResty, Let's Encrypt ACME, Socat &amp; FreeIPA mTLS</text>
+
+  <rect x="24" y="60" width="185" height="180" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="116" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">External Clients</text>
+  <text x="116" y="112" text-anchor="middle" font-size="11" fill="#1d4ed8">Browsers (HTTPS :443)</text>
+  <text x="116" y="132" text-anchor="middle" font-size="10" fill="#334155">Let's Encrypt serverAuth</text>
+  <line x1="44" y1="150" x2="188" y2="150" stroke="#bfdbfe"/>
+  <text x="116" y="172" text-anchor="middle" font-size="11" fill="#1d4ed8">kubectl (:443 mTLS)</text>
+  <text x="116" y="192" text-anchor="middle" font-size="10" fill="#334155">Client cert signed by</text>
+  <text x="116" y="208" text-anchor="middle" font-size="10" font-family="monospace" fill="#1e40af">kubeclusteradm CA</text>
+
+  <rect x="248" y="60" width="286" height="180" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="391" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Edge Proxy Host (rpi3)</text>
+  <rect x="264" y="100" width="122" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="325" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">OpenResty</text>
+  <text x="325" y="136" text-anchor="middle" font-size="9.5" fill="#334155">docker-gen + vhost.d</text>
+  <text x="325" y="150" text-anchor="middle" font-size="9" font-family="monospace" fill="#0369a1">X-Remote-User/Group</text>
+  <rect x="396" y="100" width="122" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="457" y="120" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">acme-companion</text>
+  <text x="457" y="136" text-anchor="middle" font-size="9.5" fill="#334155">Let's Encrypt HTTP-01</text>
+  <text x="457" y="150" text-anchor="middle" font-size="9" font-family="monospace" fill="#0369a1">+ IPA keytab timer</text>
+  <rect x="264" y="168" width="254" height="54" rx="6" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="391" y="188" text-anchor="middle" font-size="11" font-weight="600" fill="#1e293b">Per-Vhost alpine/socat Forwarders</text>
+  <text x="391" y="206" text-anchor="middle" font-size="9.5" fill="#334155">Dynamic inventory IP + FreeIPA SNI &amp; CA verification</text>
+
+  <rect x="573" y="60" width="193" height="180" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="669" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">LAN Upstreams</text>
+  <text x="669" y="114" text-anchor="middle" font-size="11" fill="#15803d">• Istio Ingress Gateway</text>
+  <text x="669" y="138" text-anchor="middle" font-size="11" fill="#15803d">• FreeIPA Web UI (:443)</text>
+  <text x="669" y="162" text-anchor="middle" font-size="11" fill="#15803d">• Cockpit (:9090 WSS)</text>
+  <text x="669" y="186" text-anchor="middle" font-size="11" fill="#15803d">• Kube API (:6443)</text>
+  <text x="669" y="208" text-anchor="middle" font-size="9.5" font-family="monospace" fill="#166534">front-proxy-ca mTLS</text>
+
+  <path d="M209 148 H244" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M534 148 H569" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

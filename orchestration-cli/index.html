@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Helm &amp; Cluster CLI (tcharl.ansible_orchestration_cli) :: Osgiliath Platform</title>
+    <link rel="canonical" href="https://osgiliathenterprise.github.io/platform/orchestration-cli/index.html">
+    <meta name="description" content="Control-plane Helm 3, Kustomize, python3-kubernetes, and declarative Kubernetes descriptor provisioning on kube_master with tcharl.ansible_orchestration_cli.">
+    <meta property="og:description" content="Control-plane Helm 3, Kustomize, python3-kubernetes, and declarative Kubernetes descriptor provisioning on kube_master with tcharl.ansible_orchestration_cli.">
+    <meta name="keywords" content="ansible helm 3 install, kubernetes kustomize ansible, descriptor_sets kubernetes.core.k8s, tcharl.ansible_orchestration_cli">
+    <meta property="og:site_name" content="Osgiliath Platform">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Helm &amp; Cluster CLI (tcharl.ansible_orchestration_cli) — Osgiliath Platform">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3a8a'/%3E%3Cpath d='M16 6l8 4.6v9.8L16 25l-8-4.6v-9.8L16 6zm0 3.5L11 12.4v6.2l5 2.9 5-2.9v-6.2L16 9.5z' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('osg-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../_/css/osgiliath-theme.css">
+  </head>
+  <body class="osg-body">
+<header class="osg-header">
+  <div class="osg-header-inner">
+    <div class="osg-header-left">
+      <button id="osg-nav-toggle" class="osg-icon-btn osg-mobile-only" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="osg-brand" href="../platform/index.html">
+        <span class="osg-brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#osg-grad)"/><path d="M16 6l8.5 4.9v10.2L16 26l-8.5-4.9V10.9L16 6zm0 3.8l-5.2 3v6.4l5.2 3 5.2-3v-6.4l-5.2-3z" fill="#fff"/><defs><linearGradient id="osg-grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs></svg>
+        </span>
+        <span class="osg-brand-text">Osgiliath Platform</span>
+      </a>
+      <span class="osg-active-fragment-chip" title="Current fragment">Helm &amp; Cluster CLI</span>
+    </div>
+
+    <div class="osg-search-wrap" id="search-field" role="search">
+      <div class="osg-search-box">
+        <svg class="osg-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="Search roles, guides, variables…" autocomplete="off" aria-label="Search documentation">
+        <kbd class="osg-search-kbd" title="Press / or Cmd+K to focus">⌘K</kbd>
+      </div>
+      <label class="osg-search-filter" title="Limit search results to the current component">
+        <input type="checkbox" data-facet-filter="component:orchestration-cli">
+        <span>In orchestration-cli</span>
+      </label>
+    </div>
+
+    <div class="osg-header-right">
+      <a class="osg-top-link" href="../platform/index.html">User Story</a>
+      <button id="osg-theme-toggle" class="osg-icon-btn" type="button" aria-label="Toggle dark or light theme" title="Toggle color theme">
+        <svg class="osg-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="osg-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+    <div class="osg-shell">
+<aside class="osg-sidebar" id="osg-sidebar" aria-label="Platform lifecycle navigation">
+  <div class="osg-sidebar-scroll">
+<nav class="osg-story-nav">
+  <details class="osg-phase-group" open>
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">Platform Aggregate</span>
+      <span class="osg-phase-badge">START</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../platform/index.html">
+          <span class="osg-component-label">Platform User Story</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" >
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">1. Provision Bare Metal</span>
+      <span class="osg-phase-badge">PHASE 1</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../volumes/index.html">
+          <span class="osg-step-num">1.1</span>
+          <span class="osg-component-label">Storage Pools (LVM)</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../localuser/index.html">
+          <span class="osg-step-num">1.2</span>
+          <span class="osg-component-label">Bootstrap Local User</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../fail2ban/index.html">
+          <span class="osg-step-num">1.3</span>
+          <span class="osg-component-label">Fail2ban SSH Shield</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../routing/index.html">
+          <span class="osg-step-num">1.4</span>
+          <span class="osg-component-label">Firewall &amp; Routing</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../virtualization/index.html">
+          <span class="osg-step-num">1.5</span>
+          <span class="osg-component-label">Libvirt Hypervisor</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../virtualization-guest/index.html">
+          <span class="osg-step-num">1.6</span>
+          <span class="osg-component-label">Guest VM Provisioning</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../containerization/index.html">
+          <span class="osg-step-num">1.7</span>
+          <span class="osg-component-label">Container Runtime</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" open>
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">2. Configure Fleet</span>
+      <span class="osg-phase-badge">PHASE 2</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../hostname/index.html">
+          <span class="osg-step-num">2.1</span>
+          <span class="osg-component-label">Fleet Hostnames</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../freeipa-server/index.html">
+          <span class="osg-step-num">2.2</span>
+          <span class="osg-component-label">FreeIPA Identity Server</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../users/index.html">
+          <span class="osg-step-num">2.3</span>
+          <span class="osg-component-label">Directory Users &amp; Groups</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../securehost/index.html">
+          <span class="osg-step-num">2.4</span>
+          <span class="osg-component-label">FreeIPA Host Enrollment</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nameserver/index.html">
+          <span class="osg-step-num">2.5</span>
+          <span class="osg-component-label">Internal DNS &amp; PTR</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nfs-server/index.html">
+          <span class="osg-step-num">2.6</span>
+          <span class="osg-component-label">Kerberos NFS Server</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nfs-client/index.html">
+          <span class="osg-step-num">2.7</span>
+          <span class="osg-component-label">NFS &amp; Autofs Mounts</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../orchestration/index.html">
+          <span class="osg-step-num">2.8</span>
+          <span class="osg-component-label">Kubernetes Cluster</span>
+        </a>
+      </li>
+      <li class="osg-component-item is-active">
+        <a class="osg-component-link is-current-component" href="index.html">
+          <span class="osg-step-num">2.9</span>
+          <span class="osg-component-label">Helm &amp; Cluster CLI</span>
+        </a>
+        <div class="osg-fragment-subtree">
+<ul class="osg-nav-list osg-nav-level-0">
+  <li class="osg-nav-item" data-depth="0">
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item is-current-page" data-depth="1">
+    <a class="osg-nav-link is-active" href="index.html">Overview (Why · What · How)</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="toc.html">Table of Contents</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">Why</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="why/explanation/control-plane-cli-separation.html">Decoupling Cluster Bootstrap from Helm &amp; Add-On Tooling</a>
+      </li>
+</ul>
+  </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">What</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/explanation/helm-kustomize-descriptor-architecture.html">Helm 3, Kustomize &amp; Descriptor-Set Architecture</a>
+      </li>
+</ul>
+  </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">How</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/how-to/provision-helm-and-apply-descriptors-user.html">Provision Helm 3 &amp; Apply Descriptor Sets</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/reference/role-variables.html">Role Variables Reference</a>
+      </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+        </div>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../kube-certmanager/index.html">
+          <span class="osg-step-num">2.10</span>
+          <span class="osg-component-label">FreeIPA ACME cert-manager</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../servicemesh/index.html">
+          <span class="osg-step-num">2.11</span>
+          <span class="osg-component-label">Istio Strict mTLS Mesh</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../reverse-proxy/index.html">
+          <span class="osg-step-num">2.12</span>
+          <span class="osg-component-label">Let&#x27;s Encrypt Reverse Proxy</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../fedora-cockpit/index.html">
+          <span class="osg-step-num">2.13</span>
+          <span class="osg-component-label">Cockpit Web Console</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" >
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">3. Optional &amp; Workloads</span>
+      <span class="osg-phase-badge">DAY 2</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../postgresql/index.html">
+          <span class="osg-step-num">3.1</span>
+          <span class="osg-component-label">PostgreSQL Datasources</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../ceph/index.html">
+          <span class="osg-step-num">3.2</span>
+          <span class="osg-component-label">Ceph Distributed Storage</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../etchost-append/index.html">
+          <span class="osg-step-num">3.3</span>
+          <span class="osg-component-label">Static /etc/hosts Entries</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+</nav>
+  </div>
+</aside>
+<div class="osg-sidebar-backdrop" id="osg-sidebar-backdrop"></div>
+      <main class="osg-main" data-ceiling="topbar">
+<article class="doc">
+  <nav class="osg-breadcrumbs" aria-label="Breadcrumb">
+    <a href="../platform/index.html">Platform Story</a>
+    <span class="osg-crumb-sep" aria-hidden="true">▸</span>
+    <a href="index.html">Helm &amp; Cluster CLI</a>
+  </nav>
+
+  <div class="osg-badge-row">
+    <span class="osg-pill intent-overview">FRAGMENT OVERVIEW (WHY · WHAT · HOW)</span>
+  </div>
+
+  <h1 class="page">Helm &amp; Cluster CLI (<code>tcharl.ansible_orchestration_cli</code>)</h1>
+
+  <div class="osg-doc-content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph lead">
+<p><strong>Equips the <code>kube_master</code> control plane with Helm 3, Kustomize, <code>python3-kubernetes</code>, and declarative manifest ingestion (<code>tcharl.ansible_orchestration_cli</code>)</strong> — preparing the cluster control plane for downstream <code>cert-manager</code> (<code>tcharl.kube_certmanager</code>) and Istio service mesh (<code>tcharl.servicemesh</code>) chart deployments.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="why-value-lifecycle-position"><a class="anchor" href="#why-value-lifecycle-position"></a>Why — Value &amp; Lifecycle Position</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Bridges Kubernetes bootstrap (<code>2.8</code>) and platform add-ons (<code>2.10+</code>):</strong> Runs immediately after <a href="../orchestration/index.html" class="xref page"><code>tcharl.ansible_orchestration</code></a> (<code>2.8</code> → <code>2.9</code>) on <code>kube_master</code> so <code>tcharl.kube_certmanager</code> and <code>tcharl.servicemesh</code> (Istio) have a working Helm 3 binary, Kustomize CLI, and <code>python3-kubernetes</code> SDK binding.</p>
+</li>
+<li>
+<p><strong>Fast day-2 manifest iteration:</strong> Decouples Helm/Kustomize tooling and declarative YAML <code>descriptor_sets</code> from heavy <code>kubeadm</code>/PKI tasks so manifest updates run in seconds.</p>
+</li>
+<li>
+<p>Rationale: <a href="why/explanation/control-plane-cli-separation.html" class="xref page">Decoupling Cluster Bootstrap from Helm &amp; Add-On Tooling</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-illustrated-architecture"><a class="anchor" href="#what-illustrated-architecture"></a>What — Illustrated Architecture</h2>
+<div class="sectionbody">
+<div class="imageblock">
+<div class="content">
+<img src="_images/architecture.svg" alt="tcharl.ansible_orchestration_cli Helm 3" width="Kustomize" height="and descriptor-set execution flow">
+</div>
+</div>
+<div class="paragraph">
+<p><code>tcharl.ansible_orchestration_cli</code> installs <code>python3-kubernetes</code>, <code>git</code>, <code>openssl</code>, Helm 3, and <code>/usr/bin/kustomize</code> on hosts in <code>kube_masters_group</code> (<code>kube_master</code>), and optionally fetches and applies remote <code>descriptor_sets</code> (<code>git</code>, <code>url</code>, or <code>targz</code>) using the FreeIPA-signed credentials under <code>/home/kubecreds</code> and <code>/etc/kubernetes</code>. See <a href="what/explanation/helm-kustomize-descriptor-architecture.html" class="xref page">Helm 3, Kustomize &amp; Descriptor-Set Architecture</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="how-quick-usage-configuration"><a class="anchor" href="#how-quick-usage-configuration"></a>How — Quick Usage &amp; Configuration</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-yaml hljs" data-lang="yaml"># inventories/configure-vms/group_vars/kube_master/vars.yml
+helm_install: Yes
+descriptor_sets:
+  - kind: git
+    url: https://github.com/example/k8s-manifests.git
+    branch: main
+    descriptors:
+      - path: base/namespace.yml
+      - path: base/configmap.yml
+        namespace: platform-apps</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Step-by-step recipe: <a href="how/how-to/provision-helm-and-apply-descriptors-user.html" class="xref page">Provision Helm 3 and apply Kubernetes descriptor sets</a></p>
+</li>
+<li>
+<p>Prerequisite cluster role: <a href="../orchestration/index.html" class="xref page">Kubernetes Cluster (<code>tcharl.ansible_orchestration</code>)</a></p>
+</li>
+<li>
+<p>Variables: <a href="how/reference/role-variables.html" class="xref page">Role variables reference</a></p>
+</li>
+<li>
+<p>Full index: <a href="toc.html" class="xref page">Fragment Table of Contents</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+  </div>
+
+  <nav class="osg-page-pagination" aria-label="Fragment article navigation">
+    <a class="osg-page-nav next" href="toc.html">
+      <span class="osg-nav-eyebrow">Next in Helm &amp; Cluster CLI →</span>
+      <span class="osg-nav-target">Table of Contents</span>
+    </a>
+  </nav>
+
+  <nav class="osg-story-pagination" aria-label="Platform user story progression">
+    <div class="osg-story-pagination-label">Platform Deployment Story Progression</div>
+    <div class="osg-story-pagination-grid">
+      <a class="osg-story-card prev" href="../orchestration/index.html">
+        <span class="osg-nav-eyebrow">← Previous Lifecycle Step (2.8)</span>
+        <span class="osg-nav-target">Kubernetes Cluster</span>
+      </a>
+      <a class="osg-story-card next" href="../kube-certmanager/index.html">
+        <span class="osg-nav-eyebrow">Next Lifecycle Step (2.10) →</span>
+        <span class="osg-nav-target">FreeIPA ACME cert-manager</span>
+      </a>
+    </div>
+  </nav>
+</article>
+      </main>
+<aside class="osg-toc" aria-label="On this page">
+  <div class="osg-toc-inner">
+    <div class="osg-toc-title">On this page</div>
+    <nav id="osg-toc-menu" class="osg-toc-menu"></nav>
+    <div class="osg-toc-shortcuts">
+      <div class="osg-toc-subtitle">Fragment Navigation</div>
+      <a class="osg-toc-shortcut" href="index.html">Overview (Why · What · How)</a>
+    </div>
+  </div>
+</aside>
+    </div>
+<footer class="osg-footer">
+  <div class="osg-footer-inner">
+    <span>© 2026 Osgiliath Platform — Modular Self-Hosted Zero-Trust Infrastructure</span>
+    <span class="osg-footer-meta">Built with Antora Fragments &amp; Diataxis</span>
+  </div>
+</footer>
+<script src="../_/js/vendor/tabs.js"></script>
+<script src="../_/js/osgiliath-ui.js"></script>
+<script src="../_/js/vendor/lunr.js"></script>
+<script src="../_/js/search-ui.js" id="search-ui-script" data-site-root-path=".." data-snippet-length="140" data-stylesheet="../_/css/search.css"></script>
+<script async src="../search-index.js"></script>
+  </body>
+</html>

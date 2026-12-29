@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Osgiliath Platform — End-to-End User Story :: Osgiliath Platform</title>
+    <link rel="canonical" href="https://osgiliathenterprise.github.io/platform/platform/index.html">
+    <meta name="description" content="Deploy a complete, zero-trust self-hosted platform (libvirt VMs, FreeIPA, Kerberos NFS, Kubernetes, Istio mTLS, cert-manager, and Let&#x27;s Encrypt reverse proxy) in exact dependency order.">
+    <meta property="og:description" content="Deploy a complete, zero-trust self-hosted platform (libvirt VMs, FreeIPA, Kerberos NFS, Kubernetes, Istio mTLS, cert-manager, and Let&#x27;s Encrypt reverse proxy) in exact dependency order.">
+    <meta name="keywords" content="self-hosted kubernetes, ansible homelab, freeipa kerberos nfs, istio service mesh, cert-manager freeipa acme, nginx-proxy letsencrypt, libvirt kvm automation, osgiliath platform">
+    <meta property="og:site_name" content="Osgiliath Platform">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="Osgiliath Platform — End-to-End User Story — Osgiliath Platform">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3a8a'/%3E%3Cpath d='M16 6l8 4.6v9.8L16 25l-8-4.6v-9.8L16 6zm0 3.5L11 12.4v6.2l5 2.9 5-2.9v-6.2L16 9.5z' fill='%2338bdf8'/%3E%3C/svg%3E">
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('osg-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="../_/css/vendor/tabs.css">
+    <link rel="stylesheet" href="../_/css/osgiliath-theme.css">
+  </head>
+  <body class="osg-body">
+<header class="osg-header">
+  <div class="osg-header-inner">
+    <div class="osg-header-left">
+      <button id="osg-nav-toggle" class="osg-icon-btn osg-mobile-only" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <a class="osg-brand" href="index.html">
+        <span class="osg-brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="8" fill="url(#osg-grad)"/><path d="M16 6l8.5 4.9v10.2L16 26l-8.5-4.9V10.9L16 6zm0 3.8l-5.2 3v6.4l5.2 3 5.2-3v-6.4l-5.2-3z" fill="#fff"/><defs><linearGradient id="osg-grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#2563eb"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs></svg>
+        </span>
+        <span class="osg-brand-text">Osgiliath Platform</span>
+      </a>
+    </div>
+
+    <div class="osg-search-wrap" id="search-field" role="search">
+      <div class="osg-search-box">
+        <svg class="osg-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search-input" type="search" placeholder="Search roles, guides, variables…" autocomplete="off" aria-label="Search documentation">
+        <kbd class="osg-search-kbd" title="Press / or Cmd+K to focus">⌘K</kbd>
+      </div>
+      <label class="osg-search-filter" title="Limit search results to the current component">
+        <input type="checkbox" data-facet-filter="component:platform">
+        <span>In platform</span>
+      </label>
+    </div>
+
+    <div class="osg-header-right">
+      <a class="osg-top-link" href="index.html">User Story</a>
+      <button id="osg-theme-toggle" class="osg-icon-btn" type="button" aria-label="Toggle dark or light theme" title="Toggle color theme">
+        <svg class="osg-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        <svg class="osg-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+    <div class="osg-shell">
+<aside class="osg-sidebar" id="osg-sidebar" aria-label="Platform lifecycle navigation">
+  <div class="osg-sidebar-scroll">
+<nav class="osg-story-nav">
+  <details class="osg-phase-group" open>
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">Platform Aggregate</span>
+      <span class="osg-phase-badge">START</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item is-active">
+        <a class="osg-component-link is-current-component" href="index.html">
+          <span class="osg-component-label">Platform User Story</span>
+        </a>
+        <div class="osg-fragment-subtree">
+<ul class="osg-nav-list osg-nav-level-0">
+  <li class="osg-nav-item" data-depth="0">
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item is-current-page" data-depth="1">
+    <a class="osg-nav-link is-active" href="index.html">Platform User Story</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="toc.html">Master Table of Contents</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">Why — Vision &amp; Rationale</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="why/explanation/two-phase-deployment-rationale.html">Why Two Deployment Phases?</a>
+      </li>
+</ul>
+  </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">What — Platform Architecture</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/explanation/c4-platform-architecture.html">C4 Context &amp; Container Views</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/explanation/reference-topology-and-roles.html">Reference Topology &amp; Role Value Map</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/reference/packer-boxes.html">Packer Base Boxes</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/reference/role-catalog.html">Role Catalog</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="what/reference/repository-layout.html">Repository Layout</a>
+      </li>
+</ul>
+  </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">How — End-to-End Journeys</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/tutorial/first-platform-deployment-user.html">First Platform Deployment (Tutorial)</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/tutorial/deploy-kubernetes-workload-user.html">Deploy a Meshed K8s Workload (Tutorial)</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/reference/playbooks-catalog.html">Playbooks Reference</a>
+      </li>
+</ul>
+  </li>
+  <li class="osg-nav-item" data-depth="1">
+    <span class="osg-nav-heading">How — Contributor Guides</span>
+    <ul class="osg-nav-list osg-nav-level-1">
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/how-to/setup-dev-environment-contributor.html">Set Up Dev Environment</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/how-to/create-role-contributor.html">Create a New Role</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/how-to/execute-integration-tests-contributor.html">Run Molecule Integration Tests</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/how-to/publish-vagrant-boxes-contributor.html">Publish Vagrant Boxes</a>
+      </li>
+  <li class="osg-nav-item" data-depth="1">
+    <a class="osg-nav-link" href="how/reference/coding-best-practices-contributor.html">Coding &amp; Monorepo Best Practices</a>
+      </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+        </div>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" open>
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">1. Provision Bare Metal</span>
+      <span class="osg-phase-badge">PHASE 1</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../volumes/index.html">
+          <span class="osg-step-num">1.1</span>
+          <span class="osg-component-label">Storage Pools (LVM)</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../localuser/index.html">
+          <span class="osg-step-num">1.2</span>
+          <span class="osg-component-label">Bootstrap Local User</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../fail2ban/index.html">
+          <span class="osg-step-num">1.3</span>
+          <span class="osg-component-label">Fail2ban SSH Shield</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../routing/index.html">
+          <span class="osg-step-num">1.4</span>
+          <span class="osg-component-label">Firewall &amp; Routing</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../virtualization/index.html">
+          <span class="osg-step-num">1.5</span>
+          <span class="osg-component-label">Libvirt Hypervisor</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../virtualization-guest/index.html">
+          <span class="osg-step-num">1.6</span>
+          <span class="osg-component-label">Guest VM Provisioning</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../containerization/index.html">
+          <span class="osg-step-num">1.7</span>
+          <span class="osg-component-label">Container Runtime</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" >
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">2. Configure Fleet</span>
+      <span class="osg-phase-badge">PHASE 2</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../hostname/index.html">
+          <span class="osg-step-num">2.1</span>
+          <span class="osg-component-label">Fleet Hostnames</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../freeipa-server/index.html">
+          <span class="osg-step-num">2.2</span>
+          <span class="osg-component-label">FreeIPA Identity Server</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../users/index.html">
+          <span class="osg-step-num">2.3</span>
+          <span class="osg-component-label">Directory Users &amp; Groups</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../securehost/index.html">
+          <span class="osg-step-num">2.4</span>
+          <span class="osg-component-label">FreeIPA Host Enrollment</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nameserver/index.html">
+          <span class="osg-step-num">2.5</span>
+          <span class="osg-component-label">Internal DNS &amp; PTR</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nfs-server/index.html">
+          <span class="osg-step-num">2.6</span>
+          <span class="osg-component-label">Kerberos NFS Server</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../nfs-client/index.html">
+          <span class="osg-step-num">2.7</span>
+          <span class="osg-component-label">NFS &amp; Autofs Mounts</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../orchestration/index.html">
+          <span class="osg-step-num">2.8</span>
+          <span class="osg-component-label">Kubernetes Cluster</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../orchestration-cli/index.html">
+          <span class="osg-step-num">2.9</span>
+          <span class="osg-component-label">Helm &amp; Cluster CLI</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../kube-certmanager/index.html">
+          <span class="osg-step-num">2.10</span>
+          <span class="osg-component-label">FreeIPA ACME cert-manager</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../servicemesh/index.html">
+          <span class="osg-step-num">2.11</span>
+          <span class="osg-component-label">Istio Strict mTLS Mesh</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../reverse-proxy/index.html">
+          <span class="osg-step-num">2.12</span>
+          <span class="osg-component-label">Let&#x27;s Encrypt Reverse Proxy</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../fedora-cockpit/index.html">
+          <span class="osg-step-num">2.13</span>
+          <span class="osg-component-label">Cockpit Web Console</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+  <details class="osg-phase-group" >
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">3. Optional &amp; Workloads</span>
+      <span class="osg-phase-badge">DAY 2</span>
+    </summary>
+    <ul class="osg-component-list">
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../postgresql/index.html">
+          <span class="osg-step-num">3.1</span>
+          <span class="osg-component-label">PostgreSQL Datasources</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../ceph/index.html">
+          <span class="osg-step-num">3.2</span>
+          <span class="osg-component-label">Ceph Distributed Storage</span>
+        </a>
+      </li>
+      <li class="osg-component-item">
+        <a class="osg-component-link" href="../etchost-append/index.html">
+          <span class="osg-step-num">3.3</span>
+          <span class="osg-component-label">Static /etc/hosts Entries</span>
+        </a>
+      </li>
+    </ul>
+  </details>
+</nav>
+  </div>
+</aside>
+<div class="osg-sidebar-backdrop" id="osg-sidebar-backdrop"></div>
+      <main class="osg-main" data-ceiling="topbar">
+<article class="doc">
+  <nav class="osg-breadcrumbs" aria-label="Breadcrumb">
+    <a href="index.html">Osgiliath Platform</a>
+  </nav>
+
+  <div class="osg-badge-row">
+    <span class="osg-pill intent-overview">USER STORY AGGREGATE</span>
+  </div>
+
+  <h1 class="page">Osgiliath Platform — End-to-End User Story</h1>
+
+  <div class="osg-doc-content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="openblock hero-banner">
+<div class="content">
+<div class="paragraph">
+<p>== Ship your own zero-trust private cloud in two Ansible commands</p>
+</div>
+<div class="paragraph">
+<p><strong>Osgiliath turns a single bare-metal server and compact Raspberry Pi edge nodes into a production-grade, zero-trust self-hosted information system</strong> — automated end-to-end with Ansible across <strong>libvirt/KVM</strong>, <strong>FreeIPA</strong> (LDAP, Kerberos, PKI, DNS), <strong>Kerberos NFSv4</strong>, <strong>Kubernetes + Calico + Istio strict mTLS</strong>, <strong>FreeIPA ACME <code>cert-manager</code></strong>, and a <strong>Let&#8217;s Encrypt HTTPS reverse proxy</strong>.</p>
+</div>
+<div class="paragraph">
+<p><a href="how/tutorial/first-platform-deployment-user.html" class="xref page">Start First Deployment →</a>
+<a href="how/tutorial/deploy-kubernetes-workload-user.html" class="xref page">Deploy a Kubernetes App →</a>
+<a href="what/explanation/c4-platform-architecture.html" class="xref page">Explore C4 Architecture</a></p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="why-a-cohesive-self-hosted-information-system"><a class="anchor" href="#why-a-cohesive-self-hosted-information-system"></a>Why — A Cohesive Self-Hosted Information System</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Modern self-hosting often forces an uncomfortable choice between fragile single-node Docker scripts and heavyweight cloud sprawl. Osgiliath bridges that gap on a compact hardware footprint (<code>host</code> bare-metal server + <code>rpi2</code> SSH bastion + <code>rpi3</code> HTTPS ingress):</p>
+</div>
+<div class="exampleblock card-grid">
+<div class="content">
+<div class="paragraph doc-card">
+<div class="title">Zero-Trust Identity &amp; DNS</div>
+<p>Centralized <strong>FreeIPA</strong> (LDAP, Kerberos KDC, internal PKI/KRA, authoritative DNS) with SSH key/Kerberos login, <code>su</code>/<code>sudo</code> elevation, and automated <code>fail2ban</code> brute-force shielding.</p>
+</div>
+<div class="paragraph doc-card">
+<div class="title">Kubernetes + Istio Strict mTLS</div>
+<p>A <code>kubeadm</code> + Calico cluster wired to <strong>Istio</strong> (<code>PeerAuthentication: STRICT</code>) with Calico <strong>Dikastes</strong> application-layer policies and automated <strong>FreeIPA ACME <code>cert-manager</code></strong> TLS.</p>
+</div>
+<div class="paragraph doc-card">
+<div class="title">Automated Storage &amp; Kerberos NFS</div>
+<p>LVM volume groups and auto-extending thin pools exported over <strong>NFSv4</strong> (<code>sec=krb5p</code> or CSI) with FreeIPA <code>autofs</code> automounts and SSSD ticket auto-renewal.</p>
+</div>
+<div class="paragraph doc-card">
+<div class="title">One-Line HTTPS Reverse Proxy</div>
+<p>Edge <code>nginx-proxy</code> + <code>acme-companion</code> + <code>socat</code> on <code>rpi3</code> with automatic <strong>Let&#8217;s Encrypt</strong> certificates, upstream FreeIPA CA verification, mTLS Kubernetes API exposure, and Cockpit web admin.</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-illustrated-platform-topology"><a class="anchor" href="#what-illustrated-platform-topology"></a>What — Illustrated Platform Topology</h2>
+<div class="sectionbody">
+<div class="imageblock">
+<div class="content">
+<img src="_images/diagrams/structurizr-Containers.svg" alt="Osgiliath Platform C4 Container Architecture">
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Deep dive into the diagrams: <a href="what/explanation/c4-platform-architecture.html" class="xref page">C4 System Context &amp; Container Architecture</a></p>
+</li>
+<li>
+<p>Full machine-by-machine inventory breakdown: <a href="what/explanation/reference-topology-and-roles.html" class="xref page">Reference Topology &amp; Role Value Map</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="how-the-deployment-user-story-in-true-execution-order"><a class="anchor" href="#how-the-deployment-user-story-in-true-execution-order"></a>How — The Deployment User Story (In True Execution Order)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Osgiliath splits deployment into <strong>two ordered playbooks</strong> (<a href="why/explanation/two-phase-deployment-rationale.html" class="xref page">Why two deployment phases?</a>) so every security, storage, and networking prerequisite is in place before dependent services start.</p>
+</div>
+<div class="sect2">
+<h3 id="act-0-base-images-workstation-setup"><a class="anchor" href="#act-0-base-images-workstation-setup"></a>Act 0 — Base Images &amp; Workstation Setup</h3>
+<div class="paragraph">
+<p>Prepare your workstation (<code>git clone --recurse-submodules</code>, <code>./configure</code> or <code>./configure-mac</code>) and base OS images (<a href="what/reference/packer-boxes.html" class="xref page">Packer Base Boxes</a>).</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="act-1-phase-1-bare-metal-provisioning-osgiliath-provision-yml"><a class="anchor" href="#act-1-phase-1-bare-metal-provisioning-osgiliath-provision-yml"></a>Act 1 — Phase 1: Bare-Metal Provisioning (<code>osgiliath-provision.yml</code>)</h3>
+<div class="paragraph">
+<p>Targets only the bare-metal hypervisor (<code>ansible/inventories/provision-vms</code>) before any guest VMs exist, in strict safety order:</p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.1 — Carve Storage Pools</div>
+<p><strong>Aggregates raw physical disks on the <code>datastore</code> host into LVM Volume Groups, XFS Logical Volumes, and auto-extending LVM thin pools (<code>tcharl.ansible_volumes</code>)</strong> as Step <code>1.1</code> of bare-metal provisioning — isolating Kubernetes NFS shares and container storage from root OS partitions with automatic capacity growth.
+<a href="../volumes/index.html" class="xref page">Explore Storage Pools →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.2 — Bootstrap the Emergency SSH User</div>
+<p><strong>Provisions the local bootstrap administrator (<code>wheel</code>, <code>docker</code>, <code>libvirt</code>) with SSH authorized keys and non-interactive system service accounts on <code>hostmachines</code> (<code>tcharl.ansible_localuser</code>)</strong> at Step <code>1.2</code> <strong>before</strong> <code>fail2ban</code> disables SSH password authentication — guaranteeing break-glass hypervisor access even when FreeIPA is offline.
+<a href="../localuser/index.html" class="xref page">Explore Local User Bootstrap →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.3 — Harden SSH &amp; Activate Brute-Force Jails Before Opening the Network</div>
+<p><strong>Hardens <code>sshd</code> against password and challenge-response attacks and activates <code>fail2ban</code> jails (<code>tcharl.fail2ban</code>)</strong> on <code>hostmachines</code> (<code>osgiliath-provision.yml</code>) and <code>all</code> fleet machines (<code>osgiliath-configure.yml</code>) <strong>before</strong> <code>firewalld</code> opens network zones — guaranteeing zero-password SSH (SSH keys or FreeIPA Kerberos only) and automatic brute-force IP banning from minute one.
+<a href="../fail2ban/index.html" class="xref page">Explore Fail2ban Fragment →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.4 — Open Declarative Firewall Zones, Bridges &amp; NAT Routing</div>
+<p><strong>Declaratively reconciles <code>firewalld</code> zones, NIC bindings, IP masquerading, trusted CIDR sources, and TCP/UDP port-forwarding rules (<code>tcharl.ansible_routing</code>)</strong> across bare-metal bridges and fleet VMs <strong>after</strong> <code>fail2ban</code> locks down SSH — enabling zero-drift host segmentation and NAT routing from a single <code>firewalld_zones</code> list.
+<a href="../routing/index.html" class="xref page">Explore Firewall &amp; Routing Fragment →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.5 — Tune the Libvirt Hypervisor</div>
+<p><strong>Installs and tunes the KVM/QEMU/libvirt hypervisor on <code>vmhost</code> (<code>tcharl.ansible_virtualization</code>)</strong> at Step <code>1.5</code> of bare-metal provisioning — configuring storage pools, <code>zone: libvirt</code> NAT/bridge networks, KSM page deduplication, <code>madvise</code> THP, <code>machine.slice</code> cgroup weights, and sparse memory overcommit so multiple fleet VMs share one host elastically.
+<a href="../virtualization/index.html" class="xref page">Explore Libvirt Hypervisor →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.6 — Boot Guest VMs onto the Bridged LAN</div>
+<p><strong>Declaratively downloads Fedora Cloud / Vagrant libvirt boxes, boots guest VMs (<code>idm</code>, <code>master</code>, <code>node1</code>, <code>node2</code>, …) on <code>vmhost</code>, replaces default <code>vagrant</code> SSH credentials with the operator&#8217;s SSH key, and reconciles <code>virtio</code> resource-sharing settings in place (<code>tcharl.ansible_virtualization_guest</code>)</strong> at Step <code>1.6</code> of bare-metal provisioning.
+<a href="../virtualization-guest/index.html" class="xref page">Explore Guest VM Provisioning →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 1.7 — Provision the Host Container Engine</div>
+<p><strong>Installs and hardens Docker Engine, <code>containerd</code>, Docker Compose, and <code>python3-docker</code> on <code>containerization</code> and <code>reverse_proxy</code> hosts (<code>tcharl.ansible_containerization</code>)</strong> at Step <code>1.7</code> of bare-metal provisioning — wiring <code>overlay2</code> onto <code>/var/lib/docker</code> XFS (<code>ftype=1</code>), <code>systemd</code> cgroups, bounded JSON log rotation, and <code>br_netfilter</code> bridge forwarding.
+<a href="../containerization/index.html" class="xref page">Explore Container Runtime →</a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="intermission-static-dhcp-leases-on-your-lan-router"><a class="anchor" href="#intermission-static-dhcp-leases-on-your-lan-router"></a>Intermission — Static DHCP Leases on Your LAN Router</h3>
+<div class="paragraph">
+<p>Pin static DHCP leases on your router for the newly booted bridged VMs (<code>idm</code>, <code>master</code>, <code>node1</code>, <code>node2</code>) and edge SBCs (<code>rpi1</code>, <code>rpi2</code>, <code>rpi3</code>) so FreeIPA DNS records, Kerberos principals, and Kubernetes TLS SANs never drift.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="act-2-phase-2-fleet-configuration-osgiliath-configure-yml"><a class="anchor" href="#act-2-phase-2-fleet-configuration-osgiliath-configure-yml"></a>Act 2 — Phase 2: Fleet Configuration (<code>osgiliath-configure.yml</code>)</h3>
+<div class="paragraph">
+<p>Targets the complete fleet (<code>ansible/inventories/configure-vms</code>) in dependency order:</p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.1 — Converge the Fleet Baseline</div>
+<p><strong>Normalizes every machine&#8217;s <code>systemd</code> FQDN and local <code>/etc/hosts</code> IPv4/IPv6 mapping (<code>tcharl.ansible_hostname</code>)</strong> across the <code>all</code> fleet inventory group at the start of Phase 2 — guaranteeing consistent canonical hostnames before FreeIPA server bootstrap, Kerberos principal creation, TLS SAN issuance, and <code>kubeadm</code> node registration.
+<a href="../hostname/index.html" class="xref page">Explore Fleet Hostnames →</a> Fail2ban and routing remain active from Phase 1.</p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.2–2.3 — Bootstrap Identity and Directory Users</div>
+<p><strong>Bootstraps the central FreeIPA Identity Manager (<code>tcharl.freeipa_server</code>)</strong> on the <code>ipaservers</code> (<code>idm</code>) group — delivering unified 389ds LDAP, MIT Kerberos KDC, Dogtag PKI/KRA with ACME enabled, and authoritative BIND internal DNS scoped strictly via per-link <code>systemd-resolved</code> routing.
+<a href="../freeipa-server/index.html" class="xref page">Explore FreeIPA Identity Server →</a>
+<strong>Declaratively provisions FreeIPA directory groups, human operators, and technical service accounts (<code>tcharl.ansible_users</code>)</strong> on <code>ipaservers</code> (<code>idm</code>) — granting fleet-wide single sign-on, Kerberos principals, and centralized privilege memberships (<code>wheel</code>, <code>docker</code>, <code>libvirt</code>) from <code>ipa_users_group_list</code> and <code>ipa_users_user_list</code>.
+<a href="../users/index.html" class="xref page">Explore Directory Users &amp; Groups →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.4–2.5 — Enroll Hosts and Publish Internal DNS</div>
+<p><strong>Enrolls every fleet machine (<code>ipaclients</code> and <code>ipaservers</code>) into the FreeIPA realm (<code>tcharl.ansible_securehost</code>)</strong> — configuring SSSD &amp; Kerberos host keytabs, installing the FreeIPA root CA into <code>/etc/pki/ca-trust/source/anchors/ipa-ca.pem</code>, and binding each NIC&#8217;s <code>systemd-resolved</code> link route-only to <code>idm</code>.
+<a href="../securehost/index.html" class="xref page">Explore FreeIPA Host Enrollment →</a>
+<strong>Automates authoritative forward (<code>A</code>) and octet-aligned reverse (<code>PTR</code>) DNS zones and records (<code>tcharl.ansible_nameserver</code>)</strong> in FreeIPA across <code>ipaservers</code> and <code>ipaclients</code> — eliminating manual <code>/etc/hosts</code> maintenance and satisfying Kerberos reverse canonicalization and Dogtag <code>ipacert</code> IP-SAN SOA/PTR validation.
+<a href="../nameserver/index.html" class="xref page">Explore Internal DNS &amp; PTR →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.6–2.7 — Export Kerberos NFS and Configure Autofs</div>
+<p><strong>Provisions FreeIPA-integrated NFSv4 exports (<code>tcharl.nfs_server</code>) on the <code>datastore</code> inventory group</strong> — enrolling and atomically repairing <code>nfs/&lt;fqdn&gt;</code> Kerberos keytabs, exporting <code>expose_nfs: True</code> LVM volumes under <code>sec=krb5:krb5i:krb5p</code> or subnet-restricted CSI rules, and opening <code>nfs</code>/<code>mountd</code> firewall zones.
+<a href="../nfs-server/index.html" class="xref page">Explore Kerberos NFS Server →</a>
+<strong>Automates FreeIPA-driven <code>autofs</code> NFSv4 mounts and SSSD Kerberos ticket renewal (<code>tcharl.nfs_client</code>) across <code>kube_node</code> and consumer hosts</strong> — publishing centralized <code>auto.master</code> maps with <code>sec=krb5p</code> privacy (or delegating CSI-managed shares to Kubernetes) while renewing tickets hourly up to a 50-day lifetime.
+<a href="../nfs-client/index.html" class="xref page">Explore NFS &amp; Autofs Mounts →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.8–2.9 — Bootstrap Kubernetes and Cluster CLI Tooling</div>
+<p><strong>Bootstraps and hardens the Osgiliath Kubernetes control plane and workers (<code>tcharl.ansible_orchestration</code>) across <code>kube_master</code> and <code>kube_node</code></strong> — swapping <code>kubeadm</code> self-signed certificates for a 3-CA FreeIPA PKI hierarchy with unattended renewal, converging Calico CNI and NFS <code>PersistentVolume</code> claims, and generating a portable port-<code>443</code> mTLS consumer kubeconfig (<code><a href="https://platform.&lt;domain&gt" class="bare">https://platform.&lt;domain&gt</a>;</code>).
+<a href="../orchestration/index.html" class="xref page">Explore Kubernetes Cluster →</a>
+<strong>Equips the <code>kube_master</code> control plane with Helm 3, Kustomize, <code>python3-kubernetes</code>, and declarative manifest ingestion (<code>tcharl.ansible_orchestration_cli</code>)</strong> — preparing the cluster control plane for downstream <code>cert-manager</code> (<code>tcharl.kube_certmanager</code>) and Istio service mesh (<code>tcharl.servicemesh</code>) chart deployments.
+<a href="../orchestration-cli/index.html" class="xref page">Explore Helm &amp; Cluster CLI →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.10–2.11 — Automate PKI and Deploy Strict mTLS Mesh</div>
+<p><strong>Bridges Kubernetes <code>cert-manager</code> to FreeIPA&#8217;s internal ACME CA over RFC2136 HMAC-SHA512 TSIG DNS-01 challenges (<code>tcharl.kube_certmanager</code>)</strong> across <code>kube_master</code> and <code>ipaservers</code> — giving every internal workload and Istio gateway automated, privately trusted X.509 certificate issuance and renewal via <code>ClusterIssuer/ipa</code>.
+<a href="../kube-certmanager/index.html" class="xref page">Explore FreeIPA ACME cert-manager →</a>
+<strong>Deploys Istio with mesh-wide <code>STRICT</code> mTLS and Calico Dikastes application-layer policy (ALP) enforcement (<code>tcharl.servicemesh</code>)</strong> from <code>kube_master</code> — encrypting east-west pod traffic automatically and wiring <code>istio-ingressgateway</code> / <code>istio-egressgateway</code> to Calico&#8217;s <code>csi.tigera.io</code> Felix policy-sync socket.
+<a href="../servicemesh/index.html" class="xref page">Explore Istio Strict mTLS Mesh →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 2.12–2.13 — Expose HTTPS Ingress and the Web Console</div>
+<p><strong>Operates the platform&#8217;s containerized edge HTTPS gateway (<code>nginx-proxy</code> / OpenResty, <code>docker-gen</code>, Let&#8217;s Encrypt <code>acme-companion</code>, and per-vhost <code>socat</code> forwarders) (<code>tcharl.reverse_proxy</code>)</strong> on <code>reverse_proxy</code> (<code>rpi3</code>) — terminating public TLS on <code>:80</code>/<code>:443</code>, verifying internal FreeIPA upstream certificates, and translating downstream client mTLS into Kubernetes authenticating-proxy headers without exposing <code>:6443</code>.
+<a href="../reverse-proxy/index.html" class="xref page">Explore Let&#8217;s Encrypt Reverse Proxy →</a>
+<strong>Secures Fedora Cockpit (<code>cockpit.socket</code> on <code>:9090</code>) with a dual-SAN FreeIPA lightweight-CA certificate and unattended service-keytab renewal (<code>tcharl.fedora_cockpit</code>)</strong> across <code>cockpit</code> and <code>reverse_proxy</code> — additively unioning its <code>infra.&lt;domain&gt;</code> WebSocket vhost onto <code>nginx-proxy</code> without clobbering existing <code>virtual_hosts</code> mounts or settings.
+<a href="../fedora-cockpit/index.html" class="xref page">Explore Cockpit Web Console →</a></p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="act-3-day-2-workloads-optional-fragments-contributing"><a class="anchor" href="#act-3-day-2-workloads-optional-fragments-contributing"></a>Act 3 — Day-2 Workloads, Optional Fragments &amp; Contributing</h3>
+<div class="paragraph story-step">
+<div class="title">Step 3.1 — Provision PostgreSQL Datasources</div>
+<p><strong>Provisions isolated PostgreSQL databases, schemas, least-privilege login roles, and persisted generated credentials (<code>tcharl.postgresql</code>)</strong> on optional <code>database</code> hosts — revoking default <code>PUBLIC</code> grants, reconciling <code>ALTER DEFAULT PRIVILEGES</code>, and optionally enrolling a FreeIPA DBA group via Kerberos <code>gssapi</code> or OS <code>peer</code> authentication without granting <code>SUPERUSER</code>.
+<a href="../postgresql/index.html" class="xref page">Explore PostgreSQL Datasources →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 3.2 — Deploy Ceph Object and File Storage</div>
+<p><strong>Prepares and deploys a Podman-containerized, FreeIPA-governed Ceph Reef (<code>v19.2.0</code>) cluster (<code>tcharl.ceph</code>)</strong> across optional <code>ceph</code> (<code>mons</code>, <code>mgrs</code>, <code>osds</code>, <code>mdss</code>, <code>rgws</code>, <code>nfss</code>) groups — deriving raw LVM OSDs and per-class <code>ceph-&lt;class&gt;</code> CRUSH rules automatically while exposing FreeIPA-TLS S3 RADOS Gateways (<code>:8443</code>) and SELinux-confined Kerberos NFS-Ganesha mountpoints.
+<a href="../ceph/index.html" class="xref page">Explore Ceph Distributed Storage →</a></p>
+</div>
+<div class="paragraph story-step">
+<div class="title">Step 3.3 — Add Static Hosts Entries</div>
+<p>Adds static IP/hostname mappings to <code>/etc/hosts</code> on any inventory host that needs explicit local resolution. The added value is deterministic name resolution for bootstrap or override scenarios without waiting for internal DNS or changing the authoritative FreeIPA zone.
+<a href="../etchost-append/index.html" class="xref page">Explore Static Hosts Entries →</a></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Follow <a href="how/tutorial/first-platform-deployment-user.html" class="xref page">First deployment of the platform</a> and <a href="how/tutorial/deploy-kubernetes-workload-user.html" class="xref page">Deploy a workload on Kubernetes</a>.</p>
+</li>
+<li>
+<p>Browse every role and article in the <a href="toc.html" class="xref page">Master Table of Contents</a> or <a href="what/reference/role-catalog.html" class="xref page">Role Catalog</a>.</p>
+</li>
+<li>
+<p>Extend the platform using <a href="how/how-to/setup-dev-environment-contributor.html" class="xref page">Contributor Guides</a> and <a href="how/reference/coding-best-practices-contributor.html" class="xref page">Monorepo Best Practices</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+  </div>
+
+  <nav class="osg-page-pagination" aria-label="Fragment article navigation">
+    <a class="osg-page-nav next" href="toc.html">
+      <span class="osg-nav-eyebrow">Next in Osgiliath Platform →</span>
+      <span class="osg-nav-target">Master Table of Contents</span>
+    </a>
+  </nav>
+
+  <nav class="osg-story-pagination" aria-label="Platform user story progression">
+    <div class="osg-story-pagination-label">Platform Deployment Story Progression</div>
+    <div class="osg-story-pagination-grid">
+      <a class="osg-story-card next" href="../volumes/index.html">
+        <span class="osg-nav-eyebrow">Next Lifecycle Step (1.1) →</span>
+        <span class="osg-nav-target">Storage Pools (LVM)</span>
+      </a>
+    </div>
+  </nav>
+</article>
+      </main>
+<aside class="osg-toc" aria-label="On this page">
+  <div class="osg-toc-inner">
+    <div class="osg-toc-title">On this page</div>
+    <nav id="osg-toc-menu" class="osg-toc-menu"></nav>
+    <div class="osg-toc-shortcuts">
+      <div class="osg-toc-subtitle">Fragment Navigation</div>
+      <a class="osg-toc-shortcut" href="index.html">Overview (Why · What · How)</a>
+    </div>
+  </div>
+</aside>
+    </div>
+<footer class="osg-footer">
+  <div class="osg-footer-inner">
+    <span>© 2026 Osgiliath Platform — Modular Self-Hosted Zero-Trust Infrastructure</span>
+    <span class="osg-footer-meta">Built with Antora Fragments &amp; Diataxis</span>
+  </div>
+</footer>
+<script src="../_/js/vendor/tabs.js"></script>
+<script src="../_/js/osgiliath-ui.js"></script>
+<script src="../_/js/vendor/lunr.js"></script>
+<script src="../_/js/search-ui.js" id="search-ui-script" data-site-root-path=".." data-snippet-length="140" data-stylesheet="../_/css/search.css"></script>
+<script async src="../search-index.js"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 255" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif">
+  <rect width="760" height="255" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="24" y="32" font-size="14" font-weight="700" fill="#0f172a">tcharl.ansible_users — Declarative FreeIPA Users, Service Accounts &amp; Privileged Groups</text>
+
+  <rect x="24" y="60" width="200" height="165" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="124" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Inventory Declarations</text>
+  <text x="124" y="108" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">ipa_users_group_list:</text>
+  <text x="124" y="126" text-anchor="middle" font-size="10.5" fill="#334155">• wheel, docker, libvirt</text>
+  <text x="124" y="148" text-anchor="middle" font-size="10.5" font-family="monospace" fill="#1d4ed8">ipa_users_user_list:</text>
+  <text x="124" y="166" text-anchor="middle" font-size="10.5" fill="#334155">• operators &amp; service accts</text>
+  <text x="124" y="184" text-anchor="middle" font-size="10.5" fill="#334155">• password_policy: on_create</text>
+  <text x="124" y="204" text-anchor="middle" font-size="10" fill="#475569">Vaulted initial credentials</text>
+
+  <rect x="266" y="60" width="228" height="165" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="380" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">IPA Server API (idm)</text>
+  <rect x="284" y="100" width="192" height="44" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+  <text x="380" y="118" text-anchor="middle" font-size="11" font-weight="600" fill="#0369a1">ansible_freeipa.ipagroup</text>
+  <text x="380" y="134" text-anchor="middle" font-size="9.5" fill="#334155">Create groups + reconcile members</text>
+  <rect x="284" y="154" width="192" height="44" rx="6" fill="#ecfdf5" stroke="#059669"/>
+  <text x="380" y="172" text-anchor="middle" font-size="11" font-weight="600" fill="#047857">ansible_freeipa.ipauser</text>
+  <text x="380" y="188" text-anchor="middle" font-size="9.5" fill="#334155">UID/GID · KRB5 Principal · SSH Keys</text>
+
+  <rect x="536" y="60" width="200" height="165" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="636" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#166534">Fleet Capabilities (SSSD)</text>
+  <text x="636" y="112" text-anchor="middle" font-size="10.5" fill="#15803d">• wheel → sudo across fleet</text>
+  <text x="636" y="132" text-anchor="middle" font-size="10.5" fill="#15803d">• docker → container sockets</text>
+  <text x="636" y="152" text-anchor="middle" font-size="10.5" fill="#15803d">• libvirt → KVM hypervisor</text>
+  <text x="636" y="172" text-anchor="middle" font-size="10.5" fill="#15803d">• SSH pubkeys → sshd login</text>
+  <text x="636" y="194" text-anchor="middle" font-size="10" font-family="monospace" fill="#166534">kinit &lt;ipa-user&gt; · sec=krb5p</text>
+
+  <path d="M224 142 H262" stroke="#2563eb" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M494 142 H532" stroke="#16a34a" stroke-width="2" marker-end="url(#arr)"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#334155"/>
+    </marker>
+  </defs>
+</svg>

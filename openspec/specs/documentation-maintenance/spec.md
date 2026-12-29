@@ -5,18 +5,18 @@ Defines the behavior of the `update-platform-docs` opencode skill: how platform 
 ## Requirements
 
 ### Requirement: Diff-driven update mode
-The skill SHALL support a primary invocation mode that accepts a change description (git range, PR reference, or natural-language description of what changed), classifies the affected documentation pages using a reverse-lookup table from code paths to doc targets, and updates only those pages.
+The skill SHALL support a primary invocation mode that accepts a change description (git range, submodule diff, PR reference, or natural-language description of what changed), classifies the affected documentation pages across both `docs/` (platform aggregate) and `ansible/roles/tcharl.*/docs/` (per-role Antora fragments) using a reverse-lookup table, and updates only those targets.
 
 #### Scenario: Update triggered by a git range
-- **WHEN** the skill is invoked with a git range (e.g. `HEAD~10`) or PR reference
-- **THEN** it lists the changed files, maps each changed path pattern to affected doc pages and auto-generated blocks, and updates only those targets
+- **WHEN** the skill is invoked with a git range (e.g. `HEAD~10`), submodule diff, or PR reference
+- **THEN** it lists the changed files across `platform` and `ansible/roles/tcharl.*`, maps each path pattern to affected pages and auto-generated blocks in `docs/` and the owning role fragment's `docs/`, and updates only those targets
 
 #### Scenario: Update triggered by natural language
 - **WHEN** the skill is invoked with a description such as "I added role tcharl.foo"
-- **THEN** it identifies the equivalent source-of-truth changes (new role directory) and applies the same classification as if those paths had changed
+- **THEN** it identifies the new role directory, verifies its `docs/` fragment and `antora-playbook.yml` registration, and updates only the affected documentation targets
 
 #### Scenario: Unrelated change produces no doc edits
-- **WHEN** the classified change touches only code paths with no documentation mapping (e.g. internal task file refactors inside a role whose documented behavior is unchanged)
+- **WHEN** the classified change touches only code paths with no documentation mapping (e.g. internal task refactors whose documented behavior is unchanged)
 - **THEN** the skill reports that no documentation update is required and makes no edits
 
 ### Requirement: Full-audit mode
@@ -31,45 +31,45 @@ The skill SHALL support an audit invocation mode that scans all sources of truth
 - **THEN** the skill reports that documentation is current and makes no edits
 
 ### Requirement: Auto-generated fact blocks
-Mechanical facts (role catalog, per-domain variable tables, repository layout) SHALL be stored inside marked blocks delimited by `// BEGIN AUTO-GENERATED: <name>` and `// END AUTO-GENERATED` comments in `.adoc` files. The skill SHALL regenerate only the content between markers from source data, preserving all surrounding hand-written prose unless its own source of truth changed.
+Mechanical facts (role catalog, playbook catalog, repository layout, and per-role variable tables) SHALL live inside `// BEGIN AUTO-GENERATED: <name>` and `// END AUTO-GENERATED` markers in `reference/` pages only. Platform blocks SHALL be regenerated in `docs/modules/ROOT/pages/`, while per-role `variables:<role>` blocks SHALL be regenerated in `ansible/roles/<role>/docs/modules/ROOT/pages/how/reference/`, preserving surrounding prose.
 
 #### Scenario: Variable table regeneration
 - **WHEN** a role's `defaults/main.yml` gains or changes variables and an update is triggered
-- **THEN** the corresponding variable table inside its auto-generated block is regenerated to match, while prose outside the markers is left untouched unless it references the changed facts
+- **THEN** the `variables:<role>` table inside that role fragment's `how/reference/` page is regenerated to match, while prose outside the markers is left untouched unless it references the changed facts
 
 #### Scenario: Markers are never removed
-- **WHEN** any documentation edit is applied by the skill
+- **WHEN** any documentation edit is applied by the skill across `docs/` or any role fragment
 - **THEN** all existing `BEGIN/END AUTO-GENERATED` marker pairs remain intact and balanced in every file
 
 ### Requirement: Diataxis quadrant compliance
-Every documentation page SHALL belong to exactly one Diataxis quadrant (tutorial, how-to guide, explanation, or reference) and follow that quadrant's writing rules. Variable depth SHALL follow the per-quadrant policy: reference pages list variables exhaustively in tables; how-to guides mention only task-relevant variables inline with defaults; explanations contain no variable tables; tutorials include only what the walkthrough needs verbatim.
+Every non-root documentation page SHALL reside under `pages/{why,what,how}/{explanation,tutorial,how-to,reference}/` with `index.adoc` and `toc.adoc` as the sole root files under `pages/`, belong strictly to the Diataxis quadrant encoded by its parent directory, and use dedicated persona pages with shared `partials/` whenever multiple audiences are targeted.
 
 #### Scenario: Quadrant is unambiguous
 - **WHEN** examining any page produced or updated by the skill
-- **THEN** its content matches exactly one quadrant's format (tutorials are hands-on walkthroughs, how-to guides are task-oriented numbered steps, explanations contain no tasks, references are dense factual listings)
+- **THEN** `pages/` contains only `index.adoc` and `toc.adoc` at its root, and every subdocument matches the single Diataxis quadrant format of its `{why,what,how}/<quadrant>/` directory
 
 #### Scenario: Mixed-quadrant source content is split
-- **WHEN** existing content mixes quadrants in a single page (e.g. usage steps followed by concept definitions)
-- **THEN** the skill splits it into separate pages, one per quadrant, preserving all information
+- **WHEN** content mixes Diataxis quadrants or blends distinct audience personas in a single page
+- **THEN** the skill splits it into separate single-quadrant, persona-specific pages and extracts shared prose into `docs/modules/ROOT/partials/`
 
 ### Requirement: C4 diagram synchronization
-Architecture diagrams SHALL be defined as Structurizr DSL following the C4 model at context and container levels only (no component level), stored in `src/site/diagrams/workspace.dsl`, and compiled to SVG files under `src/site/resources/diagrams/`. The skill SHALL update the DSL when a change alters the architecture (new building block, removed component, changed relationship) and re-render all SVGs whenever the DSL changes.
+Architecture diagrams SHALL be defined as Structurizr DSL following the C4 model at context and container levels only (no component level), stored in `docs/diagrams/workspace.dsl`, and compiled to SVG files under `docs/modules/ROOT/images/diagrams/`. The skill SHALL update the DSL when a change alters platform architecture and re-render all SVGs whenever the DSL changes.
 
 #### Scenario: Architecture change updates the model
 - **WHEN** a change adds or removes a platform building block (e.g. a new role introducing a new service)
-- **THEN** the workspace.dsl is updated to reflect it at the appropriate C4 level and all SVGs are re-rendered from the DSL
+- **THEN** `docs/diagrams/workspace.dsl` is updated at the appropriate C4 level and all SVGs under `docs/modules/ROOT/images/diagrams/` are re-rendered
 
 #### Scenario: Non-architecture change leaves diagrams untouched
 - **WHEN** a change does not alter platform architecture (e.g. variable default changes only)
-- **THEN** workspace.dsl and rendered SVGs remain unchanged
+- **THEN** `docs/diagrams/workspace.dsl` and rendered SVGs remain unchanged
 
 ### Requirement: Quality gates on every run
-After applying any documentation update, the skill SHALL verify that `./mvnw site` completes successfully (validating asciidoc syntax and image references), that all auto-generated markers are balanced, and that no personal details (personal usernames, absolute home-directory paths) are present in updated pages.
+After applying any documentation update, the skill SHALL verify that `npm run docs:build` completes successfully (validating AsciiDoc syntax and Antora `xref:`/`partial$`/`image::` resolution), that `pages/` roots contain only `index.adoc` and `toc.adoc`, that all auto-generated markers are balanced, and that no personal details appear in `docs/` or `ansible/roles/tcharl.*/docs/`.
 
 #### Scenario: Build validation fails
-- **WHEN** an edit introduces invalid asciidoc or a broken image reference
-- **THEN** the skill detects the failure via `./mvnw site`, fixes the offending page, and re-runs until the build passes before reporting completion
+- **WHEN** an edit introduces invalid AsciiDoc, an unresolved Antora `xref:` or `partial$`, or a broken image reference
+- **THEN** the skill detects the failure via `npm run docs:build`, fixes the offending file, and re-runs until the build passes before reporting completion
 
 #### Scenario: Personal details are scrubbed
-- **WHEN** updated content would contain personal usernames or absolute home-directory paths (e.g. `/Users/<name>/...`)
-- **THEN** they are replaced with generic placeholders (e.g. `<your-user>`, `~/.ssh/...`) before the run is reported complete
+- **WHEN** updated content would contain personal usernames, personal emails, or `/Users/<name>/...` paths
+- **THEN** they are replaced with generic placeholders (`<your-user>`, `<local-user>`, `<ipa-user>`, `~/.ssh/id_osgiliath`) before the run is reported complete

@@ -9,11 +9,11 @@
 !.idea/vcs.xml
 !ansible/roles/tcharl.postgresql/.idea/*.iml
 !ansible/role-templates/*/.idea/*.iml
-target/
 venv
-pom.xml.releaseBackup
-release.properties
 ansible/roles/community
 ansible/roles/community-collections
 ansible/.vagrant
 .opencode/node_modules
+node_modules/
+build/
+.cache/

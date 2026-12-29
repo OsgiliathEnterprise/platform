@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+{{> head}}
+  </head>
+  <body class="osg-body status-404">
+{{> header}}
+    <div class="osg-shell osg-shell-404">
+      <main class="osg-main">
+        <article class="doc osg-doc-404">
+          <div class="osg-badge-row"><span class="osg-pill quad-reference">404 · NOT FOUND</span></div>
+          <h1>Page Not Found</h1>
+          <p class="lead">The documentation page you requested has moved or does not exist in this Antora build.</p>
+          <p><a class="osg-btn-primary" href="{{{or site.homeUrl siteRootPath}}}">Return to Platform User Story →</a></p>
+        </article>
+      </main>
+    </div>
+{{> footer}}
+  </body>
+</html>

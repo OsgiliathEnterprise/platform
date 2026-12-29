@@ -1,0 +1,1 @@
+**{{ description }} (`{{ namespace }}.{{ name }}`)** — declarative Ansible role for the Osgiliath Platform.

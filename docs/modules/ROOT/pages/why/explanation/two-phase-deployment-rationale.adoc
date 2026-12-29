@@ -1,0 +1,23 @@
+= Why Two Deployment Phases & Strict Role Ordering?
+:description: Understand why Osgiliath splits bare-metal provisioning from fleet configuration and enforces safety-first role ordering.
+:keywords: two phase ansible provisioning, fail2ban before firewall, bridged vm dhcp, osgiliath architecture rationale
+
+[.lead]
+Splitting bare-metal provisioning (`osgiliath-provision.yml`) from full-fleet configuration (`osgiliath-configure.yml`) solves both a networking chicken-and-egg problem and a host-hardening safety requirement.
+
+== Solving the Bridged-VM Identity Chicken-and-Egg
+
+Osgiliath runs FreeIPA (`idm`), Kubernetes control plane (`master`), and worker VMs (`node1`, `node2`) as first-class citizens on a bridged LAN interface (`bridge_enp5s0`) alongside physical edge nodes (`rpi1`, `rpi2`, `rpi3`):
+
+1. **Phase 1 (`osgiliath-provision.yml`)** targets only the bare-metal `host` (`ansible/inventories/provision-vms`), carving LVM storage pools, creating a local emergency administrator account, hardening SSH, configuring bridge firewalling, and booting the guest VMs.
+2. **Router Static DHCP Intermission** assigns deterministic IP reservations to the newly booted VM MAC addresses on your LAN router so IPs remain immutable before identity certificates and DNS records are minted.
+3. **Phase 2 (`osgiliath-configure.yml`)** targets the entire fleet (`ansible/inventories/configure-vms`), installing FreeIPA, enrolling every host, publishing forward and reverse DNS records, mounting Kerberos NFS shares, bootstrapping Kubernetes + Istio, and exposing public HTTPS endpoints via `rpi3`.
+
+== Why Role Order Inside Each Phase Matters
+
+Within both playbooks, role sequence enforces zero-lockout defense in depth:
+
+* **`ansible_volumes` before `virtualization` & `nfs_server`:** Thin pools and XFS logical volumes exist before VM images or NFS exports consume disk space, isolating workload growth from the root OS partition.
+* **`ansible_localuser` before `fail2ban`:** Guarantees a `wheel` administrator account with SSH public keys is present before password authentication is disabled.
+* **`fail2ban` before `ansible_routing`:** Locks down `sshd` (`PasswordAuthentication no`, `ChallengeResponseAuthentication no`) and starts brute-force log jails *before* `firewalld` binds external NICs, enables masquerading, or opens forwarded ports.
+* **`freeipa_server` → `ansible_securehost` → `ansible_nameserver` → `nfs` / `orchestration`:** Establishes the realm's Kerberos KDC, CA trust anchor, and authoritative DNS A/PTR records before Kerberos NFS mounts, FreeIPA-signed Kubernetes API certificates, or ACME DNS-01 `cert-manager` issuers depend on them.

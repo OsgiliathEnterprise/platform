@@ -1,0 +1,28 @@
+= {{ namespace }}.{{ name }}
+:description: Antora documentation fragment for the {{ namespace }}.{{ name }} Ansible role ({{ description }}).
+
+[.lead]
+include::partial$pitch.adoc[]
+
+== Why — Value & Rationale
+
+See xref:why/explanation/added-value.adoc[Added Value & Rationale].
+
+== What — Illustrated Architecture
+
+image::architecture.svg[{{ namespace }}.{{ name }} architecture]
+
+See xref:what/explanation/architecture.adoc[Role Architecture].
+
+== How — Configuration & Usage
+
+[source,yaml]
+----
+- name: Apply {{ namespace }}.{{ name }}
+  hosts: all
+  roles:
+    - role: {{ namespace }}.{{ name }}
+----
+
+* Variables: xref:how/reference/role-variables.adoc[Role Variables Reference]
+* Full index: xref:toc.adoc[Fragment Table of Contents]

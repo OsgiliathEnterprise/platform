@@ -1,0 +1,10 @@
+name: platform
+title: Osgiliath Platform
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    page-story-phase: overview
+    page-story-order: '0'
+    page-story-step: '0'

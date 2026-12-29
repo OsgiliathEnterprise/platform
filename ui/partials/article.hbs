@@ -1,0 +1,80 @@
+<article class="doc">
+  {{#if page.component}}
+  <nav class="osg-breadcrumbs" aria-label="Breadcrumb">
+    {{#if site.components.platform}}
+    {{#unless (eq page.component.name 'platform')}}
+    <a href="{{{relativize site.components.platform.latest.url}}}">Platform Story</a>
+    <span class="osg-crumb-sep" aria-hidden="true">▸</span>
+    {{/unless}}
+    {{/if}}
+    <a href="{{{relativize page.component.latest.url}}}">{{page.component.title}}</a>
+    {{#each page.breadcrumbs}}
+    {{#unless (eq this.url @root.page.component.latest.url)}}
+    <span class="osg-crumb-sep" aria-hidden="true">▸</span>
+    {{#if this.url}}
+    <a href="{{#if (eq this.urlType 'internal')}}{{{relativize this.url}}}{{else}}{{{this.url}}}{{/if}}">{{{this.content}}}</a>
+    {{else}}
+    <span>{{{this.content}}}</span>
+    {{/if}}
+    {{/unless}}
+    {{/each}}
+  </nav>
+  {{/if}}
+
+  {{#with (pageBadges page)}}
+  {{#if this.length}}
+  <div class="osg-badge-row">
+    {{#each this}}
+    <span class="osg-pill {{this.kind}}">{{this.label}}</span>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{/with}}
+
+  {{#if page.title}}
+  <h1 class="page">{{{page.title}}}</h1>
+  {{/if}}
+
+  <div class="osg-doc-content">
+{{{page.contents}}}
+  </div>
+
+  {{#if (or page.previous page.next)}}
+  <nav class="osg-page-pagination" aria-label="Fragment article navigation">
+    {{#with page.previous}}
+    <a class="osg-page-nav prev" href="{{#if (eq this.urlType 'internal')}}{{{relativize this.url}}}{{else}}{{{this.url}}}{{/if}}">
+      <span class="osg-nav-eyebrow">← Previous in {{@root.page.component.title}}</span>
+      <span class="osg-nav-target">{{{this.content}}}</span>
+    </a>
+    {{/with}}
+    {{#with page.next}}
+    <a class="osg-page-nav next" href="{{#if (eq this.urlType 'internal')}}{{{relativize this.url}}}{{else}}{{{this.url}}}{{/if}}">
+      <span class="osg-nav-eyebrow">Next in {{@root.page.component.title}} →</span>
+      <span class="osg-nav-target">{{{this.content}}}</span>
+    </a>
+    {{/with}}
+  </nav>
+  {{/if}}
+
+  {{#with (storyNeighbors site.components page.component.name)}}
+  {{#if (or this.prev this.next)}}
+  <nav class="osg-story-pagination" aria-label="Platform user story progression">
+    <div class="osg-story-pagination-label">Platform Deployment Story Progression</div>
+    <div class="osg-story-pagination-grid">
+      {{#with this.prev}}
+      <a class="osg-story-card prev" href="{{{relativize this.url}}}">
+        <span class="osg-nav-eyebrow">← Previous Lifecycle Step{{#if (not (eq this.step '0'))}} ({{this.step}}){{/if}}</span>
+        <span class="osg-nav-target">{{this.title}}</span>
+      </a>
+      {{/with}}
+      {{#with this.next}}
+      <a class="osg-story-card next" href="{{{relativize this.url}}}">
+        <span class="osg-nav-eyebrow">Next Lifecycle Step{{#if (not (eq this.step '0'))}} ({{this.step}}){{/if}} →</span>
+        <span class="osg-nav-target">{{this.title}}</span>
+      </a>
+      {{/with}}
+    </div>
+  </nav>
+  {{/if}}
+  {{/with}}
+</article>

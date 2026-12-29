@@ -1,0 +1,11 @@
+= Role Architecture (`{{ namespace }}.{{ name }}`)
+:description: Runtime components, files, and dependencies managed by {{ namespace }}.{{ name }}.
+
+[.lead]
+Architectural overview of `{{ namespace }}.{{ name }}`.
+
+image::architecture.svg[{{ namespace }}.{{ name }} architecture]
+
+== Components & Task Flow
+
+`tasks/main.yml` executes prerequisites, dependent roles, domain tasks, and post-convergence assertions.

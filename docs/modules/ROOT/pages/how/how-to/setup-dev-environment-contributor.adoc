@@ -1,0 +1,45 @@
+= Set Up the Development Environment
+:page-persona: contributor
+:description: How to configure your macOS, Linux, or Windows workstation with Python, uv, tox, Vagrant, and Node.js to contribute to Osgiliath roles and Antora docs.
+:keywords: osgiliath contributor setup, uv tox molecule, antora docs build
+
+[.lead]
+This guide shows how to prepare a macOS, Linux, or Windows workstation to develop Ansible roles, run Molecule tests, and build the aggregated Antora documentation site.
+
+== Prerequisites
+
+* A workstation running macOS, Linux, or Windows.
+* Git with SSH access to GitHub (`git clone --recurse-submodules`).
+
+== Steps
+
+. Install **Python 3.11+** (3.13 recommended for `uv` role test execution) and **uv**:
++
+[source,bash]
+----
+curl -LsSf https://astral.sh/uv/install.sh | sh
+pip3 install tox
+----
++
+. Install your host OS virtualization / container backend for Molecule testing:
+  * **macOS:** Vagrant + Parallels Desktop (`parallels` scenario) and/or Podman.
+  * **Linux:** Vagrant + `libvirt`/QEMU (`kvm` scenario) and/or Podman.
+  * **Windows:** Vagrant + VirtualBox (`default` scenario).
+. Install **Node.js 20+** and install root Antora documentation dependencies:
++
+[source,bash]
+----
+npm install
+----
++
+. Run `./configure` (or `./configure-mac` on macOS) to initialize local Ansible collections and roles.
+
+== Verification
+
+Confirm `uv` and the Antora documentation site build succeed locally:
+
+[source,bash]
+----
+uv --version
+npm run docs:build
+----

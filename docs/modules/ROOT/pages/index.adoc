@@ -1,0 +1,167 @@
+= Osgiliath Platform — End-to-End User Story
+:description: Deploy a complete, zero-trust self-hosted platform (libvirt VMs, FreeIPA, Kerberos NFS, Kubernetes, Istio mTLS, cert-manager, and Let's Encrypt reverse proxy) in exact dependency order.
+:keywords: self-hosted kubernetes, ansible homelab, freeipa kerberos nfs, istio service mesh, cert-manager freeipa acme, nginx-proxy letsencrypt, libvirt kvm automation, osgiliath platform
+
+[.hero-banner]
+--
+== Ship your own zero-trust private cloud in two Ansible commands
+
+include::partial$pitch.adoc[]
+
+xref:how/tutorial/first-platform-deployment-user.adoc[Start First Deployment →]
+xref:how/tutorial/deploy-kubernetes-workload-user.adoc[Deploy a Kubernetes App →]
+xref:what/explanation/c4-platform-architecture.adoc[Explore C4 Architecture]
+--
+
+== Why — A Cohesive Self-Hosted Information System
+
+Modern self-hosting often forces an uncomfortable choice between fragile single-node Docker scripts and heavyweight cloud sprawl. Osgiliath bridges that gap on a compact hardware footprint (`host` bare-metal server + `rpi2` SSH bastion + `rpi3` HTTPS ingress):
+
+[.card-grid]
+====
+[.doc-card]
+.Zero-Trust Identity & DNS
+Centralized **FreeIPA** (LDAP, Kerberos KDC, internal PKI/KRA, authoritative DNS) with SSH key/Kerberos login, `su`/`sudo` elevation, and automated `fail2ban` brute-force shielding.
+
+[.doc-card]
+.Kubernetes + Istio Strict mTLS
+A `kubeadm` + Calico cluster wired to **Istio** (`PeerAuthentication: STRICT`) with Calico **Dikastes** application-layer policies and automated **FreeIPA ACME `cert-manager`** TLS.
+
+[.doc-card]
+.Automated Storage & Kerberos NFS
+LVM volume groups and auto-extending thin pools exported over **NFSv4** (`sec=krb5p` or CSI) with FreeIPA `autofs` automounts and SSSD ticket auto-renewal.
+
+[.doc-card]
+.One-Line HTTPS Reverse Proxy
+Edge `nginx-proxy` + `acme-companion` + `socat` on `rpi3` with automatic **Let's Encrypt** certificates, upstream FreeIPA CA verification, mTLS Kubernetes API exposure, and Cockpit web admin.
+====
+
+== What — Illustrated Platform Topology
+
+image::diagrams/structurizr-Containers.svg[Osgiliath Platform C4 Container Architecture]
+
+* Deep dive into the diagrams: xref:what/explanation/c4-platform-architecture.adoc[C4 System Context & Container Architecture]
+* Full machine-by-machine inventory breakdown: xref:what/explanation/reference-topology-and-roles.adoc[Reference Topology & Role Value Map]
+
+== How — The Deployment User Story (In True Execution Order)
+
+Osgiliath splits deployment into **two ordered playbooks** (xref:why/explanation/two-phase-deployment-rationale.adoc[Why two deployment phases?]) so every security, storage, and networking prerequisite is in place before dependent services start.
+
+=== Act 0 — Base Images & Workstation Setup
+
+Prepare your workstation (`git clone --recurse-submodules`, `./configure` or `./configure-mac`) and base OS images (xref:what/reference/packer-boxes.adoc[Packer Base Boxes]).
+
+=== Act 1 — Phase 1: Bare-Metal Provisioning (`osgiliath-provision.yml`)
+
+Targets only the bare-metal hypervisor (`ansible/inventories/provision-vms`) before any guest VMs exist, in strict safety order:
+
+[.story-step]
+.Step 1.1 — Carve Storage Pools
+include::volumes:ROOT:partial$pitch.adoc[]
+xref:volumes::index.adoc[Explore Storage Pools →]
+
+[.story-step]
+.Step 1.2 — Bootstrap the Emergency SSH User
+include::localuser:ROOT:partial$pitch.adoc[]
+xref:localuser::index.adoc[Explore Local User Bootstrap →]
+
+[.story-step]
+.Step 1.3 — Harden SSH & Activate Brute-Force Jails Before Opening the Network
+include::fail2ban:ROOT:partial$pitch.adoc[]
+xref:fail2ban::index.adoc[Explore Fail2ban Fragment →]
+
+[.story-step]
+.Step 1.4 — Open Declarative Firewall Zones, Bridges & NAT Routing
+include::routing:ROOT:partial$pitch.adoc[]
+xref:routing::index.adoc[Explore Firewall & Routing Fragment →]
+
+[.story-step]
+.Step 1.5 — Tune the Libvirt Hypervisor
+include::virtualization:ROOT:partial$pitch.adoc[]
+xref:virtualization::index.adoc[Explore Libvirt Hypervisor →]
+
+[.story-step]
+.Step 1.6 — Boot Guest VMs onto the Bridged LAN
+include::virtualization-guest:ROOT:partial$pitch.adoc[]
+xref:virtualization-guest::index.adoc[Explore Guest VM Provisioning →]
+
+[.story-step]
+.Step 1.7 — Provision the Host Container Engine
+include::containerization:ROOT:partial$pitch.adoc[]
+xref:containerization::index.adoc[Explore Container Runtime →]
+
+=== Intermission — Static DHCP Leases on Your LAN Router
+
+Pin static DHCP leases on your router for the newly booted bridged VMs (`idm`, `master`, `node1`, `node2`) and edge SBCs (`rpi1`, `rpi2`, `rpi3`) so FreeIPA DNS records, Kerberos principals, and Kubernetes TLS SANs never drift.
+
+=== Act 2 — Phase 2: Fleet Configuration (`osgiliath-configure.yml`)
+
+Targets the complete fleet (`ansible/inventories/configure-vms`) in dependency order:
+
+[.story-step]
+.Step 2.1 — Converge the Fleet Baseline
+include::hostname:ROOT:partial$pitch.adoc[]
+xref:hostname::index.adoc[Explore Fleet Hostnames →] Fail2ban and routing remain active from Phase 1.
+
+[.story-step]
+.Step 2.2–2.3 — Bootstrap Identity and Directory Users
+include::freeipa-server:ROOT:partial$pitch.adoc[]
+xref:freeipa-server::index.adoc[Explore FreeIPA Identity Server →]
+include::users:ROOT:partial$pitch.adoc[]
+xref:users::index.adoc[Explore Directory Users & Groups →]
+
+[.story-step]
+.Step 2.4–2.5 — Enroll Hosts and Publish Internal DNS
+include::securehost:ROOT:partial$pitch.adoc[]
+xref:securehost::index.adoc[Explore FreeIPA Host Enrollment →]
+include::nameserver:ROOT:partial$pitch.adoc[]
+xref:nameserver::index.adoc[Explore Internal DNS & PTR →]
+
+[.story-step]
+.Step 2.6–2.7 — Export Kerberos NFS and Configure Autofs
+include::nfs-server:ROOT:partial$pitch.adoc[]
+xref:nfs-server::index.adoc[Explore Kerberos NFS Server →]
+include::nfs-client:ROOT:partial$pitch.adoc[]
+xref:nfs-client::index.adoc[Explore NFS & Autofs Mounts →]
+
+[.story-step]
+.Step 2.8–2.9 — Bootstrap Kubernetes and Cluster CLI Tooling
+include::orchestration:ROOT:partial$pitch.adoc[]
+xref:orchestration::index.adoc[Explore Kubernetes Cluster →]
+include::orchestration-cli:ROOT:partial$pitch.adoc[]
+xref:orchestration-cli::index.adoc[Explore Helm & Cluster CLI →]
+
+[.story-step]
+.Step 2.10–2.11 — Automate PKI and Deploy Strict mTLS Mesh
+include::kube-certmanager:ROOT:partial$pitch.adoc[]
+xref:kube-certmanager::index.adoc[Explore FreeIPA ACME cert-manager →]
+include::servicemesh:ROOT:partial$pitch.adoc[]
+xref:servicemesh::index.adoc[Explore Istio Strict mTLS Mesh →]
+
+[.story-step]
+.Step 2.12–2.13 — Expose HTTPS Ingress and the Web Console
+include::reverse-proxy:ROOT:partial$pitch.adoc[]
+xref:reverse-proxy::index.adoc[Explore Let's Encrypt Reverse Proxy →]
+include::fedora-cockpit:ROOT:partial$pitch.adoc[]
+xref:fedora-cockpit::index.adoc[Explore Cockpit Web Console →]
+
+=== Act 3 — Day-2 Workloads, Optional Fragments & Contributing
+
+[.story-step]
+.Step 3.1 — Provision PostgreSQL Datasources
+include::postgresql:ROOT:partial$pitch.adoc[]
+xref:postgresql::index.adoc[Explore PostgreSQL Datasources →]
+
+[.story-step]
+.Step 3.2 — Deploy Ceph Object and File Storage
+include::ceph:ROOT:partial$pitch.adoc[]
+xref:ceph::index.adoc[Explore Ceph Distributed Storage →]
+
+[.story-step]
+.Step 3.3 — Add Static Hosts Entries
+include::etchost-append:ROOT:partial$pitch.adoc[]
+xref:etchost-append::index.adoc[Explore Static Hosts Entries →]
+
+* Follow xref:how/tutorial/first-platform-deployment-user.adoc[First deployment of the platform] and xref:how/tutorial/deploy-kubernetes-workload-user.adoc[Deploy a workload on Kubernetes].
+* Browse every role and article in the xref:toc.adoc[Master Table of Contents] or xref:what/reference/role-catalog.adoc[Role Catalog].
+* Extend the platform using xref:how/how-to/setup-dev-environment-contributor.adoc[Contributor Guides] and xref:how/reference/coding-best-practices-contributor.adoc[Monorepo Best Practices].

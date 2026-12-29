@@ -1,0 +1,44 @@
+= Create & Scaffold a New Ansible Role
+:page-persona: contributor
+:description: How to scaffold a new VM-tested or Podman-tested Ansible role (complete with Antora docs fragment) using ansible/role-templates/create_role.py.
+:keywords: create ansible role, create_role.py, molecule role template, antora role fragment
+
+[.lead]
+This guide shows how to scaffold a new Osgiliath Ansible role under `ansible/roles/tcharl.<name>/` with full `uv`/Tox/Molecule testing and an initial `docs/` Antora documentation fragment.
+
+== Prerequisites
+
+* Workstation configured per xref:how/how-to/setup-dev-environment-contributor.adoc[Set Up the Development Environment].
+
+== Steps
+
+. Choose the delivery template variant matching the role's runtime footprint:
+  * `vm` — Vagrant multi-hypervisor scenarios (`parallels`, `kvm`, `default`) for kernel, hypervisor, FreeIPA, NFS, or Kubernetes roles.
+  * `podman` — Privileged systemd container (`/sbin/init`) for fast daemon/config roles.
+. Instantiate the role from `ansible/role-templates/`:
++
+[source,bash]
+----
+cd ansible/role-templates
+uv run --with jinja2 create_role.py \
+  --template podman \
+  --name my_new_role \
+  --description "Concise description of what the role configures"
+----
++
+*(Legacy fallback for bare upstream scaffolding: `molecule init role <name> --driver-name vagrant --verifier-name testinfra`, though `create_role.py` is the canonical Osgiliath generator.)*
+. Complete the role's tasks, defaults, Molecule assertions, and `docs/` Antora fragment (`partials/pitch.adoc`, `images/architecture.svg`, `pages/index.adoc`, `pages/toc.adoc`, and `{why,what,how}/` Diataxis subdocuments).
+. Register the new role's `docs/` source in root `antora-playbook.yml` and link it in the `platform` User Story.
+
+== Verification
+
+Lock Python dependencies, run linters, and build the Antora documentation site:
+
+[source,bash]
+----
+cd ansible/roles/tcharl.my_new_role
+uv tool run --python 3.13 --with tox tox -e pipdep
+uv tool run --python 3.13 --with tox tox -e lint
+cd ../../..
+npm run docs:build
+----

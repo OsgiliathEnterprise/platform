@@ -1,0 +1,14 @@
+= Table of Contents — {{ namespace }}.{{ name }}
+:description: Complete Diataxis index for {{ namespace }}.{{ name }} organized by Why, What, and How.
+
+== Why
+
+* **Explanation:** xref:why/explanation/added-value.adoc[Added Value & Rationale]
+
+== What
+
+* **Explanation:** xref:what/explanation/architecture.adoc[Role Architecture]
+
+== How
+
+* **Reference:** xref:how/reference/role-variables.adoc[Role Variables Reference]

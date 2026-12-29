@@ -5,8 +5,8 @@
 # (The standard CLI release has no direct svg/png format; DOT + Graphviz is the supported path.)
 #
 # Defaults (design D4):
-#   DSL source : <repo-root>/src/site/diagrams/workspace.dsl
-#   SVG output : <repo-root>/src/site/resources/diagrams/
+#   DSL source : <repo-root>/docs/diagrams/workspace.dsl
+#   SVG output : <repo-root>/docs/modules/ROOT/images/diagrams/
 #
 # Usage: render-diagrams.sh [dsl-path] [output-dir]
 # Env:   STRUCTURIZR_CLI — path to the CLI executable (default: `structurizr-cli` on PATH)
@@ -16,8 +16,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 
-DSL_PATH="${1:-$REPO_ROOT/src/site/diagrams/workspace.dsl}"
-OUT_DIR="${2:-$REPO_ROOT/src/site/resources/diagrams}"
+DSL_PATH="${1:-$REPO_ROOT/docs/diagrams/workspace.dsl}"
+OUT_DIR="${2:-$REPO_ROOT/docs/modules/ROOT/images/diagrams}"
 
 # --- graceful no-op when the DSL does not exist yet ----------------------------
 

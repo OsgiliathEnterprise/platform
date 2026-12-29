@@ -1,0 +1,57 @@
+= Master Table of Contents — Osgiliath Platform
+:description: Complete index of Osgiliath Platform documentation organized by Why, What, How, Diataxis quadrant, persona, and role fragments.
+
+[.lead]
+Every page in Osgiliath belongs to a clear intent (**Why**, **What**, **How**) and a single **Diataxis** quadrant, with dedicated pages per persona (`user`, `admin`, `architect`, `contributor`).
+
+== Why — Platform Rationale
+
+* **Explanation:** xref:why/explanation/two-phase-deployment-rationale.adoc[Why Two Deployment Phases & Strict Role Ordering?]
+
+== What — Platform Architecture & Catalogs
+
+* **Explanation:** xref:what/explanation/c4-platform-architecture.adoc[C4 System Context & Container Architecture]
+* **Explanation:** xref:what/explanation/reference-topology-and-roles.adoc[Reference Topology, Inventories & Role Value Map]
+* **Reference:** xref:what/reference/packer-boxes.adoc[Packer Base Boxes & Hypervisor Matrix]
+* **Reference:** xref:what/reference/role-catalog.adoc[Ansible Role Catalog]
+* **Reference:** xref:what/reference/repository-layout.adoc[Repository Directory Layout]
+
+== How — End-to-End Tutorials & Playbooks
+
+* **Tutorial (End User):** xref:how/tutorial/first-platform-deployment-user.adoc[First Deployment of the Platform]
+* **Tutorial (End User):** xref:how/tutorial/deploy-kubernetes-workload-user.adoc[Deploy a Workload on Kubernetes (cert-manager, Istio, Storage, Proxy)]
+* **Reference:** xref:how/reference/playbooks-catalog.adoc[Platform Playbooks Reference]
+
+== How — Contributor Guides
+
+* **How-To (Contributor):** xref:how/how-to/setup-dev-environment-contributor.adoc[Set Up the Development Environment]
+* **How-To (Contributor):** xref:how/how-to/create-role-contributor.adoc[Create & Scaffold a New Ansible Role]
+* **How-To (Contributor):** xref:how/how-to/execute-integration-tests-contributor.adoc[Execute Molecule Integration Tests]
+* **How-To (Contributor):** xref:how/how-to/publish-vagrant-boxes-contributor.adoc[Publish Vagrant Boxes]
+* **Reference (Contributor):** xref:how/reference/coding-best-practices-contributor.adoc[Coding & Monorepo Best Practices]
+
+== Role Documentation Fragments (Lifecycle Order)
+
+* **1.1 Storage Pools (LVM):** xref:volumes::index.adoc[Overview] · xref:volumes::toc.adoc[TOC]
+* **1.2 Bootstrap Local User:** xref:localuser::index.adoc[Overview] · xref:localuser::toc.adoc[TOC]
+* **1.3 Fail2ban SSH Shield:** xref:fail2ban::index.adoc[Overview] · xref:fail2ban::toc.adoc[TOC]
+* **1.4 Firewall & Routing:** xref:routing::index.adoc[Overview] · xref:routing::toc.adoc[TOC]
+* **1.5 Libvirt Hypervisor:** xref:virtualization::index.adoc[Overview] · xref:virtualization::toc.adoc[TOC]
+* **1.6 Guest VM Provisioning:** xref:virtualization-guest::index.adoc[Overview] · xref:virtualization-guest::toc.adoc[TOC]
+* **1.7 Container Runtime:** xref:containerization::index.adoc[Overview] · xref:containerization::toc.adoc[TOC]
+* **2.1 Fleet Hostnames:** xref:hostname::index.adoc[Overview] · xref:hostname::toc.adoc[TOC]
+* **2.2 FreeIPA Identity Server:** xref:freeipa-server::index.adoc[Overview] · xref:freeipa-server::toc.adoc[TOC]
+* **2.3 Directory Users & Groups:** xref:users::index.adoc[Overview] · xref:users::toc.adoc[TOC]
+* **2.4 FreeIPA Host Enrollment:** xref:securehost::index.adoc[Overview] · xref:securehost::toc.adoc[TOC]
+* **2.5 Internal DNS & PTR:** xref:nameserver::index.adoc[Overview] · xref:nameserver::toc.adoc[TOC]
+* **2.6 Kerberos NFS Server:** xref:nfs-server::index.adoc[Overview] · xref:nfs-server::toc.adoc[TOC]
+* **2.7 NFS & Autofs Mounts:** xref:nfs-client::index.adoc[Overview] · xref:nfs-client::toc.adoc[TOC]
+* **2.8 Kubernetes Cluster:** xref:orchestration::index.adoc[Overview] · xref:orchestration::toc.adoc[TOC]
+* **2.9 Helm & Cluster CLI:** xref:orchestration-cli::index.adoc[Overview] · xref:orchestration-cli::toc.adoc[TOC]
+* **2.10 FreeIPA ACME cert-manager:** xref:kube-certmanager::index.adoc[Overview] · xref:kube-certmanager::toc.adoc[TOC]
+* **2.11 Istio Strict mTLS Mesh:** xref:servicemesh::index.adoc[Overview] · xref:servicemesh::toc.adoc[TOC]
+* **2.12 Let's Encrypt Reverse Proxy:** xref:reverse-proxy::index.adoc[Overview] · xref:reverse-proxy::toc.adoc[TOC]
+* **2.13 Cockpit Web Console:** xref:fedora-cockpit::index.adoc[Overview] · xref:fedora-cockpit::toc.adoc[TOC]
+* **3.1 PostgreSQL Datasources:** xref:postgresql::index.adoc[Overview] · xref:postgresql::toc.adoc[TOC]
+* **3.2 Ceph Distributed Storage:** xref:ceph::index.adoc[Overview] · xref:ceph::toc.adoc[TOC]
+* **3.3 Static /etc/hosts Entries:** xref:etchost-append::index.adoc[Overview] · xref:etchost-append::toc.adoc[TOC]

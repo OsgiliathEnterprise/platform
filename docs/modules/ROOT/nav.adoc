@@ -1,0 +1,20 @@
+* xref:index.adoc[Platform User Story]
+* xref:toc.adoc[Master Table of Contents]
+* Why — Vision & Rationale
+** xref:why/explanation/two-phase-deployment-rationale.adoc[Why Two Deployment Phases?]
+* What — Platform Architecture
+** xref:what/explanation/c4-platform-architecture.adoc[C4 Context & Container Views]
+** xref:what/explanation/reference-topology-and-roles.adoc[Reference Topology & Role Value Map]
+** xref:what/reference/packer-boxes.adoc[Packer Base Boxes]
+** xref:what/reference/role-catalog.adoc[Role Catalog]
+** xref:what/reference/repository-layout.adoc[Repository Layout]
+* How — End-to-End Journeys
+** xref:how/tutorial/first-platform-deployment-user.adoc[First Platform Deployment (Tutorial)]
+** xref:how/tutorial/deploy-kubernetes-workload-user.adoc[Deploy a Meshed K8s Workload (Tutorial)]
+** xref:how/reference/playbooks-catalog.adoc[Playbooks Reference]
+* How — Contributor Guides
+** xref:how/how-to/setup-dev-environment-contributor.adoc[Set Up Dev Environment]
+** xref:how/how-to/create-role-contributor.adoc[Create a New Role]
+** xref:how/how-to/execute-integration-tests-contributor.adoc[Run Molecule Integration Tests]
+** xref:how/how-to/publish-vagrant-boxes-contributor.adoc[Publish Vagrant Boxes]
+** xref:how/reference/coding-best-practices-contributor.adoc[Coding & Monorepo Best Practices]

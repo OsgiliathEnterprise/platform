@@ -50,6 +50,7 @@ printf '%s\t%s\t%s\n' "role" "version" "description"
 for role_dir in "$ROLES_DIR"/tcharl.*/; do
   [ -d "$role_dir" ] || continue
   role_name="$(basename "$role_dir")"
+  [ "$role_name" = "tcharl.test_role" ] && continue
   galaxy="$role_dir/galaxy.yml"
   version=""
   description=""
@@ -60,7 +61,16 @@ for role_dir in "$ROLES_DIR"/tcharl.*/; do
   if [ -z "$description" ] && [ -f "$role_dir/README.md" ]; then
     description="$(first_line "$role_dir/README.md")"
   fi
-  printf '%s\t%s\t%s\n' "$role_name" "${version:--}" "${description:--}"
+  component=""
+  if [ -f "$role_dir/docs/antora.yml" ]; then
+    component="$(yaml_field "$role_dir/docs/antora.yml" "name")"
+  fi
+  if [ -n "$component" ]; then
+    role_ref="xref:${component}::index.adoc[\`${role_name}\`]"
+  else
+    role_ref="\`${role_name}\`"
+  fi
+  printf '%s\t%s\t%s\n' "$role_ref" "${version:--}" "${description:--}"
 done
 
 # --- per-role variable tables -------------------------------------------------
@@ -68,6 +78,7 @@ done
 for defaults in "$ROLES_DIR"/tcharl.*/defaults/main.yml; do
   [ -f "$defaults" ] || continue
   role="$(basename "$(dirname "$(dirname "$defaults")")")"
+  [ "$role" = "tcharl.test_role" ] && continue
   echo ""
   echo "== VARIABLES: $role =="
   printf '%s\t%s\t%s\n' "variable" "default" "comment"

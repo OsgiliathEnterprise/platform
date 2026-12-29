@@ -67,6 +67,9 @@
 [submodule "ansible/roles/tcharl.posgresql"]
 	path = ansible/roles/tcharl.postgresql
 	url = git@github.com:OsgiliathEnterprise/ansible-postgres.git
+[submodule "ansible/roles/tcharl.fedora_cockpit"]
+	path = ansible/roles/tcharl.fedora_cockpit
+	url = git@github.com:OsgiliathEnterprise/ansible-role-fedora-cockpit.git
 [submodule "ansible/roles/oss/tcharl.ansible_libvirt_vm"]
 	path = ansible/roles/oss/tcharl.ansible_libvirt_vm
 	url = git@github.com:OsgiliathEnterprise/ansible-role-libvirt-vm.git
@@ -76,3 +79,9 @@
 [submodule "ansible/roles/oss/tcharl.kubernetes"]
 	path = ansible/roles/oss/tcharl.kubernetes
 	url = git@github.com:OsgiliathEnterprise/ansible-role-kubernetes.git
+[submodule "ansible/vagrant/vagrant-cachier"]
+	path = ansible/vagrant/vagrant-cachier
+	url = git@github.com:fgrehm/vagrant-cachier.git
+[submodule "docker-compose/mailcow-dockerized"]
+	path = docker-compose/mailcow-dockerized
+	url = git@github.com:OsgiliathEnterprise/mailcow-dockerized.git

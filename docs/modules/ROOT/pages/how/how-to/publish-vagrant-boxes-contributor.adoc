@@ -1,0 +1,38 @@
+= Publish Vagrant Boxes
+:page-persona: contributor
+:description: How to publish custom Packer-built Vagrant boxes to Vagrant Cloud for Osgiliath Molecule test scenarios.
+:keywords: vagrant cloud publish, packer box upload, osgiliath vagrant boxes
+
+[.lead]
+This guide shows how to publish Packer-built Vagrant boxes (xref:what/reference/packer-boxes.adoc[Packer Base Boxes]) to Vagrant Cloud so Molecule test scenarios can pull them cleanly.
+
+== Prerequisites
+
+* A built box archive (`./BUILT_BOX.PROVIDER.box`).
+* An organization namespace on https://www.vagrantup.com/[Vagrant Cloud].
+
+== Steps
+
+. Authenticate to Vagrant Cloud from your terminal:
++
+[source,bash]
+----
+vagrant login
+----
++
+. Create the box entry and publish the provider artifact under your organization namespace:
++
+[source,bash]
+----
+vagrant cloud box create ORGANIZATION/BOX-NAME
+vagrant cloud publish ORGANIZATION/BOX-NAME BOX_VERSION PROVIDER ./BUILT_BOX.PROVIDER.box
+----
+
+== Verification
+
+Confirm the published box version resolves from Vagrant:
+
+[source,bash]
+----
+vagrant box list
+----

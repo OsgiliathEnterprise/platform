@@ -1,0 +1,24 @@
+= C4 System Context & Container Architecture
+:page-persona: architect
+:description: C4 System Context and Container diagrams compiled from Structurizr DSL showing how developer workstations, edge proxies, VMs, FreeIPA, NFS, and Kubernetes interact.
+:keywords: c4 architecture diagrams, structurizr dsl, osgiliath system context, osgiliath containers
+
+[.lead]
+This page presents the platform's C4 System Context and Container diagrams compiled from `docs/diagrams/workspace.dsl` and maps each container to its owning documentation fragment.
+
+== System Context (C4 Level 1)
+
+image::diagrams/structurizr-SystemContext.svg[Osgiliath Platform — C4 System Context]
+
+The developer or operator workstation consumes the platform over SSH (via the `rpi2` jump host) and HTTPS/`kubectl` (via the `rpi3` reverse proxy on `:443`), while package and container image pulls egress to the internet.
+
+== Containers on the Platform Fleet (C4 Level 2)
+
+image::diagrams/structurizr-Containers.svg[Osgiliath Platform — C4 Containers]
+
+== Building Block Map
+
+* **Base OS Images:** xref:what/reference/packer-boxes.adoc[Packer Base Boxes]
+* **Security & Network Perimeter:** xref:fail2ban::index.adoc[Fail2ban SSH Shield] · xref:routing::index.adoc[Firewall & Routing]
+* **Complete Machine & Role Matrix:** xref:what/explanation/reference-topology-and-roles.adoc[Reference Topology & Role Value Map]
+* **Full Role Inventory:** xref:what/reference/role-catalog.adoc[Ansible Role Catalog]

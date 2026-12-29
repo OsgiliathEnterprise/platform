@@ -1,0 +1,52 @@
+= Execute Molecule Integration Tests
+:page-persona: contributor
+:description: How to run Molecule integration, verify, and idempotency tests on Osgiliath Ansible roles using uv and tox across Parallels, KVM, VirtualBox, or Podman.
+:keywords: molecule integration tests, uv tox converge-monorepo, verify-monorepo, nektos act
+
+[.lead]
+This guide shows how to execute Molecule integration tests against any Ansible role in `ansible/roles/tcharl.*` on your workstation.
+
+== Prerequisites
+
+* Python + `uv` + `tox` installed (xref:how/how-to/setup-dev-environment-contributor.adoc[Set Up the Development Environment]).
+* Vagrant + hypervisor matching your host OS (`parallels` on macOS, `kvm` on Linux, `default` VirtualBox on Windows) or Podman for container-tested roles.
+
+== Steps
+
+. Enter the target role directory and lock Python requirement files if needed:
++
+[source,bash]
+----
+cd ansible/roles/tcharl.<role>
+uv tool run --python 3.13 --with tox tox -e pipdep
+----
++
+. Select the scenario matching your host OS (`<tech>`: `parallels` on macOS, `kvm` on Linux, `default` on Windows) and execute the monorepo test lifecycle (which resolves sibling roles directly from `ansible/roles/` rather than released Galaxy versions):
++
+[source,bash]
+----
+uv tool run --python 3.13 --with tox tox -e destroy -- --scenario-name=<tech>
+uv tool run --python 3.13 --with tox tox -e converge-monorepo -- --scenario-name=<tech>
+uv tool run --python 3.13 --with tox tox -e verify-monorepo -- --scenario-name=<tech>
+uv tool run --python 3.13 --with tox tox -e idempotence-monorepo -- --scenario-name=<tech>
+----
++
+*(For standalone single-command runs: `tox -e test-exec -- --scenario-name <tech>`.)*
+. Always tear down running Molecule VMs once verification is green:
++
+[source,bash]
+----
+uv tool run --python 3.13 --with tox tox -e destroy -- --scenario-name=<tech>
+----
+
+TIP: Write or update your `testinfra` verification test before implementing task changes so you observe it fail first, confirming the assertion exercises real system state.
+
+== Verification & Local CI Pipelines
+
+You can also validate GitHub Actions workflows locally before pushing using https://github.com/nektos/act[act]:
+
+[source,bash]
+----
+act list
+act <action>
+----

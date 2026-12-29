@@ -1,0 +1,9 @@
+= Added Value & Rationale (`{{ namespace }}.{{ name }}`)
+:description: Why {{ namespace }}.{{ name }} exists in the Osgiliath Platform and what value it provides on target hosts.
+
+[.lead]
+include::partial$pitch.adoc[]
+
+== Problem Addressed
+
+Document the operational problem solved by `{{ namespace }}.{{ name }}` and where it fits in the platform deployment sequence.

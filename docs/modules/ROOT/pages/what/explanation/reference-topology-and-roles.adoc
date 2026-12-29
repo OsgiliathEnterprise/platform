@@ -1,0 +1,298 @@
+= Reference Topology, Inventories & Role Value Map
+:description: Understand the Osgiliath reference inventory (provision-vms and configure-vms) and the concrete added value of all 23+ Ansible roles on each machine.
+:keywords: osgiliath topology, ansible inventory example, role value map, homelab architecture, libvirt freeipa kubernetes istio
+
+[.lead]
+This explanation maps the reference Osgiliath hardware and VM topology (`ansible/inventories/provision-vms` and `ansible/inventories/configure-vms`) and details the concrete added value of every Ansible role deployed on each machine.
+
+For a hands-on deployment walkthrough, follow xref:how/tutorial/first-platform-deployment-user.adoc[First deployment of the platform]. For C4 diagrams, see xref:what/explanation/c4-platform-architecture.adoc[C4 System Context & Container Architecture].
+
+== Reference Topology (Example Inventory)
+
+Osgiliath runs a complete, self-hosted information system on one bare-metal virtualization server backed by small Raspberry Pi edge nodes for jump-host isolation and HTTPS ingress:
+
+[cols="1,2,2,3",options="header"]
+|===
+|Machine |Type |Inventory groups |Purpose
+
+|`host` (`host.internal.osgiliath.net`)
+|Bare-metal server
+|`osgiliath`, `hostmachines`, `vmhost`, `datastore`, `containerization`, `cockpit`, `cockpit_endpoint`, `ipaclients`
+|Hypervisor (libvirt/QEMU), LVM storage pool and NFS server, Cockpit web administration host.
+
+|`rpi2` (`rpi2.internal.osgiliath.net`)
+|Edge SBC / bastion
+|`bastion`, `ipaclients`
+|Dedicated SSH jump host (`ProxyJump`) isolating internal hosts from direct workstation access.
+
+|`rpi3` (`rpi3.internal.osgiliath.net`)
+|Edge SBC / ingress
+|`reverse_proxy`, `cockpit_endpoint`, `kube_endpoint`, `ipaclients`
+|Public HTTPS reverse proxy (`nginx-proxy` + `acme-companion` + `socat`) serving web apps and the Kubernetes API on `:443` (no legacy `:6443` port-forwarder).
+
+|`idm` (`idm.internal.osgiliath.net`)
+|VM on `host`
+|`idmvm`, `ipaservers`
+|FreeIPA Identity Manager: centralized LDAP, Kerberos KDC, internal PKI/KRA, and internal DNS.
+
+|`master` (`master.internal.osgiliath.net`)
+|VM on `host`
+|`kube_master`, `kube_endpoint`, `ipaclients`
+|Kubernetes control plane (`kubeadm`), Helm CLI, `cert-manager` (backed by FreeIPA CA), and Istio service mesh; shares the public `platform.<domain>` endpoint identity with the proxy.
+
+|`node1`, `node2` (`node*.internal.osgiliath.net`) + `rpi1`
+|VMs on `host` + SBC
+|`kube_node`, `ipaclients`
+|Kubernetes worker nodes running containerized workloads with NFS shared storage mounts.
+
+|`assistant`, `claw` *(optional)*
+|VMs on `host`
+|`home_assistant`, `ai_long_running_agents`
+|Optional dedicated appliance VMs hosted on the same libvirt hypervisor.
+|===
+
+=== Example Inventory Layout
+
+[tabs]
+====
+Phase 1 (`provision-vms/hosts`)::
++
+[source,ini]
+----
+[datastore:children]
+osgiliath
+
+[hostmachines:children]
+hostmachine1
+
+[hostmachine1:children]
+osgiliath
+
+[vmhost:children]
+osgiliath
+
+[containerization:children]
+osgiliath
+
+[osgiliath]
+host.internal.osgiliath.net ansible_ssh_user=<local-user> ansible_ssh_private_key_file=~/.ssh/id_osgiliath preferred_nic=bridge_enp5s0 ansible_ssh_common_args="-o ProxyJump=rpi2.internal.osgiliath.net -o StrictHostKeyChecking=accept-new"
+----
+
+Phase 2 (`configure-vms/hosts`)::
++
+[source,ini]
+----
+[ipaservers:children]
+idmvm
+
+[idmvm]
+idm hostname=idm.internal.osgiliath.net
+
+[ipaclients:children]
+osgiliath
+kube_node
+kube_master
+reverse_proxy
+bastion
+
+[cockpit:children]
+osgiliath
+
+[cockpit_endpoint:children]
+cockpit
+reverse_proxy
+
+[kube_endpoint:children]
+kube_master
+reverse_proxy
+
+[kube_master]
+master hostname=master.internal.osgiliath.net
+
+[kube_node]
+node1 hostname=node1.internal.osgiliath.net
+node2 hostname=node2.internal.osgiliath.net
+rpi1 hostname=rpi1.internal.osgiliath.net
+
+[reverse_proxy]
+rpi3 hostname=rpi3.internal.osgiliath.net
+
+[datastore:children]
+osgiliath
+
+[osgiliath]
+host hostname=host.internal.osgiliath.net preferred_nic=bridge_enp5s0
+
+[bastion]
+rpi2 hostname=rpi2.internal.osgiliath.net
+----
+====
+
+== Added Value of Each Role per Machine
+
+=== Phase 1 — Bare-Metal Provisioning (`osgiliath-provision.yml`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group (machines) |Role |Added value on this machine
+
+|`datastore` (`host`)
+|xref:volumes::index.adoc[`tcharl.ansible_volumes`]
+|Aggregates physical disks into LVM volume groups and auto-extending thin pools (`kube-share` for NFS, `docker-thinpool` for containers), isolating workload data from system partitions.
+
+|`hostmachines` (`host`)
+|xref:localuser::index.adoc[`tcharl.ansible_localuser`]
+|Creates the local bootstrap administrator account (`wheel`, `docker`, `libvirt`) with SSH keys so you can manage the hypervisor even if FreeIPA is unavailable.
+
+|`hostmachines` (`host`)
+|xref:fail2ban::index.adoc[`tcharl.fail2ban`]
+|Disables SSH password and challenge-response authentication (`PasswordAuthentication no`), enforcing key-based or Kerberos access before network zones open.
+
+|`hostmachines` (`host`)
+|xref:routing::index.adoc[`tcharl.ansible_routing`]
+|Configures `firewalld` zones and masquerading rules on the host NICs and libvirt bridge.
+
+|`vmhost` (`host`)
+|xref:virtualization::index.adoc[`tcharl.ansible_virtualization`]
+|Installs libvirt/QEMU/KVM and tunes elastic resource sharing (KSM page merging, transparent huge pages, cgroup CPU/IO weights, storage pools, NAT/bridge networks).
+
+|`vmhost` (`host`)
+|xref:virtualization-guest::index.adoc[`tcharl.ansible_virtualization_guest`]
+|Declaratively downloads Fedora Cloud boxes and creates/reconciles all guest VMs (`idm`, `master`, `node1`, `node2`, …) with virtio storage, memory ballooning, and bridge NICs.
+
+|`containerization` (`host`)
+|xref:containerization::index.adoc[`tcharl.ansible_containerization`]
+|Installs the container runtime on the host for containerized host services.
+|===
+
+=== Phase 2 — Fleet Configuration (`osgiliath-configure.yml`)
+
+==== Baseline on All Machines (`all`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group |Role |Added value
+
+|`all`
+|`robertdebock.epel`, `robertdebock.core_dependencies`
+|Ensures consistent base packages and repositories across Fedora/EL hosts and VMs.
+
+|`all`
+|xref:hostname::index.adoc[`tcharl.ansible_hostname`]
+|Sets each machine's FQDN (`*.internal.osgiliath.net`) so Kerberos principals, TLS certificates, and Kubernetes node names match cleanly.
+
+|`all`
+|`robertdebock.fail2ban`, xref:fail2ban::index.adoc[`tcharl.fail2ban`]
+|Blocks brute-force attempts automatically and disables password-based SSH authentication across the entire fleet.
+
+|`all`
+|xref:routing::index.adoc[`tcharl.ansible_routing`]
+|Applies consistent `firewalld` zone configuration and port-forwarding rules on every host.
+|===
+
+==== Identity & DNS (`ipaservers` and `ipaclients`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group (machines) |Role |Added value on this machine
+
+|`ipaservers` (`idm`)
+|xref:freeipa-server::index.adoc[`tcharl.freeipa_server`]
+|Deploys the central FreeIPA server (LDAP directory, Kerberos KDC, internal CA/KRA, and authoritative internal DNS for `internal.osgiliath.net`) with scoped `systemd-resolved` configuration.
+
+|`ipaservers` (`idm`)
+|xref:users::index.adoc[`tcharl.ansible_users`]
+|Declaratively manages FreeIPA groups (`wheel`, `docker`, `libvirt`) and user/service accounts (`ipa_users_user_list`), giving users a single identity across all machines.
+
+|`ipaclients`, `ipaservers` (all fleet hosts)
+|xref:securehost::index.adoc[`tcharl.ansible_securehost`]
+|Enrolls every machine into the FreeIPA domain, trusts the FreeIPA CA in `/etc/pki/ca-trust/source/anchors/ipa-ca.pem`, and binds each host's `systemd-resolved` link route-only to `idm`.
+
+|`ipaclients`, `ipaservers` (all fleet hosts)
+|xref:nameserver::index.adoc[`tcharl.ansible_nameserver`]
+|Registers forward (A) and reverse (PTR) DNS records for every host in FreeIPA so services resolve by internal FQDN without manual `/etc/hosts` maintenance.
+|===
+
+==== Shared Storage (`datastore` and `kube_node`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group (machines) |Role |Added value on this machine
+
+|`datastore` (`host`)
+|xref:volumes::index.adoc[`tcharl.ansible_volumes`]
+|Ensures LVM logical volumes and mountpoints (such as `/var/shared`) are mounted and formatted with XFS.
+
+|`datastore` (`host`)
+|xref:nfs-server::index.adoc[`tcharl.nfs_server`]
+|Exports logical volumes over NFSv4 (Kerberos-protected `sec=krb5:krb5i:krb5p` or subnet-restricted for CSI), enabling shared persistent storage across cluster nodes.
+
+|`kube_node` (`node1`, `node2`, `rpi1`)
+|xref:nfs-client::index.adoc[`tcharl.nfs_client`]
+|Enrolls workers in the `nfsclients` FreeIPA hostgroup, configures FreeIPA-backed `autofs` automounts, and enables SSSD Kerberos ticket auto-renewal (`krb5_renewable_lifetime = 50d`).
+|===
+
+==== Kubernetes Cluster & Service Mesh (`kube_master` and `kube_node`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group (machines) |Role |Added value on this machine
+
+|`kube_master`, `kube_node`
+|`geerlingguy.containerd`, `geerlingguy.swap`
+|Installs the `containerd` CRI runtime and disables swap as required by `kubelet`.
+
+|`kube_master`, `kube_node`
+|xref:orchestration::index.adoc[`tcharl.ansible_orchestration`]
+|Bootstraps the `kubeadm` cluster on `master`, joins `kube_node` workers, configures Calico CNI, restricts `kube-firewall` to `kube_cluster_subnet`, and issues FreeIPA-backed API certificates for `platform.<domain>`.
+
+|`kube_master` (`master`)
+|xref:orchestration-cli::index.adoc[`tcharl.ansible_orchestration_cli`]
+|Installs `helm` and cluster CLI tooling on the control plane.
+
+|`kube_master`, `ipaservers`
+|xref:kube-certmanager::index.adoc[`tcharl.kube_certmanager`]
+|Deploys `cert-manager` on Kubernetes and wires it to FreeIPA's ACME/CA so workloads receive automated internal TLS certificates.
+
+|`kube_master` (`master`)
+|xref:servicemesh::index.adoc[`tcharl.servicemesh`]
+|Deploys Istio service mesh (`PeerAuthentication: STRICT`) with Calico Dikastes application-layer authorization.
+|===
+
+==== Edge Ingress & Web Administration (`reverse_proxy` and `cockpit`)
+
+[cols="1,2,3",options="header"]
+|===
+|Target group (machines) |Role |Added value on this machine
+
+|`reverse_proxy` (`rpi3`)
+|xref:containerization::index.adoc[`tcharl.ansible_containerization`]
+|Installs Docker on the edge proxy node to run the ingress container stack.
+
+|`reverse_proxy` (`rpi3`)
+|xref:reverse-proxy::index.adoc[`tcharl.reverse_proxy`]
+|Runs `nginx-proxy` (ports 80/443), `nginxproxy/acme-companion` (Let's Encrypt TLS), and per-vhost `alpine/socat` forwarders. Serves `platform.<domain>` with client mTLS/Bearer auth and verifies upstream HTTPS against the FreeIPA CA.
+
+|`reverse_proxy`, `cockpit` (`rpi3`, `host`)
+|xref:fedora-cockpit::index.adoc[`tcharl.fedora_cockpit`]
+|Secures Cockpit on `host` with a FreeIPA TLS certificate and unions its public vhost (`infra.osgiliath.net`) into `rpi3` without clobbering existing vhosts.
+|===
+
+==== Optional & Composable Platform Roles
+
+[cols="1,2,3",options="header"]
+|===
+|Target scope |Role |Added value
+
+|Database hosts
+|xref:postgresql::index.adoc[`tcharl.postgresql`]
+|Provisions PostgreSQL databases, schemas, datasource roles, isolated `PUBLIC` privileges, stable generated passwords, and optional FreeIPA database administration.
+
+|Storage cluster hosts
+|xref:ceph::index.adoc[`tcharl.ceph`]
+|Bootstraps a containerized Ceph cluster (`mons`, `mgrs`, `osds`, `mdss`, CRUSH rules) exposing S3 RGW and NFS-Ganesha mountpoints.
+
+|Any host (internal helper)
+|xref:etchost-append::index.adoc[`tcharl.etchost_append`]
+|Safely appends or updates entries in `/etc/hosts` before internal DNS is reachable.
+|===

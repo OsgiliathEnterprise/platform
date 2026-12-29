@@ -1,0 +1,35 @@
+= Packer Base Boxes & Hypervisor Matrix
+:description: Reference for Packer-built operating system base boxes and hypervisor provider targets across local Molecule tests and libvirt deployments.
+:keywords: packer vagrant boxes, fedora cloud boxes, bento packer, virtualbox libvirt parallels
+
+[.lead]
+Base VM images ("boxes") package a minimal operating system image ready for hypervisors (`libvirt`/QEMU, Parallels, VirtualBox). Osgiliath builds and consumes base boxes via the `packer/` directory (`packer/bento` and `packer/configure*` helper scripts).
+
+== Hypervisors & OS Images
+
+Modern hypervisors — whether bare-metal/kernel-assisted (`KVM`/`QEMU`, `Xen`, `ESXi`) or desktop workstation providers (`Parallels`, `VirtualBox`, `HVF`, `Hyper-V`) — boot pre-validated OS images carrying guest agents and cloud-init or SSH bootstrap hooks.
+
+[[box-compatibility-matrix]]
+== Box Compatibility Matrix
+
+[cols="1,2,2,2",options="header"]
+|===
+|Environment |Provider |Default Box / Image |Build / Helper Script
+
+|Production & Linux Molecule (`kvm`)
+|`libvirt` (QEMU/KVM)
+|`fedora-cloud-44-libvirt`
+|`packer/configure-mac-libvirt` / Fedora Cloud Qcow2
+
+|macOS Molecule (`parallels`)
+|`parallels`
+|`bento/fedora-43`
+|`packer/configure-mac-parallels` (`packer/bento`)
+
+|Windows / Legacy Molecule (`default`)
+|`virtualbox`
+|`fedora-cloud-44-virtualbox`
+|`packer/configure-mac-virtualbox` (`packer/bento`)
+|===
+
+For publishing custom-built boxes to Vagrant Cloud, see xref:how/how-to/publish-vagrant-boxes-contributor.adoc[Publish Vagrant Boxes].

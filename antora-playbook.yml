@@ -1,0 +1,109 @@
+site:
+  title: Osgiliath Platform
+  url: https://osgiliathenterprise.github.io/platform
+  start_page: platform::index.adoc
+  keys:
+    repo_url: https://github.com/OsgiliathEnterprise/platform
+
+content:
+  sources:
+    - url: .
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_volumes
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_localuser
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.fail2ban
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_routing
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_virtualization
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_virtualization_guest
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_containerization
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_hostname
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.freeipa_server
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_users
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_securehost
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_nameserver
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.nfs_server
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.nfs_client
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_orchestration
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ansible_orchestration_cli
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.kube_certmanager
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.servicemesh
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.reverse_proxy
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.fedora_cockpit
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.postgresql
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.ceph
+      branches: HEAD
+      start_path: docs
+    - url: ./ansible/roles/tcharl.etchost_append
+      branches: HEAD
+      start_path: docs
+ui:
+  bundle:
+    url: ./ui
+  supplemental_files: ./ui
+
+asciidoc:
+  attributes:
+    icons: font
+    idprefix: ''
+    idseparator: '-'
+    page-pagination: ''
+    sectanchors: ''
+    experimental: ''
+  extensions:
+    - '@asciidoctor/tabs'
+
+antora:
+  extensions:
+    - require: '@antora/lunr-extension'
+      index_latest_only: true
+      snippet_length: 140
+
+runtime:
+  log:
+    failure_level: error
+
+output:
+  dir: ./build/site

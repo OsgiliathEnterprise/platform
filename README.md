@@ -51,8 +51,17 @@ Technically speaking, the stack is dealing with the following technologies:
  The platform delivery goal is to provide a one (or just a little bit more) click solution to deploy the overall integrated stack for your company.
  
 # Documentation
- 
- Checkout the [user guide](https://osgiliathenterprise.github.io/platform/user/toc.html), the [administration guide](https://osgiliathenterprise.github.io/platform/admin/toc.html), the [architecture section](https://osgiliathenterprise.github.io/platform/architecture/toc.html) or the [contributor guide](https://osgiliathenterprise.github.io/platform/contributor/toc.html) for more information.
+
+Browse the [platform user story](https://osgiliathenterprise.github.io/platform/platform/index.html), [master table of contents](https://osgiliathenterprise.github.io/platform/platform/toc.html), or [contributor guide](https://osgiliathenterprise.github.io/platform/platform/how/how-to/setup-dev-environment-contributor.html).
+
+Documentation is aggregated from `docs/` and every first-party `ansible/roles/tcharl.*/docs/` Antora fragment. Build it locally with Node.js:
+
+```bash
+npm ci
+npm run docs:build
+```
+
+The generated site and Lunr search index are written to `build/site`.
 
 # Status
  

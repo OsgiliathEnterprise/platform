@@ -1,28 +1,41 @@
 name: Build documentation
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the master branch
 on:
   pull_request:
     branches:
       - master
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
-  # This workflow contains a single job called "build"
-  generate-documentation:
-    # The type of runner that the job will run on
+  validate-documentation:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v2
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-    # generate the site
-    - name: Run site generation
-      run: ./mvnw site
+      - name: Configure SSH and initialize submodules
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.GITHUBRSA }}
+        run: |
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            eval "$(ssh-agent -s)"
+            mkdir -p ~/.ssh
+            printf '%s\n' "$SSH_PRIVATE_KEY" | sed -r 's/\\n/\n/g' > ~/.ssh/id_rsa
+            chmod 600 ~/.ssh/id_rsa
+            ssh-add ~/.ssh/id_rsa
+            ssh-keyscan -t rsa,ed25519 github.com >> ~/.ssh/known_hosts
+          else
+            git config --global url."https://github.com/".insteadOf "git@github.com:"
+          fi
+          git submodule update --init --recursive
 
-    # stage the site
-    - name: Staging site
-      run: ./mvnw site:stage
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Antora dependencies
+        run: npm ci || npm install
+
+      - name: Build and validate Antora documentation site
+        run: npm run docs:build

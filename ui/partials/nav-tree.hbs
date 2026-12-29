@@ -1,0 +1,16 @@
+{{#if navigation.length}}
+<ul class="osg-nav-list osg-nav-level-{{level}}">
+  {{#each navigation}}
+  <li class="osg-nav-item{{#if (eq this.url @root.page.url)}} is-current-page{{/if}}" data-depth="{{../level}}">
+    {{#if this.content}}
+    {{#if this.url}}
+    <a class="osg-nav-link{{#if (eq this.url @root.page.url)}} is-active{{/if}}" href="{{#if (eq this.urlType 'internal')}}{{{relativize this.url}}}{{else}}{{{this.url}}}{{/if}}">{{{this.content}}}</a>
+    {{else}}
+    <span class="osg-nav-heading">{{{this.content}}}</span>
+    {{/if}}
+    {{/if}}
+    {{> nav-tree navigation=this.items level=(or ../nextLevel 1)}}
+  </li>
+  {{/each}}
+</ul>
+{{/if}}

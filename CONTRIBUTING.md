@@ -15,11 +15,11 @@ Are you ready to contribute to Osgiliath Platform? We'd love to have you on boar
 
 This is the Osgiliath platform bug tracker, and it is used for [Issues and Bugs](#issue) and for [Feature Requests](#feature). It is **not** a help desk or a support forum.
 
-If you have a question on using Osgiliath platform, or if you need help with your Osgiliath platform project, please [read our user guide](https://osgiliathenterprise.github.io/platform/user/toc.html) and use the [Osgiliath Platform tag on StackOverflow](http://stackoverflow.com/tags/osgiliathplatform) or join our [Gitter.im chat room](https://gitter.im/OsgiliathEnterprise/platform).
+If you have a question on using Osgiliath platform, or if you need help with your Osgiliath platform project, please [read our platform user story](https://osgiliathenterprise.github.io/platform/platform/index.html) and use the [Osgiliath Platform tag on StackOverflow](http://stackoverflow.com/tags/osgiliathplatform) or join our [Gitter.im chat room](https://gitter.im/OsgiliathEnterprise/platform).
 
 ## <a name="issue"></a> Issues and Bugs
 
-If you find a bug in the source code or a mistake in the documentation, you can help us by [submitting a ticket](https://opensource.guide/how-to-contribute/#opening-an-issue) to our [GitHub issues](https://github.com/OsgiliathEnterprise/platform/issues). Even better, after explaining your requirement in a ticket, you can submit a Pull Request to our [Osgiliath Platform project](https://github.com/OsgiliathEnterprise/platform) or to our [Documentation project](https://github.com/OsgiliathEnterprise/platform/tree/master/src/site).
+If you find a bug in the source code or a mistake in the documentation, you can help us by [submitting a ticket](https://opensource.guide/how-to-contribute/#opening-an-issue) to our [GitHub issues](https://github.com/OsgiliathEnterprise/platform/issues). Even better, after explaining your requirement in a ticket, you can submit a Pull Request to our [Osgiliath Platform project](https://github.com/OsgiliathEnterprise/platform). Documentation lives in the root `docs/` fragment and in each first-party `ansible/roles/tcharl.*/docs/` fragment.
 
 **Please see the Submission Guidelines below**.
 
@@ -82,7 +82,7 @@ Before you submit your pull request consider the following guidelines:
 
 -   Search [GitHub](https://github.com/OsgiliathEnterprise/platform/pulls?utf8=%E2%9C%93&q=is%3Apr) for an open or closed Pull Request
     that relates to your submission.
--   If you want to modify the Platform, read our [Contributor guide](https://osgiliathenterprise.github.io/platform/contributor/toc.html)
+-   If you want to modify the Platform, read our [Contributor guide](https://osgiliathenterprise.github.io/platform/platform/how/how-to/setup-dev-environment-contributor.html)
 -   Make your changes in a new git branch
 
     ```shell
@@ -124,7 +124,7 @@ Before you submit your pull request consider the following guidelines:
 -   If we suggest changes then
 
     -   Make the required updates.
-    -   Re-run the tests on your sample generated platform to ensure tests are still passing.
+    -   Run `npm run docs:build` to validate documentation and re-run the tests on your sample generated platform to ensure tests are still passing.
     -   Rebase your branch and force push to your GitHub repository (this will update your Pull Request):
 
         ```shell
@@ -196,7 +196,7 @@ from the main (upstream) repository:
 
 ## <a name="setup"></a> Development setup
 
-See the [contributor guide](https://osgiliathenterprise.github.io/platform/contributor/toc.html)
+See the [contributor guide](https://osgiliathenterprise.github.io/platform/platform/how/how-to/setup-dev-environment-contributor.html). Documentation fragments follow the Antora layout in `docs/` and `ansible/roles/tcharl.*/docs/`; use `npm run docs:build` to validate the complete site before submitting changes.
 
 ### Fork the platform project
 

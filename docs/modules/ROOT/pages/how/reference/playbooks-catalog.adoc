@@ -1,0 +1,20 @@
+= Platform Playbooks Reference
+:description: Reference catalog of top-level Ansible playbooks under ansible/ and their operational role.
+
+[.lead]
+Top-level Ansible playbooks located in `ansible/`, covering bare-metal provisioning, full-fleet configuration, scoped proxy/Cockpit updates, and IPA client unsubscription.
+
+// BEGIN AUTO-GENERATED: playbook-catalog -- do not edit between markers
+[cols="2,4",options="header"]
+|===
+|Playbook |Purpose
+
+|`osgiliath-provision.yml` |Phase 1 bare-metal hypervisor provisioning: LVM storage pools, bootstrap local user, `fail2ban` SSH lockdown, `firewalld` routing, libvirt/KVM, guest VM creation, and host container runtime.
+|`osgiliath-configure.yml` |Phase 2 full-fleet configuration: hostnames, `fail2ban`, `firewalld`, FreeIPA server & users, client enrollment & DNS, Kerberos NFS server/clients, Kubernetes + Helm, FreeIPA ACME `cert-manager`, Istio strict mTLS mesh, Let's Encrypt reverse proxy, and Cockpit.
+|`osgiliath-play.yml` |Combined sequential import of `osgiliath-provision.yml` followed by `osgiliath-configure.yml`.
+|`osgiliath-configure-proxy-cockpit.yml` |Scoped operational playbook exercising `tcharl.reverse_proxy` and `tcharl.fedora_cockpit` without re-running fleet-wide FreeIPA/Kubernetes plays.
+|`osgiliath-configure-thin.yml` |Targeted/thin subset playbook for incremental service re-convergence during maintenance.
+|`osgiliath-unsubscribe-clients.yml` |Unenrolls `ipaclients` hosts cleanly from FreeIPA (`reset_ipa: true`, `state: absent`).
+|`update-all.yml` |Fleet-wide maintenance utility playbook.
+|===
+// END AUTO-GENERATED

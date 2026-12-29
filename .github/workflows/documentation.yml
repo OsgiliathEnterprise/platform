@@ -1,62 +1,68 @@
-# This is a basic workflow to help you get started with Actions
-
 name: Publish documentation
 
-# Controls when the action will run. Triggers the workflow on push or pull request
-# events but only for the master branch
 on:
   push:
     branches:
       - master
       - tags/*
 
-# A workflow run is made up of one or more jobs that can run sequentially or in parallel
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
 jobs:
-  # This workflow contains a single job called "build"
-  generate:
-    # The type of runner that the job will run on
+  publish:
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
-    # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-    - uses: actions/checkout@v2
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-    # generate the site
-    - name: Run site generation
-      run: ./mvnw site
+      - name: Configure SSH and initialize submodules
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.GITHUBRSA }}
+        run: |
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            eval "$(ssh-agent -s)"
+            mkdir -p ~/.ssh
+            printf '%s\n' "$SSH_PRIVATE_KEY" | sed -r 's/\\n/\n/g' > ~/.ssh/id_rsa
+            chmod 600 ~/.ssh/id_rsa
+            ssh-add ~/.ssh/id_rsa
+            ssh-keyscan -t rsa,ed25519 github.com >> ~/.ssh/known_hosts
+          else
+            git config --global url."https://github.com/".insteadOf "git@github.com:"
+          fi
+          git submodule update --init --recursive
 
-    # stage the site
-    - name: Staging site
-      run: ./mvnw site:stage
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-    - name: configure ssh
-      env:
-        sshkey: ${{ secrets.GITHUBRSA }}
-      run: |
-        which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )
-        eval `ssh-agent`
-        mkdir -p ~/.ssh/
-        rm -rf ~/.ssh/id_rsa
-        echo $sshkey | sed -r 's/\\n/\n/g' > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
-        rm -rf ~/.ssh/id_rsa.pub
-        echo "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDEhPPsErLx70NFO8az3ZQZ8xVG95eDF1DAuUEo13muMSLWLsaZi6RSsgtlJLvH2wxcWPPma9dZAKZCopR1g7XWPkntY62lhKXCAxJBTWoN/o738/PgHS81NoPEudC/NUKkJqWrlkQrZnYidQd/cCvaTSJjwMwR6Mmd1Ua4MRIWp2AanQODDrnSN64QdrgoZ8nS31Zkl0j95/4/HGNkZdlrabINyjxhXKNkQ+C6U4JXRtDvpOE4WR98IccLrQdVNPLzms099NU1Mpfd5c4UjET57IwhLAntM2oscCQonQmpBkgxtlRvLMTP5VMD/YEHINzEC1N/gZ4IZ4L2Gnov0vLc0jaDOE6uXU8UUr6AhZSWpzjtK/CqOkTr2gQMokcE7oVgBeVo/qK4hy3Ews9Dx5Jwsde+EJmOaPSA5/qc/TiLI6emQV3mnGBUZcBlC8gqpBIblpJqo1nRtH7aFgJW2hRqfZic9z645+1SQkaY8ImMGRp/SfkZaiIUeparjuWD3HWTm7oBeFBQ4aX/S1vtg04mNZnluqoyuziFWK/8BzbkWVgezHsWNBuzFItPvlE0yp2eNLaJ/5U7vsOKfrdHyw5dur12ZmtI6SBiu4l3BULyvI61xcd+Lf6PzjYSi2DnGCLTxWnlCkeFk/Zr0on9lRUtDkX01kd8lwB9J993jP+Yvw== ci@github.com" > ~/.ssh/id_rsa.pub
-        ssh-add ~/.ssh/id_rsa
-        rm -rf ~/.ssh/known_hosts
-        ssh-keyscan -t rsa github.com > ~/.ssh/known_hosts
-        git remote remove origin
-        git remote add origin git@github.com:OsgiliathEnterprise/platform.git
-        git fetch --all
-        git checkout master || git checkout -b master
-        git pull origin master
-        git push origin --delete gh-pages || true
-        git checkout -b gh-pages
-        git push origin gh-pages
-        git checkout master
-        git branch -D gh-pages
-        git config --global user.email "ci@osgiliath.net"
-        git config --global user.name "Continuous integration"
-        ./mvnw scm-publish:publish-scm
-        rm ~/.ssh/id_rsa
-        rm ~/.ssh/id_rsa.pub
+      - name: Install Antora dependencies
+        run: npm ci || npm install
+
+      - name: Build Antora documentation site
+        run: npm run docs:build
+
+      - name: Publish static site to gh-pages branch
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.GITHUBRSA }}
+        run: |
+          touch build/site/.nojekyll
+          WORK_DIR="$(mktemp -d)"
+          cp -R build/site/. "$WORK_DIR/"
+          git config --global user.email "ci@osgiliath.net"
+          git config --global user.name "Continuous integration"
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            git remote set-url origin git@github.com:OsgiliathEnterprise/platform.git
+          fi
+          git checkout --orphan gh-pages-next
+          git rm -rf --cached . >/dev/null 2>&1 || true
+          find . -maxdepth 1 ! -name '.' ! -name '.git' -exec rm -rf {} +
+          cp -R "$WORK_DIR"/. .
+          git add -A
+          git commit -m "publish antora documentation [ci skip]"
+          git push --force origin gh-pages-next:gh-pages
+          rm -rf "$WORK_DIR" ~/.ssh/id_rsa

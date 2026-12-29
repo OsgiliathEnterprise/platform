@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+{{> head}}
+  </head>
+  <body class="osg-body{{#if page.role}} {{page.role}}{{/if}}">
+{{> header}}
+    <div class="osg-shell">
+{{> nav}}
+      <main class="osg-main" data-ceiling="topbar">
+{{> article}}
+      </main>
+{{> toc}}
+    </div>
+{{> footer}}
+  </body>
+</html>

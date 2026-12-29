@@ -1,0 +1,8 @@
+* xref:index.adoc[Overview (Why · What · How)]
+* xref:toc.adoc[Table of Contents]
+* Why
+** xref:why/explanation/added-value.adoc[Added Value & Rationale]
+* What
+** xref:what/explanation/architecture.adoc[Role Architecture]
+* How
+** xref:how/reference/role-variables.adoc[Role Variables Reference]

@@ -1,0 +1,12 @@
+<aside class="osg-toc" aria-label="On this page">
+  <div class="osg-toc-inner">
+    <div class="osg-toc-title">On this page</div>
+    <nav id="osg-toc-menu" class="osg-toc-menu"></nav>
+    {{#if page.component}}
+    <div class="osg-toc-shortcuts">
+      <div class="osg-toc-subtitle">Fragment Navigation</div>
+      <a class="osg-toc-shortcut" href="{{{relativize page.component.latest.url}}}">Overview (Why · What · How)</a>
+    </div>
+    {{/if}}
+  </div>
+</aside>

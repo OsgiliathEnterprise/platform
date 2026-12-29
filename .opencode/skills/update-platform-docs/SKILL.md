@@ -1,93 +1,54 @@
 ---
 name: update-platform-docs
-description: Update platform documentation (src/site/asciidoc) based on a change. Diff-driven mode maps changed code paths to affected doc pages; full-audit mode scans all sources of truth and fixes drift. Regenerates auto-generated fact blocks, enforces Diataxis quadrant compliance, syncs C4 diagrams via Structurizr DSL, and gates every run with ./mvnw site. Use when the user wants to update, refresh, or audit platform docs after a change.
-compatibility: Requires Java (structurizr-cli for diagram rendering) and Maven (./mvnw site quality gate).
+description: Update distributed Antora platform documentation (docs/ and ansible/roles/tcharl.*/docs/) based on a change. Diff-driven mode maps changed code paths and submodules to affected Antora fragments; full-audit mode scans all sources of truth and fixes drift. Regenerates auto-generated fact blocks, enforces the index.adoc/toc.adoc root rule and {why,what,how} × Diataxis hierarchy, syncs C4 diagrams via Structurizr DSL, and gates every run with npm run docs:build.
+compatibility: Requires Node.js (npm run docs:build quality gate); Java + structurizr-cli + graphviz only when re-rendering docs/diagrams/workspace.dsl.
 ---
 
-# Update Platform Docs
+# Update Platform Docs (Antora Fragments)
 
-Keep `src/site/asciidoc` in sync with the codebase. All conventions live in data files under `references/`; this file is protocol only.
+Keep the `platform` aggregate (`docs/`) and all first-party role fragments (`ansible/roles/tcharl.*/docs/`) in sync with the codebase.
 
 ## References
 
-- `references/doc-tree.md` — target documentation tree, per-quadrant writing rules, variable-depth policy
-- `references/sources-of-truth.md` — reverse-lookup table: changed path pattern → affected doc pages + auto-generated blocks
-- `references/structurizr.md` — C4 conventions (context + container levels only), DSL location, SVG compilation workflow
+- `references/doc-tree.md` — Antora fragment & aggregate directory tree, `{why,what,how} × {explanation,tutorial,how-to,reference}` rules, persona-page + `partials/` policy
+- `references/sources-of-truth.md` — reverse-lookup table: changed path / submodule pattern → affected Antora fragment pages + auto-generated blocks
+- `references/structurizr.md` — C4 conventions (context + container levels only), `docs/diagrams/workspace.dsl`, SVG compilation into `docs/modules/ROOT/images/diagrams/`
 
 ## Scripts
 
-- `scripts/scan-sources.sh` — extract mechanical facts from the codebase (role catalog, per-role variable tables, playbook list, directory tree)
-- `scripts/render-diagrams.sh` — compile `src/site/diagrams/workspace.dsl` to SVGs in `src/site/resources/diagrams/` via structurizr-cli
+- `scripts/scan-sources.sh` — extract mechanical facts from the codebase (role catalog, per-role `defaults/main.yml` variable tables, playbook list, directory tree)
+- `scripts/render-diagrams.sh` — compile `docs/diagrams/workspace.dsl` to SVGs in `docs/modules/ROOT/images/diagrams/` via `structurizr-cli` + `dot`
 
 ## Modes
 
-1. **Diff-driven** (primary): accept a change description (git range, PR reference, or natural language), normalize it to changed paths, classify affected doc targets, update only those.
-2. **Full-audit**: scan all sources of truth, compare against current documentation, report every stale section, fix each one.
-3. **First-run migration**: if the current doc tree does not match `references/doc-tree.md`, switch to the migration protocol instead of diff-driven updates.
+1. **Diff-driven** (primary): accept a change description (git range, submodule diff, PR reference, or natural language), normalize to changed paths across `platform` and `ansible/roles/tcharl.*`, classify affected doc targets, and update only those.
+2. **Full-audit**: scan all sources of truth, compare against `docs/` and `ansible/roles/tcharl.*/docs/`, report every stale section, and fix each one.
 
-## Input normalization (task 4.1)
-
-Normalize any invocation to a **list of changed paths** (repo-root-relative, with status A/M/D). One code path for all input styles (design D3):
+## Input Normalization
 
 | Input style | Normalization command | Notes |
 |---|---|---|
-| Git range (`main..HEAD`, `HEAD~5..HEAD`, two SHAs) | `git diff --name-status <range>` | Parse status column: A=added, M=modified, D=deleted (R100=rename → treat as delete+add) |
-| PR reference (`#123` or URL) | `gh pr view <num> --json files` | Use the PR's changed file list; fall back to `git diff --name-status <base>...<head>` if `gh` is unavailable |
-| Natural language ("I added role tcharl.foo") | Resolve by inspecting the repo, see below | Never guess — confirm with the user when resolution is ambiguous |
+| Git range (`master..HEAD`, `HEAD~5..HEAD`) | `git diff --name-status <range>` (plus `git -C ansible/roles/tcharl.<x> diff <old>..<new>` for changed submodule pins) | Parse A/M/D status |
+| PR reference (`#123` or URL) | `gh pr view <num> --json files` | Fall back to `git diff --name-status <base>...<head>` |
+| Natural language ("I added role tcharl.foo") | Inspect `ansible/roles/tcharl.<x>/` and `ansible/<name>.yml` | Confirm with user when ambiguous |
 
-**Natural-language resolution procedure:**
-1. Extract candidate entities (role names like `tcharl.<x>`, playbook names, directory names).
-2. Check existence: does `ansible/roles/tcharl.<x>/` exist? If yes → changed paths = every file under that directory (status A if the description says "added", M otherwise). Read its `galaxy.yml` to confirm identity (name/version/description match what the user said).
-3. Playbooks: does `ansible/<name>.yml` exist? Same treatment.
-4. No match found → ask the user which paths changed; do not fabricate a path list.
+## Classify → Plan → Apply → Gate
 
-Output of this step is always the same shape: `<status> <path>` lines, ready for classification.
+1. **Classify** against `references/sources-of-truth.md`:
+   - Platform-wide changes map to `docs/modules/ROOT/pages/**`.
+   - Role changes map to `ansible/roles/tcharl.<role>/docs/modules/ROOT/**` (and `role-catalog` in `docs/`).
+2. **Plan** one action per target (`regenerate-block`, `rewrite-prose`, `scaffold-fragment`, `remove-fragment`, or `report-only`). Present the plan before applying.
+3. **Apply**:
+   - Regenerate auto-generated blocks strictly between `// BEGIN AUTO-GENERATED: <block-id>` and `// END AUTO-GENERATED` inside `reference/` pages (`docs/modules/ROOT/pages/what/reference/role-catalog.adoc`, `repository-layout.adoc`, `docs/modules/ROOT/pages/how/reference/playbooks-catalog.adoc`, and `ansible/roles/tcharl.<role>/docs/modules/ROOT/pages/how/reference/role-variables.adoc`).
+   - Preserve the strict root rule (`pages/index.adoc` and `pages/toc.adoc` ONLY at `pages/` root) and `{why,what,how}/{explanation,tutorial,how-to,reference}/` paths.
+   - Use dedicated persona pages (`-user.adoc`, `-admin.adoc`, `-architect.adoc`, `-contributor.adoc`) with shared `partials/` whenever targeting multiple populations.
+   - If `docs/diagrams/workspace.dsl` changed, run `scripts/render-diagrams.sh`.
+4. **Gate**: Run all five quality gates below.
 
-## Classify → plan → apply → gate (task 4.2)
+## Quality Gates
 
-**0. First-run migration detection (design D6).** Before anything else, compare the actual top-level directories under `src/site/asciidoc/` against the target tree in `references/doc-tree.md`. If they do not match (e.g. legacy `reference/` layout instead of `user/`, `admin/`, `architecture/`, `contributor/`), switch to the **migration protocol** and skip steps 1–3:
-- Build the new tree per `doc-tree.md`; create section `toc.adoc` files.
-- Classify every existing page by content into exactly one quadrant (naming convention in `doc-tree.md`) and move it; update cross-references.
-- Scrub personal details (usernames, absolute home paths) from migrated pages.
-- Scaffold auto-generated blocks (`role-catalog`, per-role `variables:*`, `playbook-catalog`) using `scan-sources.sh` output.
-- Present the full migration plan for approval before applying; then run all quality gates.
-
-**1. Classify.** Match each normalized path against `references/sources-of-truth.md`: most specific pattern wins, a path matching several rows contributes the union of targets, unmatched paths are reported (never silently dropped). Result: a set of doc targets — pages and auto-block IDs.
-
-**2. Plan.** For every target produce one action:
-- `regenerate-block <block-id> in <page>` — source data changed for an auto-generated block;
-- `rewrite-prose <page>` — only when the mapped source change clearly alters claims on that page;
-- `scaffold-page <page>` — new role directory or missing target page;
-- `delete-page <page>` — removed role (only if the page holds no hand-written prose; otherwise report);
-- `report-only <page> — reason` — uncertain cases. **Never silently rewrite prose** (design D2): when in doubt, report instead of editing.
-
-Present the plan before applying. In dry-run mode stop after presenting it.
-
-**3. Apply.** Execute the approved plan:
-- Regenerate blocks by running `scripts/scan-sources.sh`, then replacing content strictly between the matching `// BEGIN AUTO-GENERATED: <block-id>` … `// END AUTO-GENERATED` markers; never modify markers or surrounding prose.
-- Rewrite prose only for planned pages, following the quadrant writing rules in `doc-tree.md`.
-- New role → scaffold page (description from `galaxy.yml`, empty variable block), add catalog entry, and **add a row to `references/sources-of-truth.md`** (keep the table current).
-- Removed role → delete page + catalog entry + sources-of-truth row.
-- DSL changed (`src/site/diagrams/workspace.dsl`) → run `scripts/render-diagrams.sh`; update diagram narratives only if diagram content changed.
-
-**4. Gate.** Run all quality gates below; every gate must pass before reporting completion. On failure: fix and re-run the failed gate, then report what was fixed.
-
-## Quality gates (task 4.3)
-
-Run in order; each is standalone-verifiable against the current doc tree.
-
-1. **Site build** — `./mvnw site` exits 0 (validates asciidoc syntax, image references, full site assembly). Run once at the end of the run, not per page.
-2. **Marker balance** — for every touched page, `BEGIN` and `END` auto-generated markers are equal in count and properly ordered (no nesting):
-   ```bash
-   f=<page>; b=$(grep -c '// BEGIN AUTO-GENERATED:' "$f"); e=$(grep -c '// END AUTO-GENERATED' "$f"); [ "$b" -eq "$e" ] || echo "UNBALANCED: $f ($b begin / $e end)"
-   ```
-3. **Personal-detail scan** — no usernames or absolute home paths in touched pages (known offender patterns; extend as new ones are found):
-   ```bash
-   grep -nE '/Users/[A-Za-z0-9_-]+|charliemordant' <touched pages> && echo "PERSONAL DETAILS FOUND" || true
-   ```
-4. **Link/anchor sanity** — every `xref:`/`link:` target in touched pages resolves to an existing `.adoc` file (relative to the page); missing targets are reported:
-   ```bash
-   grep -oE '(xref|link):[^ ]+\.adoc' <touched pages> | sed -E 's/^(xref|link)://' | while read -r t; do [ -f "$(dirname <page>)/$t" ] || echo "BROKEN LINK: $t"; done
-   ```
-
-A run is complete only when all four gates pass and the final report lists: pages updated, blocks regenerated, items reported-only (with reasons), and gate results.
+1. **Antora site build** — `npm run docs:build` exits 0 (`failure_level: error` validates AsciiDoc syntax, cross-component `xref:`, `partial$` includes, images, and Lunr search index generation).
+2. **Root-file & path compliance** — every `docs/modules/ROOT/pages/` contains strictly `index.adoc` and `toc.adoc` at root, and every subdocument matches `pages/(why|what|how)/(explanation|tutorial|how-to|reference)/*.adoc`.
+3. **Marker balance** — every `// BEGIN AUTO-GENERATED:` has a matching `// END AUTO-GENERATED` with no nesting across `docs/` and `ansible/roles/tcharl.*/docs/`.
+4. **Personal-detail scan** — zero personal usernames, personal emails, or `/Users/<name>` paths in `docs/` or `ansible/roles/tcharl.*/docs/`.
+5. **Playbook coverage** — every first-party `ansible/roles/tcharl.*` role (excluding `tcharl.test_role`) is registered under `content.sources` in `antora-playbook.yml`.

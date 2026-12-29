@@ -1,0 +1,14 @@
+= Role Variables Reference (`{{ namespace }}.{{ name }}`)
+:description: Default configuration variables for {{ namespace }}.{{ name }} extracted from defaults/main.yml.
+
+[.lead]
+Default variables defined in `defaults/main.yml` for `{{ namespace }}.{{ name }}`.
+
+// BEGIN AUTO-GENERATED: variables:{{ namespace }}.{{ name }} -- do not edit between markers
+[cols="2,2,3",options="header"]
+|===
+|Variable |Default |Comment
+
+|`standalone_role` |`True` |-
+|===
+// END AUTO-GENERATED

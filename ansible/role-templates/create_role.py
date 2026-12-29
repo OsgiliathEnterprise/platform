@@ -171,6 +171,7 @@ def build_context(args: argparse.Namespace, template: str) -> dict:
     ctx = {
         "namespace": args.namespace,
         "name": args.name,
+        "component_name": args.name.replace("_", "-"),
         "description": args.description,
         "author_name": author_match.group("name"),
         "author_email": author_match.group("email"),

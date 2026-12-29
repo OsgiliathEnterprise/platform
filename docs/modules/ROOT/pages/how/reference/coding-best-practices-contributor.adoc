@@ -1,0 +1,73 @@
+= Coding & Monorepo Best Practices
+:page-persona: contributor
+:description: Reference of Ansible coding rules, uv/tox Molecule conventions, Antora fragment standards, and Git/PR guidelines across the Osgiliath monorepo.
+:keywords: ansible best practices, native modules over shell, molecule monorepo conventions, conventional commits
+
+[.lead]
+Authoritative reference of coding, testing, documentation, and Git conventions across the `platform` repository and its `ansible/roles/tcharl.*` submodules. For step-by-step tasks see xref:how/how-to/setup-dev-environment-contributor.adoc[Set Up the Development Environment], xref:how/how-to/create-role-contributor.adoc[Create & Scaffold a New Ansible Role], xref:how/how-to/execute-integration-tests-contributor.adoc[Execute Molecule Integration Tests], and xref:how/how-to/publish-vagrant-boxes-contributor.adoc[Publish Vagrant Boxes].
+
+== Coding Rules
+
+* Every feature or bug fix **must be covered by automated tests** (`testinfra` / Molecule).
+* All YAML and Ansible files must pass `yamllint` and `ansible-lint`, following the https://docs.ansible.com/ansible/latest/index.html[Ansible Style Guide].
+* Run the Molecule verification cycle before opening a pull request.
+
+== Role Conventions (Monorepo)
+
+Roles live under `ansible/roles/tcharl.*` as git submodules; shared dependencies live in `community/`, `oss/`, and `community-collections/`. Each role typically contains:
+
+* `docs/` — Antora documentation fragment (`antora.yml`, `modules/ROOT/{nav.adoc, partials/, images/, pages/}`)
+* `molecule/<scenario>/` — Molecule test scenarios
+* `tasks/` — Role tasks (`facts.yml`, `prerequisites.yml`, `requirements.yml`, domain tasks, `asserts.yml`)
+* `defaults/` — Default variables (`defaults/main.yml`)
+* `templates/` — Jinja2 configuration templates
+* `meta/` — Role metadata and dependencies
+* `tox.ini`, `pyproject.toml`, `requirements-uv.txt`, `uv.lock` — `uv`-managed Python test environments
+
+=== Tox / `uv` Execution Commands
+
+[cols="1,3",options="header"]
+|===
+|Action |Command
+
+|Destroy VMs |`uv tool run --python 3.13 --with tox tox -e destroy -- --scenario-name=<tech>`
+|Converge |`uv tool run --python 3.13 --with tox tox -e converge-monorepo -- --scenario-name=<tech>`
+|Verify |`uv tool run --python 3.13 --with tox tox -e verify-monorepo -- --scenario-name=<tech>`
+|Idempotence |`uv tool run --python 3.13 --with tox tox -e idempotence-monorepo -- --scenario-name=<tech>`
+|===
+
+=== Scenario Selection by Host OS
+
+[cols="1,1,1",options="header"]
+|===
+|Host OS |Scenario (`--scenario-name`) |Provider
+
+|macOS |`parallels` |parallels
+|Linux |`kvm` |libvirt
+|Windows |`default` |virtualbox
+|===
+
+Only execute the scenario matching the virtualization provider available on the current host OS.
+
+=== Task-File Practices
+
+* **Prefer native modules over `shell`/`command`:** Native Ansible/collection modules (`file`, `template`, `replace`, `lineinfile`, `slurp` + `copy`, `community.crypto.x509_certificate_info`, `kubernetes.core.k8s_info`, `community.general.krb_ticket`) are idempotent by construction. Use `shell`/`command` only when no native module exists, with a comment explaining why (legitimate exceptions: `openssl verify` chain validation, `kubeadm reset`, `kinit` where not yet migrated, `kubectl config set-credentials`, `ipactl restart`).
+* **Compute derived values once in `tasks/facts.yml`:** Never duplicate Jinja expressions across multiple task files.
+* **Prefer `template:` for config text:** Keep configuration templates in `templates/*.j2`; reserve `copy: content:` for shuttled binary/base64-decoded bytes (certs, keytabs, CA bundles) or runtime stdout.
+* **True idempotency:** Never mask non-idempotent shell commands with blanket `changed_when: false`; gate mutations on read-only checks.
+* **Zero dead code:** Every file under `tasks/` must be imported/included, and every `register`ed variable must be consumed downstream.
+* **Cross-role changes:** Open an OpenSpec change on the target role rather than silently patching sibling submodules.
+
+== Antora Fragment Conventions
+
+* Every first-party role owns `docs/antora.yml` and `docs/modules/ROOT/`.
+* `pages/index.adoc` and `pages/toc.adoc` are the **only** root files under `pages/`.
+* All subdocuments reside under `pages/{why,what,how}/{explanation,tutorial,how-to,reference}/<meaningful-name>.adoc`.
+* When targeting multiple audiences (`user`, `admin`, `architect`, `contributor`), create one page per persona and deduplicate shared text in `partials/`.
+* Validate all documentation changes with `npm run docs:build` and `/update-platform-docs`.
+
+== Git Commit & Pull Request Guidelines
+
+* Commit messages consist of **header**, **body** (optional), and **footer** (≤ 100 chars per line), in imperative present tense (`upgrade to Ansible 4.0`, lowercase start, no trailing dot), ideally GPG-signed. Reference issues with `Fix #1234`.
+* Always work on a feature branch and submit pull requests against `OsgiliathEnterprise/platform:master`; never commit directly to `master`.
+* Rebase onto `upstream/master` to resolve conflicts, re-verify tests and `npm run docs:build`, and follow the project's `CODE_OF_CONDUCT.md`.

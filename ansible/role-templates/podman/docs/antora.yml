@@ -1,0 +1,10 @@
+name: {{ component_name }}
+title: {{ namespace }}.{{ name }}
+version: ~
+nav:
+  - modules/ROOT/nav.adoc
+asciidoc:
+  attributes:
+    page-story-phase: optional
+    page-story-order: '90'
+    page-role-name: {{ namespace }}.{{ name }}

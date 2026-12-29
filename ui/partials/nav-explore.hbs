@@ -1,0 +1,29 @@
+<nav class="osg-story-nav">
+  {{#each (storyPhases site.components page.component.name)}}
+  <details class="osg-phase-group" {{#if this.expanded}}open{{/if}}>
+    <summary class="osg-phase-header">
+      <span class="osg-phase-title">{{this.title}}</span>
+      <span class="osg-phase-badge">{{this.badge}}</span>
+    </summary>
+    <ul class="osg-component-list">
+      {{#each this.items}}
+      <li class="osg-component-item{{#if this.active}} is-active{{/if}}">
+        <a class="osg-component-link{{#if this.active}} is-current-component{{/if}}" href="{{{relativize this.url}}}">
+          {{#if (and this.step (not (eq this.step '0')))}}
+          <span class="osg-step-num">{{this.step}}</span>
+          {{/if}}
+          <span class="osg-component-label">{{this.title}}</span>
+        </a>
+        {{#if this.active}}
+        {{#if @root.page.navigation.length}}
+        <div class="osg-fragment-subtree">
+{{> nav-tree navigation=@root.page.navigation level=0}}
+        </div>
+        {{/if}}
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  </details>
+  {{/each}}
+</nav>

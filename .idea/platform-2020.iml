@@ -23,6 +23,8 @@
       <excludeFolder url="file://$MODULE_DIR$/ansible/.opencode" />
       <excludeFolder url="file://$MODULE_DIR$/ansible/.run" />
       <excludeFolder url="file://$MODULE_DIR$/ansible/.venv" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/.idea" />
+      <excludeFolder url="file://$MODULE_DIR$/ansible/roles/.run" />
       <excludeFolder url="file://$MODULE_DIR$/ansible/roles/oss/tcharl.kubernetes/.idea" />
     </content>
     <orderEntry type="inheritedJdk" />

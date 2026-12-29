@@ -1,6 +1,6 @@
-[submodule "packer/bento"]
-	path = packer/bento
-	url = git@github.com:OsgiliathEnterprise/bento.git
+#[submodule "packer/bento"]
+#	path = packer/bento
+#	url = git@github.com:OsgiliathEnterprise/bento.git
 [submodule "ansible/roles/tcharl.reverse_proxy"]
 	path = ansible/roles/tcharl.reverse_proxy
 	url = git@github.com:OsgiliathEnterprise/reverse_proxy.git
